@@ -4,13 +4,12 @@
 #include <QIcon>
 
 namespace kisel {
-class ExecutableFile : public QObject {
-    Q_OBJECT
-
+class ExecutableFile {
 public:
-    explicit ExecutableFile(const QString& path = "", QObject* parent = nullptr);
+    explicit ExecutableFile(const QString& path = "");
 
     void setPath(const QString& newPath);
+    static QString idFromPath(const QString& path);
     [[nodiscard]] QString id() const;
     [[nodiscard]] QString path() const;
     [[nodiscard]] QDir dir() const;
@@ -21,9 +20,9 @@ public:
     [[nodiscard]] bool isMsi() const;
     [[nodiscard]] bool isCmd() const;
     [[nodiscard]] const QIcon& icon() const;
+    [[nodiscard]] QString saveIcon(const QDir& outputDir, QSize size = QSize(256, 256)) const;
 
 private:
-    void setIdFromPath();
     void loadIcon();
     [[nodiscard]] QString findBestIconGroupName() const;
     [[nodiscard]] bool extractIconGroup(const QString& groupName, const QString& outputPath) const;

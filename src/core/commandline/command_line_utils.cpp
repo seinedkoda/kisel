@@ -1,14 +1,17 @@
 #include "command_line_utils.hpp"
 
+#include <QApplication>
 #include <QCommandLineParser>
+#include <QPointer>
 
-#include "core/app/app.hpp"
-#include "core/prefixes/prefix.hpp"
+#include "core/appsystem/app_system.hpp"
 
 using namespace kisel;
 
-void kisel::parseCommandLine(const QStringList& args, RunConfig* config)
+QPointer<RunItem> kisel::parseCommandLine(const QStringList& args)
 {
+    QPointer<RunItem> runItem = new RunItem(qApp);
+
     QCommandLineParser parser;
     parser.setApplicationDescription(QCoreApplication::translate("cli", "Efficient launch of Windows programs"));
     parser.addHelpOption();
@@ -20,30 +23,33 @@ void kisel::parseCommandLine(const QStringList& args, RunConfig* config)
         "PrefixName", "");
     parser.addOption(prefixOption);
 
-    parser.addPositionalArgument("file", "Path to the Windows executable file (.exe)");
+    parser.addPositionalArgument("file", QCoreApplication::translate("cli", "Path to the Windows executable file"));
 
     parser.process(args);
 
     if (parser.isSet(prefixOption)) {
-        QString value = parser.value(prefixOption);
-        if (QFileInfo(value).isAbsolute()) {
-            Prefix* prefix = PREFIX_MODEL->getByPath(value);
-            if (prefix == nullptr) {
-                prefix = new Prefix(value, config);
+        const QString prefixValue = parser.value(prefixOption);
+        const QDir prefixDir(prefixValue);
+        if (prefixDir.isAbsolute() || prefixDir.isRelative()) { // By path
+            const QString absolutePrefixPath = prefixDir.absolutePath();
+            runItem->setPrefixPath(absolutePrefixPath);
+            qInfo() << "Used the prefix path from the argument:" << absolutePrefixPath;
+        } else { // By name
+            const QString sharedPrefixPath = PREFIX_MODEL->prefixPath(prefixValue);
+            if (QFileInfo::exists(sharedPrefixPath)) {
+                qWarning() << "Prefix with name" << prefixValue << "not found, using default prefix";
+                runItem->setPrefixPath(PREFIX_MODEL->defaultPrefixPath());
+            } else {
+                runItem->setPrefixPath(sharedPrefixPath);
+                qInfo() << "Used the prefix name from the argument:" << prefixValue;
             }
-            config->setPrefix(prefix);
-        } else {
-            Prefix* prefix = PREFIX_MODEL->getByName(value);
-            if (prefix == nullptr) {
-                qWarning() << "Prefix" << value << "not found, using default prefix";
-                prefix = PREFIX_MODEL->defaultPrefix();
-            }
-            config->setPrefix(prefix);
         }
     }
 
     const QStringList positionalArgs = parser.positionalArguments();
     if (!positionalArgs.isEmpty()) {
-        config->setExecutablePath(positionalArgs.first());
+        runItem->setExecutablePath(positionalArgs.first());
     }
+
+    return runItem;
 }

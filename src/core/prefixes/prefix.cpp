@@ -1,20 +1,18 @@
 #include "prefix.hpp"
 
-#include <QCryptographicHash>
-#include <QRegularExpression>
 #include <QSaveFile>
-
-#include "core/settings/prefix_settings.hpp"
 
 using namespace Qt::StringLiterals;
 using namespace kisel;
 
-Prefix::Prefix(const QString& path, QObject* parent)
-    : QObject(parent)
-    , m_dir(path)
-    , m_name(m_dir.dirName())
+Prefix::Prefix(const QString& path)
 {
-    m_settings = new PrefixSettings(m_dir.filePath(".kisel/prefix.conf"_L1), this);
+    setPath(path);
+}
+
+void Prefix::setPath(const QString& path)
+{
+    m_dir.setPath(path);
 }
 
 QString Prefix::path() const
@@ -29,22 +27,28 @@ QDir Prefix::dir() const
 
 QString Prefix::name() const
 {
-    return m_name;
+    return m_dir.dirName();
 }
 
-PrefixSettings* Prefix::settings() const
+QString Prefix::settingsPath() const
 {
-    return m_settings;
+    if (m_dir.path().isEmpty()) {
+        return { };
+    }
+    return m_dir.filePath(".kisel/prefix.conf"_L1);
 }
 
-bool Prefix::exists() const
+bool Prefix::isValid() const
 {
+    if (m_dir.path().isEmpty()) {
+        return false;
+    }
     return m_dir.exists();
 }
 
-bool Prefix::makePath()
+bool Prefix::makeMinimalFiles() const
 {
-    if (m_name.isEmpty() || !m_dir.mkpath(".")) {
+    if (m_dir.path().isEmpty() || !m_dir.mkpath(".")) {
         return false;
     }
 
@@ -54,4 +58,9 @@ bool Prefix::makePath()
     }
 
     return false;
+}
+
+QDir Prefix::iconsDir() const
+{
+    return m_dir.absoluteFilePath(".kisel/icons"_L1);
 }

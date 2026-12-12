@@ -15,6 +15,8 @@ Checks: >
   -readability-magic-numbers,
   -readability-identifier-length,
   -readability-redundant-access-specifiers
+  -bugprone-easily-swappable-parameters
+  -readability-redundant-access-specifiers
 
 HeaderFilterRegex: '^src/.*'
 

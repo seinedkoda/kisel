@@ -43,6 +43,7 @@ target_compile_definitions(kisel
     PUBLIC
     APP_AUTHOR="Seined Koda"
     APP_VERSION="${PROJECT_VERSION}"
+    APP_DESKTOP_NAME="io.github.seinedkoda.kisel"
 )
 
 target_link_libraries(kisel

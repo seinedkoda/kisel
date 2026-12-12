@@ -1,17 +1,16 @@
 #include "executable_file.hpp"
 
+#include <QBuffer>
 #include <QCryptographicHash>
 #include <QDir>
 #include <QProcess>
 #include <QRegularExpression>
-#include <QStandardPaths>
 #include <QTemporaryFile>
 
 using namespace Qt::StringLiterals;
 using namespace kisel;
 
-ExecutableFile::ExecutableFile(const QString& path, QObject* parent)
-    : QObject(parent)
+ExecutableFile::ExecutableFile(const QString& path)
 {
     setPath(path);
 }
@@ -19,8 +18,35 @@ ExecutableFile::ExecutableFile(const QString& path, QObject* parent)
 void ExecutableFile::setPath(const QString& newPath)
 {
     m_fileInfo.setFile(newPath);
-    setIdFromPath();
+    m_id = idFromPath(newPath);
     loadIcon();
+}
+
+QString ExecutableFile::idFromPath(const QString& path)
+{
+    QFileInfo fileInfo(path);
+    if (!fileInfo.exists()) {
+        return { };
+    }
+
+    QString cleanName = fileInfo.baseName().toLower();
+
+    // Replace any special characters and spaces with a hyphen
+    static const QRegularExpression nonAlphaNum("[^a-z0-9-]+"_L1);
+    cleanName.replace(nonAlphaNum, "-"_L1);
+
+    // Removing duplicate and hanging hyphens
+    static const QRegularExpression multiHyphen("-+"_L1);
+    cleanName.replace(multiHyphen, "-"_L1);
+    cleanName = cleanName.trimmed();
+    static QRegularExpression hangHyphen("^-+|-+$"_L1);
+    cleanName.remove(hangHyphen);
+
+    // Generate an 8-character MD5 hash of the canonical path to the .exe (for uniqueness)
+    QByteArray hashBytes = QCryptographicHash::hash(fileInfo.canonicalFilePath().toUtf8(), QCryptographicHash::Md5).toHex();
+    QString pathHash = QString::fromUtf8(hashBytes.left(8));
+
+    return QStringLiteral("%1-%2").arg(cleanName, pathHash);
 }
 
 QString ExecutableFile::id() const
@@ -30,7 +56,7 @@ QString ExecutableFile::id() const
 
 QString ExecutableFile::path() const
 {
-    return m_fileInfo.absoluteFilePath();
+    return m_fileInfo.filePath();
 }
 
 QDir ExecutableFile::dir() const
@@ -40,7 +66,7 @@ QDir ExecutableFile::dir() const
 
 QString ExecutableFile::dirPath() const
 {
-    return m_fileInfo.dir().absolutePath();
+    return m_fileInfo.path();
 }
 
 QString ExecutableFile::name() const
@@ -55,9 +81,12 @@ QString ExecutableFile::baseName() const
 
 bool ExecutableFile::isValid() const
 {
+    if (!m_fileInfo.isFile()) {
+        return false;
+    }
+
     const QString& suffix = m_fileInfo.suffix().toLower();
-    return m_fileInfo.exists()
-        && (suffix == "exe"_L1 || suffix == "msi"_L1 || suffix == "bat"_L1 || suffix == "cmd"_L1);
+    return suffix == "exe"_L1 || suffix == "msi"_L1 || suffix == "bat"_L1 || suffix == "cmd"_L1;
 }
 
 bool ExecutableFile::isMsi() const
@@ -69,33 +98,6 @@ bool ExecutableFile::isCmd() const
 {
     const QString& suffix = m_fileInfo.suffix().toLower();
     return suffix == "bat"_L1 || suffix == "cmd"_L1;
-}
-
-void ExecutableFile::setIdFromPath()
-{
-    if (!m_fileInfo.exists()) {
-        m_id.clear();
-        return;
-    }
-
-    QString cleanName = m_fileInfo.baseName().toLower();
-
-    // Replace any special characters and spaces with a hyphen
-    static const QRegularExpression nonAlphaNum("[^a-z0-9-]+"_L1);
-    cleanName.replace(nonAlphaNum, "-"_L1);
-
-    // Removing duplicate and hanging hyphens
-    static const QRegularExpression multiHyphen("-+"_L1);
-    cleanName.replace(multiHyphen, "-"_L1);
-    cleanName = cleanName.trimmed();
-    static QRegularExpression hangHyphen("^-+|-+$"_L1);
-    cleanName.remove(hangHyphen);
-
-    // Generate an 8-character MD5 hash of the canonical path to the .exe (for uniqueness)
-    QByteArray hashBytes = QCryptographicHash::hash(m_fileInfo.canonicalFilePath().toUtf8(), QCryptographicHash::Md5).toHex();
-    QString pathHash = QString::fromUtf8(hashBytes.left(8));
-
-    m_id = QStringLiteral("%1-%2").arg(cleanName, pathHash);
 }
 
 const QIcon& ExecutableFile::icon() const
@@ -168,4 +170,44 @@ bool ExecutableFile::extractIconGroup(const QString& groupName, const QString& o
     }
 
     return true;
+}
+
+QString ExecutableFile::saveIcon(const QDir& outputDir, QSize size) const
+{
+    const QPixmap& pixmap = m_icon.pixmap(size);
+    if (pixmap.isNull()) {
+        qCritical() << "Cannot save an empty icon";
+        return { };
+    }
+
+    QByteArray bytes;
+    QBuffer buffer(&bytes);
+    if (!buffer.open(QIODevice::WriteOnly)) {
+        qCritical() << "Failed to open a buffer for writing the icon";
+        return { };
+    }
+
+    if (!pixmap.save(&buffer, "PNG")) {
+        qCritical() << "Failed to save the icon to the buffer";
+        return { };
+    }
+
+    buffer.close();
+
+    const QByteArray hashBytes = QCryptographicHash::hash(bytes, QCryptographicHash::Sha256).toHex().left(12);
+    QString hashString = QString::fromLatin1(hashBytes);
+
+    if (!outputDir.exists() && !outputDir.mkpath("."_L1)) {
+        qCritical() << "Failed to create output icon directory:" << outputDir.path();
+        return { };
+    }
+
+    const QString fileName = QStringLiteral("%1_%2.png").arg(name(), hashString);
+    QString savePath = outputDir.filePath(fileName);
+    if (!pixmap.save(savePath, "PNG")) {
+        qCritical() << "Failed to save the icon:" << savePath;
+        return { };
+    }
+
+    return savePath;
 }
