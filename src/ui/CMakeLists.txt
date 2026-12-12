@@ -1,21 +1,46 @@
 target_sources(kisel PRIVATE
-    mainwindow/main_window.hpp mainwindow/main_window.cpp
-    settingspages/app_general_settings_page.hpp settingspages/app_general_settings_page.cpp
-    settingspages/app_prefixes_settings_page.hpp settingspages/app_prefixes_settings_page.cpp
-    settingspages/platform_settings_page.hpp settingspages/platform_settings_page.cpp
-    settingspages/services_settings_page.hpp settingspages/services_settings_page.cpp
-    settingspages/compatibility_settings_page.hpp settingspages/compatibility_settings_page.cpp
-    settingspages/run_settings_page.hpp settingspages/run_settings_page.cpp
-    appsettings/app_settings_window.hpp appsettings/app_settings_window.cpp
-    aboutapp/about_app_dialog.hpp aboutapp/about_app_dialog.cpp
-    prefixes/new_prefix_dialog.hpp prefixes/new_prefix_dialog.cpp
-    prefixes/prefix_list_widget.hpp prefixes/prefix_list_widget.cpp
-    prefixes/prefix_settings_window.hpp prefixes/prefix_settings_window.cpp
-    prefixes/prefix_components_dialog.hpp prefixes/prefix_components_dialog.cpp
-    compatibilitytools/old_device_info_widget.hpp compatibilitytools/old_device_info_widget.cpp
-    compatibilitytools/ct_list_widget.hpp compatibilitytools/ct_list_widget.cpp
-    compatibilitytools/new_ct_dialog.hpp compatibilitytools/new_ct_dialog.cpp
-    shortcuts/edit_shortcuts_dialog.hpp shortcuts/edit_shortcuts_dialog.cpp
-    shortcuts/shortcuts_list_widget.hpp shortcuts/shortcuts_list_widget.cpp
-    trayicon/tray_icon.hpp trayicon/tray_icon.cpp
+    windows/main_window.cpp
+    windows/main_window.hpp
+    dialogs/about/about_app_dialog.cpp
+    dialogs/about/about_app_dialog.hpp
+    dialogs/compatibilitytools/new_ct_dialog.cpp
+    dialogs/compatibilitytools/new_ct_dialog.hpp
+    dialogs/prefixes/new_prefix_dialog.cpp
+    dialogs/prefixes/new_prefix_dialog.hpp
+    dialogs/prefixes/prefix_components_dialog.cpp
+    dialogs/prefixes/prefix_components_dialog.hpp
+    dialogs/settings/app_settings_dialog.cpp
+    dialogs/settings/app_settings_dialog.hpp
+    dialogs/settings/prefix_settings_dialog.cpp
+    dialogs/settings/prefix_settings_dialog.hpp
+    dialogs/shortcuts/create_shortcuts_dialog.cpp
+    dialogs/shortcuts/create_shortcuts_dialog.hpp
+    dialogs/shortcuts/edit_shortcut_dialog.cpp
+    dialogs/shortcuts/edit_shortcut_dialog.hpp
+    pages/appsettings/app_general_settings_page.cpp
+    pages/appsettings/app_general_settings_page.hpp
+    pages/appsettings/app_prefixes_settings_page.cpp
+    pages/appsettings/app_prefixes_settings_page.hpp
+    pages/commonsettings/compatibility_settings_page.cpp
+    pages/commonsettings/compatibility_settings_page.hpp
+    pages/commonsettings/platform_settings_page.cpp
+    pages/commonsettings/platform_settings_page.hpp
+    pages/commonsettings/run_settings_page.cpp
+    pages/commonsettings/run_settings_page.hpp
+    pages/commonsettings/services_settings_page.cpp
+    pages/commonsettings/services_settings_page.hpp
+    lists/ct_list_widget.cpp
+    lists/ct_list_widget.hpp
+    lists/prefix_list_widget.cpp
+    lists/prefix_list_widget.hpp
+    lists/shortcuts_list_widget.cpp
+    lists/shortcuts_list_widget.hpp
+    widgets/edit_shortcut_widget.cpp
+    widgets/edit_shortcut_widget.hpp
+    widgets/legacy_device_info_widget.cpp
+    widgets/legacy_device_info_widget.hpp
+    tray/tray_icon.cpp
+    tray/tray_icon.hpp
+    primitives/line.cpp
+    primitives/line.hpp
 )

@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.19)
-project(Kisel VERSION 1.5.2 LANGUAGES CXX)
+project(Kisel VERSION 1.6.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -43,6 +43,7 @@ target_compile_definitions(kisel
     PUBLIC
     APP_AUTHOR="Seined Koda"
     APP_VERSION="${PROJECT_VERSION}"
+    APP_DESKTOP_NAME="io.github.seinedkoda.kisel"
 )
 
 target_link_libraries(kisel

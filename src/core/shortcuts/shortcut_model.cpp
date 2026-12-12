@@ -1,63 +1,202 @@
 #include "shortcut_model.hpp"
 
-#include <QBuffer>
-#include <QCollator>
-#include <QCryptographicHash>
 #include <QDir>
-#include <QSaveFile>
-#include <utility>
+#include <algorithm>
 
+#include "core/executablefile/executable_file.hpp"
 #include "core/settings/app_settings.hpp"
 #include "core/shortcuts/shortcut.hpp"
 
 using namespace Qt::StringLiterals;
 using namespace kisel;
 
-ShortcutModel::ShortcutModel(QObject* parent)
-    : QAbstractTableModel(parent)
+NodeMimeData::NodeMimeData(QList<QPersistentModelIndex> idx)
+    : indexes(std::move(idx))
 {
-    refreshList();
 }
 
-void ShortcutModel::refreshList()
+ShortcutModel::ShortcutModel(QObject* parent)
+    : QAbstractItemModel(parent)
+    , m_desktopIcon(QIcon::fromTheme("user-desktop-symbolic"))
+    , m_startMenuIcon(QIcon::fromTheme("start-here-symbolic"))
+    , m_libraryIcon(":/icons/kisel-256x256.png")
+    , m_folderIcon(QIcon::fromTheme("document-open-folder"))
 {
-    static const QList<QDir> dirs = Shortcut::shortcutDirs({ ShortcutLocation::Desktop | ShortcutLocation::Menu });
-    for (const auto& dir : dirs) {
-        if (!dir.exists()) {
+    reload();
+}
+
+void ShortcutModel::reload()
+{
+    beginResetModel();
+    buildRoot();
+    endResetModel();
+}
+
+void ShortcutModel::buildRoot()
+{
+    m_root = std::make_unique<ShortcutNode>();
+
+    m_desktopIndex = makeCategory(ShortcutNode::Type::Desktop, tr("Desktop"), false);
+    m_startMenuIndex = makeCategory(ShortcutNode::Type::StartMenu, tr("Start menu"), false);
+    m_libraryIndex = makeCategory(ShortcutNode::Type::Library, tr("Library"), true);
+}
+
+QModelIndex ShortcutModel::makeCategory(ShortcutNode::Type type, const QString& title, bool recursive)
+{
+    QDir dir;
+    switch (type) {
+    case ShortcutNode::Type::Desktop:
+        dir = APP_SETTINGS->desktopShortcutsDir();
+        break;
+    case ShortcutNode::Type::StartMenu:
+        dir = APP_SETTINGS->startMenuShortcutsDir();
+        break;
+    case ShortcutNode::Type::Library:
+        dir = APP_SETTINGS->appShortcutsDir();
+        break;
+    default:
+        qCritical() << "Not a suitable category for creation";
+        return { };
+    }
+
+    ShortcutNode* categoryNode = m_root->makeCategory(type, title, dir);
+    if (categoryNode == nullptr) {
+        return { };
+    }
+
+    QSet<QString> alreadyAdded;
+    addShortcutsFromDir(categoryNode, recursive, alreadyAdded);
+
+    return index(categoryNode->row(), 0, { });
+}
+
+void ShortcutModel::addShortcutsFromDir(ShortcutNode* dirNode, bool recursive, QSet<QString>& alreadyAdded)
+{
+    const QDir dir(dirNode->path());
+    if (!dir.exists()) {
+        return;
+    }
+
+    // Checking for circular symlinks
+    const QString canonicalPath = dir.canonicalPath();
+    if (canonicalPath.isEmpty()) {
+        return;
+    }
+    if (alreadyAdded.contains(canonicalPath)) {
+        return;
+    }
+    alreadyAdded.insert(canonicalPath);
+
+    const QStringList fileNames = dir.entryList({ "*.kisel.desktop"_L1 }, QDir::Files | QDir::Readable);
+    for (const QString& fileName : fileNames) {
+        dirNode->addShortcut(dir.filePath(fileName));
+    }
+
+    if (!recursive) {
+        return;
+    }
+
+    // Subdirectories
+    const QStringList subDirsNames = dir.entryList(QDir::Dirs | QDir::NoDotAndDotDot | QDir::Readable);
+
+    for (const QString& subDirName : subDirsNames) {
+
+        // Skip hidden directories
+        if (subDirName.startsWith('.'_L1)) {
             continue;
         }
 
-        const QStringList desktopFileList = dir.entryList({ "*.kisel.desktop"_L1 }, QDir::Files);
+        ShortcutNode* subNode = dirNode->addFolder(dir.filePath(subDirName), subDirName);
 
-        for (const QString& fileName : desktopFileList) {
-            m_shortcuts.append(new Shortcut(dir.filePath(fileName)));
-        }
+        addShortcutsFromDir(subNode, true, alreadyAdded);
     }
+}
+
+ShortcutNode* ShortcutModel::node(const QModelIndex& index)
+{
+    return index.isValid()
+        ? static_cast<ShortcutNode*>(index.internalPointer())
+        : nullptr;
+}
+
+QModelIndex ShortcutModel::index(int row, int column, const QModelIndex& parent) const
+{
+    if (!hasIndex(row, column, parent)) {
+        return { };
+    }
+
+    const ShortcutNode* parentNode = parent.isValid()
+        ? static_cast<const ShortcutNode*>(parent.internalPointer())
+        : m_root.get();
+
+    ShortcutNode* child = parentNode->childAt(row);
+    return createIndex(row, column, parentNode->childAt(row));
+}
+
+QModelIndex ShortcutModel::parent(const QModelIndex& index) const
+{
+    if (!index.isValid()) {
+        return { };
+    }
+
+    const auto* node = static_cast<const ShortcutNode*>(index.internalPointer());
+
+    ShortcutNode* parentNode = node->parent();
+    if ((parentNode == nullptr) || parentNode == m_root.get()) {
+        return { };
+    }
+
+    return createIndex(parentNode->row(), 0, parentNode);
 }
 
 int ShortcutModel::rowCount(const QModelIndex& parent) const
 {
-    Q_UNUSED(parent)
-    return static_cast<int>(m_shortcuts.count());
+    if (parent.column() > 0) {
+        return 0;
+    }
+
+    const ShortcutNode* node = parent.isValid()
+        ? static_cast<const ShortcutNode*>(parent.internalPointer())
+        : m_root.get();
+
+    return node->childCount();
 }
 
 int ShortcutModel::columnCount(const QModelIndex& parent) const
 {
     Q_UNUSED(parent)
-    return 2;
+    return 1;
 }
 
-QHash<int, QByteArray> ShortcutModel::roleNames() const
+QVariant ShortcutModel::data(const QModelIndex& index, int role) const
 {
-    static const QHash<int, QByteArray> roles {
-        { NameRole, "name" },
-        { PathRole, "path" },
-        { ExeFileRole, "exeFile" },
-        { PrefixRole, "prefix" },
-        { LocationRole, "location" },
-    };
+    if (!index.isValid()) {
+        return { };
+    }
 
-    return roles;
+    const auto* node = static_cast<const ShortcutNode*>(index.internalPointer());
+
+    switch (role) {
+    case Qt::DisplayRole:
+        return node->name();
+    case Qt::DecorationRole:
+        switch (node->type()) {
+        case ShortcutNode::Type::Desktop:
+            return m_desktopIcon;
+        case ShortcutNode::Type::StartMenu:
+            return m_startMenuIcon;
+        case ShortcutNode::Type::Library:
+            return m_libraryIcon;
+        case ShortcutNode::Type::Folder:
+            return m_folderIcon;
+        case ShortcutNode::Type::Shortcut:
+            return node->shortcut()->icon();
+        default:
+            return { };
+        }
+    default:
+        return { };
+    }
 }
 
 Qt::ItemFlags ShortcutModel::flags(const QModelIndex& index) const
@@ -66,265 +205,397 @@ Qt::ItemFlags ShortcutModel::flags(const QModelIndex& index) const
         return Qt::NoItemFlags;
     }
 
-    return Qt::ItemIsEnabled | Qt::ItemIsSelectable;
-}
+    Qt::ItemFlags flags = Qt::ItemIsEnabled | Qt::ItemIsSelectable;
+    const auto* node = static_cast<const ShortcutNode*>(index.internalPointer());
 
-QVariant ShortcutModel::data(const QModelIndex& index, int role) const
-{
-    int row = index.row();
-    if (!index.isValid() || row >= m_shortcuts.count()) {
-        return { };
-    }
-
-    int column = index.column();
-    const Shortcut* shortcut = m_shortcuts.at(row);
-    bool isDesktopShortcut = shortcut->location() == ShortcutLocation::Desktop;
-
-    switch (role) {
-    case Qt::DisplayRole:
-        if (column == LocationColumn) {
-            return isDesktopShortcut ? tr("Desktop") : tr("Menu");
-        }
-        return shortcut->name();
-    case Qt::DecorationRole:
-        if (column == NameColumn) {
-            return shortcut->icon();
-        }
-        if (column == LocationColumn) {
-            return isDesktopShortcut ? QIcon::fromTheme("user-desktop-symbolic") : QIcon::fromTheme("start-here-symbolic");
-        }
-        return { };
-    case NameRole:
-        return shortcut->name();
-    case PathRole:
-        return shortcut->path();
-    case ExeFileRole:
-        return shortcut->exeFilePath();
-    case PrefixRole:
-        return shortcut->prefixPath();
-    case LocationRole:
-        return shortcut->location();
+    switch (node->type()) {
+    case ShortcutNode::Type::Shortcut:
+        flags |= Qt::ItemIsDragEnabled;
+        break;
+    case ShortcutNode::Type::Folder:
+        flags |= Qt::ItemIsDragEnabled | Qt::ItemIsDropEnabled;
+        break;
+    case ShortcutNode::Type::Desktop:
+    case ShortcutNode::Type::StartMenu:
+    case ShortcutNode::Type::Library:
+        flags |= Qt::ItemIsDropEnabled;
+        break;
     default:
-        return { };
+        break;
     }
+
+    return flags;
 }
 
-QVariant ShortcutModel::headerData(int section, Qt::Orientation orientation, int role) const
+Qt::DropActions ShortcutModel::supportedDropActions() const
 {
-    if (role != Qt::DisplayRole || orientation != Qt::Horizontal) {
-        return { };
-    }
-
-    switch (section) {
-    case NameColumn:
-        return tr("Name");
-    case LocationColumn:
-        return tr("Location");
-    default:
-        return { };
-    }
+    return Qt::MoveAction;
 }
 
-// NOLINTNEXTLINE(bugprone-easily-swappable-parameters)
-bool ShortcutModel::removeRows(int row, int count, const QModelIndex& parent)
+QStringList ShortcutModel::mimeTypes() const
 {
-    if (row < 0 || row >= m_shortcuts.count()) {
+    return { "application/x-kisel-shortcutnode"_L1 };
+}
+
+QMimeData* ShortcutModel::mimeData(const QModelIndexList& indexes) const
+{
+    if (indexes.isEmpty()) {
+        return nullptr;
+    }
+
+    QSet<QModelIndex> selected;
+    selected.reserve(indexes.size());
+    for (const QModelIndex& idx : indexes) {
+        if (idx.isValid() && idx.column() == 0) {
+            selected.insert(idx);
+        }
+    }
+
+    QList<QPersistentModelIndex> rows;
+    rows.reserve(indexes.size());
+    for (const QModelIndex& idx : indexes) {
+        if (!idx.isValid() || idx.column() != 0) {
+            continue;
+        }
+
+        const auto* node = static_cast<ShortcutNode*>(idx.internalPointer());
+        if (node == nullptr) {
+            continue;
+        }
+
+        // Only shortcuts and folders can be moved
+        const ShortcutNode::Type type = node->type();
+        if (type != ShortcutNode::Type::Shortcut && type != ShortcutNode::Type::Folder) {
+            continue;
+        }
+
+        // Remove descendants if ancestor is selected
+        bool ancestorSelected = false;
+        for (QModelIndex p = idx.parent(); p.isValid(); p = p.parent()) {
+            if (selected.contains(p)) {
+                ancestorSelected = true;
+                break;
+            }
+        }
+
+        if (!ancestorSelected) {
+            rows.append(QPersistentModelIndex(idx));
+        }
+    }
+
+    if (rows.isEmpty()) {
+        return nullptr;
+    }
+
+    auto* mime = new NodeMimeData(std::move(rows));
+    mime->setData(mimeTypes().constFirst(), QByteArray());
+    return mime;
+}
+
+bool ShortcutModel::dropMimeData(
+    const QMimeData* data,
+    Qt::DropAction action,
+    int row, int column,
+    const QModelIndex& parent)
+{
+    Q_UNUSED(column);
+
+    if (action != Qt::MoveAction) {
         return false;
     }
 
-    Shortcut* shortcut = m_shortcuts.at(row);
-    if (!QFile::remove(shortcut->path())) {
+    if (!parent.isValid()) {
         return false;
     }
 
-    beginRemoveRows(QModelIndex(), row, row);
-    m_shortcuts.removeAt(row);
-    shortcut->deleteLater();
-    endRemoveRows();
+    auto* destParent = static_cast<ShortcutNode*>(parent.internalPointer());
+    const ShortcutNode::Type destType = destParent->type();
+    if (destType == ShortcutNode::Type::Shortcut) {
+        return false;
+    }
+
+    const QDir destDir(destParent->path());
+    const QString destCanonical = destDir.canonicalPath();
+
+    const auto* nodeMime = qobject_cast<const NodeMimeData*>(data);
+
+    QList<ShortcutNode*> sourceNodes;
+    sourceNodes.reserve(nodeMime->indexes.size());
+    for (const QPersistentModelIndex& pidx : nodeMime->indexes) {
+        if (!pidx.isValid()) {
+            continue;
+        }
+        if (ShortcutNode* n = node(QModelIndex(pidx))) {
+            sourceNodes.append(n);
+        }
+    }
+    if (sourceNodes.isEmpty()) {
+        return false;
+    }
+
+    int destRow = (row < 0) ? destParent->childCount() : row;
+
+    bool anyMoved = false;
+    for (ShortcutNode* sourceNode : sourceNodes) {
+        if (sourceNode->parent() == nullptr) {
+            continue;
+        }
+
+        const QFileInfo sourceFileInfo(sourceNode->path());
+        if (!sourceFileInfo.exists()) {
+            continue;
+        }
+
+        if (sourceFileInfo.isDir()) {
+            const QString sourceCanonical = sourceFileInfo.canonicalFilePath();
+            if (destCanonical == sourceCanonical || destCanonical.startsWith(sourceCanonical % '/'_L1)) {
+                continue;
+            }
+
+            if (destType == ShortcutNode::Type::Desktop || destType == ShortcutNode::Type::StartMenu) {
+                continue;
+            }
+        }
+
+        const QModelIndex sourceParent = indexOf(sourceNode->parent());
+        const int sourceRow = sourceNode->row();
+
+        if (!moveRows(sourceParent, sourceRow, 1, parent, destRow)) {
+            continue;
+        }
+
+        anyMoved = true;
+
+        // Adjusting destRow for the next iteration
+        bool fromSameParentAbove = (sourceNode->parent() == destParent && sourceRow < destRow);
+        if (!fromSameParentAbove) {
+            ++destRow;
+        }
+    }
+
+    return anyMoved;
+}
+
+bool ShortcutModel::moveRows(const QModelIndex& sourceParent, int sourceRow, int count,
+    const QModelIndex& destParent, int destRow)
+{
+    ShortcutNode* sourceParentNode = node(sourceParent);
+    ShortcutNode* destParentNode = node(destParent);
+    ShortcutNode* sourceNode = sourceParentNode->childAt(sourceRow);
+
+    const QString sourcePath = sourceNode->path();
+    const QString destPath = QDir(destParentNode->path()).filePath(QFileInfo(sourcePath).fileName());
+
+    const bool sameParent = (sourceParentNode == destParentNode);
+
+    if (!beginMoveRows(sourceParent, sourceRow, sourceRow + count - 1, destParent, destRow)) {
+        return false;
+    }
+
+    if (!sameParent && !QFile::rename(sourcePath, destPath)) {
+        endMoveRows();
+        return false;
+    }
+
+    std::vector<std::unique_ptr<ShortcutNode>> moved;
+    moved.reserve(static_cast<size_t>(count));
+    for (int i = 0; i < count; ++i) {
+        moved.push_back(sourceParentNode->takeChild(sourceRow));
+    }
+
+    int insertAt = destRow;
+    if (sameParent && destRow > sourceRow) {
+        insertAt -= count;
+    }
+
+    destParentNode->insertChildren(insertAt, std::move(moved));
+
+    if (!sameParent) {
+        ShortcutNode* movedNode = destParentNode->childAt(insertAt);
+        if (movedNode != nullptr) {
+            movedNode->setPath(destPath);
+        }
+    }
+
+    endMoveRows();
     return true;
 }
 
-void ShortcutModel::createShortcut(
-    const ExecutableFile* exeFile,
-    const Prefix* prefix,
-    ShortcutLocations locations,
-    QString shortcutName,
-    QSize iconSize,
-    const QString& category)
+QModelIndex ShortcutModel::indexOf(ShortcutNode* node) const
 {
-    if (!exeFile->isValid()) {
-        return;
+    if ((node == nullptr) || node == m_root.get()) {
+        return { };
     }
 
-    QString iconPath = saveHashedExeIconInPrefix(exeFile, iconSize, prefix);
-    if (iconPath.isEmpty()) {
-        qWarning() << "Failed to save icon for shortcut";
+    return index(node->row(), 0, indexOf(node->parent()));
+}
+
+bool ShortcutModel::removeNodes(const QModelIndexList& indexes)
+{
+    if (indexes.isEmpty()) {
+        return false;
     }
 
-    if (shortcutName.isEmpty()) {
-        shortcutName = exeFile->baseName();
+    QSet<QModelIndex> selected;
+    selected.reserve(indexes.size());
+    for (const QModelIndex& idx : indexes) {
+        if (idx.isValid() && idx.column() == 0) {
+            selected.insert(idx);
+        }
     }
 
-    QString escapedPrefixValue;
-    if (prefix->path().startsWith(APP_SETTINGS->prefixesDir().absolutePath())) {
-        escapedPrefixValue = escapeExecArg(prefix->name());
-    } else {
-        escapedPrefixValue = escapeExecArg(prefix->path());
-    }
-
-    const QString escapedExePath = escapeExecArg(exeFile->path());
-
-    QByteArray data;
-    data += "[Desktop Entry]\n"_ba;
-    data += "Type=Application\n"_ba;
-    data += "Name="_ba % shortcutName.toUtf8() % u'\n';
-    if (APP_SETTINGS->isFlatpak()) {
-        data += "Exec=flatpak run --file-forwarding io.github.seinedkoda.kisel -p \""_ba
-            % escapedPrefixValue.toUtf8() % "\" @@ \""_ba
-            % escapedExePath.toUtf8() % "\" @@\n"_ba;
-    } else {
-        data += "Exec=kisel -p \""_ba % escapedPrefixValue.toUtf8() % "\" \""_ba % escapedExePath.toUtf8() % "\"\n"_ba;
-    }
-    data += "Icon="_ba % iconPath.toUtf8() % u'\n';
-    data += "Categories="_ba % category.toUtf8() % ";\n"_ba;
-    data += "StartupNotify=true\n"_ba;
-    data += "Terminal=false\n"_ba;
-
-    const QString shortcutFileName = exeFile->id() % ".kisel.desktop"_L1;
-
-    static QMap<ShortcutLocation, QDir> dirMap {
-        { ShortcutLocation::Desktop, Shortcut::desktopShortcutsDir() },
-        { ShortcutLocation::Menu, Shortcut::menuShortcutsDir() },
-    };
-
-    for (auto i = dirMap.cbegin(), end = dirMap.cend(); i != end; ++i) {
-        if (!locations.testFlag(i.key())) {
+    QList<ShortcutNode*> nodes;
+    nodes.reserve(indexes.size());
+    for (const QModelIndex& idx : indexes) {
+        if (!idx.isValid() || idx.column() != 0) {
             continue;
         }
 
-        const QDir& dir = i.value();
-
-        if (!dir.exists() && !dir.mkpath(".")) {
-            qCritical() << "Failed to create shortcut directory:" << dir.path();
+        ShortcutNode* n = node(idx);
+        if (n->type() != ShortcutNode::Type::Shortcut && n->type() != ShortcutNode::Type::Folder) {
             continue;
         }
 
-        QString destPath = dir.filePath(shortcutFileName);
-        QSaveFile file(destPath);
-        if (!file.open(QIODevice::WriteOnly)) {
-            qCritical() << "Failed to open the file for writing:" << destPath;
+        bool ancestorSelected = false;
+        for (QModelIndex p = idx.parent(); p.isValid(); p = p.parent()) {
+            if (selected.contains(p)) {
+                ancestorSelected = true;
+                break;
+            }
+        }
+        if (!ancestorSelected) {
+            nodes.append(n);
+        }
+    }
+
+    if (nodes.isEmpty()) {
+        return false;
+    }
+
+    QList<ShortcutNode*> removed;
+    removed.reserve(nodes.size());
+    for (ShortcutNode* n : nodes) {
+        const QString path = n->path();
+        const QFileInfo fileInfo(path);
+        if (!fileInfo.exists()) {
+            continue;
         }
 
-        if (file.write(data) != data.size()) {
-            qCritical() << "Failed to write data to the file:" << file.errorString();
-            return;
-        }
-
-        if (!file.setPermissions(file.permissions() | QFile::ExeUser)) {
-            qWarning() << "Failed to make .desktop file executable:" << file.errorString();
-        }
-
-        if (!file.commit()) {
-            qCritical() << "Failed to save changes to the file:" << file.errorString();
-            return;
-        }
-
-        Shortcut* sh = shortcut(exeFile->id(), i.key());
-        if (sh == nullptr) {
-            int insertPos = rowCount();
-            beginInsertRows(QModelIndex(), insertPos, insertPos);
-            m_shortcuts.insert(insertPos, new Shortcut(destPath));
-            endInsertRows();
+        bool ok = false;
+        if (fileInfo.isDir()) {
+            ok = QDir(path).removeRecursively();
         } else {
-            sh->parseData();
-            QModelIndex idx = index(static_cast<int>(m_shortcuts.indexOf(sh)), 0);
-            emit dataChanged(idx, idx, { NameRole });
+            ok = QFile::remove(path);
+        }
+        if (ok) {
+            removed.append(n);
         }
     }
+
+    if (removed.isEmpty()) {
+        return false;
+    }
+
+    std::ranges::sort(removed, [](const ShortcutNode* a, const ShortcutNode* b) {
+        if (a->parent() != b->parent()) {
+            return a->parent() < b->parent();
+        }
+        return a->row() > b->row();
+    });
+
+    for (ShortcutNode* n : std::as_const(removed)) {
+        ShortcutNode* parentNode = n->parent();
+        const int row = n->row();
+
+        beginRemoveRows(indexOf(parentNode), row, row);
+        parentNode->takeChild(row); // to be removed with the unique_ptr
+        endRemoveRows();
+    }
+
+    return true;
 }
 
-QString ShortcutModel::saveHashedExeIconInPrefix(const ExecutableFile* exeFile, QSize iconSize, const Prefix* prefix)
+QModelIndex ShortcutModel::desktopIndex() const
 {
-    const QIcon& icon = exeFile->icon();
-    if (icon.isNull()) {
+    return m_desktopIndex;
+}
+
+QModelIndex ShortcutModel::startMenuIndex() const
+{
+    return m_startMenuIndex;
+}
+
+QModelIndex ShortcutModel::libraryIndex() const
+{
+    return m_libraryIndex;
+}
+
+QModelIndex ShortcutModel::createFolder(const QModelIndex& parent, const QString& name)
+{
+    ShortcutNode* parentNode = node(parent);
+    if (parentNode == nullptr) {
         return { };
     }
 
-    QByteArray bytes;
-    QBuffer buffer(&bytes);
-    buffer.open(QIODevice::WriteOnly);
-
-    if (iconSize.isNull()) {
-        iconSize = QSize(256, 256);
-    }
-
-    const QSize size = icon.actualSize(iconSize);
-    const QPixmap& pixmap = icon.pixmap(size);
-
-    if (!pixmap.save(&buffer, "PNG")) {
+    if (parentNode->type() == ShortcutNode::Type::Shortcut
+        || parentNode->type() == ShortcutNode::Type::Desktop
+        || parentNode->type() == ShortcutNode::Type::StartMenu) {
         return { };
     }
 
-    const QByteArray hashBytes = QCryptographicHash::hash(bytes, QCryptographicHash::Md5);
-    QString hashString = QString::fromLatin1(hashBytes.toHex());
-
-    const QDir iconsDir(prefix->dir().filePath(".kisel/icons/"_L1));
-    if (!iconsDir.exists() && !iconsDir.mkpath(".")) {
-        qCritical() << "Failed to create prefix icons directory:" << iconsDir.path();
+    const QString trimmed = name.trimmed();
+    if (trimmed.isEmpty()
+        || trimmed.contains('/'_L1)
+        || trimmed.contains('\\'_L1)
+        || trimmed == "."_L1
+        || trimmed == ".."_L1) {
         return { };
     }
 
-    QString filePath = iconsDir.filePath(exeFile->name() % "_"_L1 % hashString % ".png"_L1);
-    if (pixmap.save(filePath, "PNG")) {
-        return filePath;
+    const QDir parentDir(parentNode->path());
+    const QString folderPath = parentDir.filePath(trimmed);
+
+    if (!QFileInfo::exists(folderPath) && !parentDir.mkpath(trimmed)) {
+        qCritical() << "Failed to create a directory for shortcuts:" << folderPath;
+        return { };
     }
 
-    return { };
+    const int insertRow = parentNode->childCount();
+
+    beginInsertRows(parent, insertRow, insertRow);
+    ShortcutNode* newFolder = parentNode->addFolder(folderPath, trimmed);
+    endInsertRows();
+
+    return index(newFolder->row(), 0, parent);
 }
 
-QString ShortcutModel::escapeExecArg(QString arg)
+QModelIndex ShortcutModel::saveShortcut(Shortcut shortcut, const QModelIndex& parent)
 {
-    arg.replace(u'\\', R"(\\)"_L1);
-    arg.replace(u'"', R"(\")"_L1);
-    arg.replace(u'%', R"(%%)"_L1);
-    return arg;
-}
+    ShortcutNode* parentNode = node(parent);
 
-Shortcut* ShortcutModel::shortcut(QStringView exeId, ShortcutLocation location)
-{
-    for (Shortcut* shortcut : std::as_const(m_shortcuts)) {
-        if (shortcut->id() == exeId && shortcut->location() == location) {
-            return shortcut;
-        }
+    if ((parentNode == nullptr) || (parentNode->type() == ShortcutNode::Type::Shortcut)) {
+        return { };
     }
-    return nullptr;
-}
 
-void ShortcutModel::removeShortcut(Shortcut* removableShortcut)
-{
-    for (int row = 0; row < m_shortcuts.count(); row++) {
-        const Shortcut* shortcut = m_shortcuts.at(row);
-        if (shortcut == removableShortcut) {
-            removeRows(row, 1);
-        }
+    const QString exeId = ExecutableFile::idFromPath(shortcut.exeFilePath());
+    if (exeId.isEmpty()) {
+        qCritical() << "Failed to create an ID from the executable file path";
+        return { };
     }
-}
 
-ShortcutProxyModel::ShortcutProxyModel(QObject* parent)
-    : QSortFilterProxyModel(parent)
-{
-    setSortLocaleAware(true);
-    setSortCaseSensitivity(Qt::CaseInsensitive);
-    setDynamicSortFilter(true);
+    const QString fileName = exeId % ".kisel.desktop"_L1;
+    const QDir destDir(parentNode->path());
+    const QString destPath = destDir.filePath(fileName);
+    shortcut.setPath(destPath);
 
-    m_collator.setCaseSensitivity(Qt::CaseInsensitive);
-    m_collator.setNumericMode(true);
-}
+    if (!shortcut.save()) {
+        return { };
+    }
 
-bool ShortcutProxyModel::lessThan(const QModelIndex& sourceLeft, const QModelIndex& sourceRight) const
-{
-    QVariant leftData = sourceModel()->data(sourceLeft);
-    QVariant rightData = sourceModel()->data(sourceRight);
+    const int insertRow = parentNode->childCount();
+    beginInsertRows(parent, insertRow, insertRow);
+    ShortcutNode* newNode = parentNode->addShortcut(destPath);
+    endInsertRows();
 
-    return m_collator.compare(leftData.toString(), rightData.toString()) < 0;
+    return index(insertRow, 0, parent);
 }

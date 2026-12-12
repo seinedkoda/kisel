@@ -1,0 +1,450 @@
+#include "main_window.hpp"
+
+#include <QDesktopServices>
+#include <QFileDialog>
+#include <QFileInfo>
+#include <QGridLayout>
+#include <QGroupBox>
+#include <QLabel>
+#include <QMenu>
+#include <QMessageBox>
+#include <QSizePolicy>
+#include <QVBoxLayout>
+#include <utility>
+
+#include "core/appsystem/app_system.hpp"
+#include "core/compatibilitytools/ct_model.hpp"
+#include "core/run/run_manager.hpp"
+#include "core/settings/app_settings.hpp"
+#include "ui/dialogs/about/about_app_dialog.hpp"
+#include "ui/dialogs/prefixes/prefix_components_dialog.hpp"
+#include "ui/dialogs/settings/app_settings_dialog.hpp"
+#include "ui/dialogs/settings/prefix_settings_dialog.hpp"
+#include "ui/dialogs/shortcuts/create_shortcuts_dialog.hpp"
+#include "ui/lists/ct_list_widget.hpp"
+#include "ui/lists/prefix_list_widget.hpp"
+#include "ui/primitives/line.hpp"
+
+using namespace Qt::StringLiterals;
+using namespace kisel;
+
+MainWindow::MainWindow(QPointer<RunItem> runItem)
+    : QMainWindow(nullptr)
+    , m_runItem(std::move(runItem))
+    , m_exeIconSize(64, 64)
+    , m_unknownExePixmap(QIcon::fromTheme("unknown").pixmap(m_exeIconSize))
+    , m_lastExeSearchPath(QDir::homePath())
+    , m_exeIconLabel(new QLabel(this))
+    , m_exeNameLabel(new QLabel(tr("The program is not selected"), this))
+    , m_runAction(new QAction(QIcon::fromTheme("media-playback-start"), tr("Run"), this))
+    , m_stopAction(new QAction(QIcon::fromTheme("media-playback-stop"), tr("Stop"), this))
+    , m_runStopButton(new QToolButton(this))
+    , m_createShortcutButton(new QToolButton(this))
+    , m_selectExeButton(new QToolButton(this))
+    , m_prefixTypeComboBox(new QComboBox(this))
+    , m_prefixComboBox(new QComboBox(this))
+    , m_prefixMenuButton(new QToolButton(this))
+    , m_ctComboBox(new QComboBox(this))
+    , m_ctListButton(new QToolButton(this))
+{
+    setAttribute(Qt::WA_DeleteOnClose);
+
+    auto* centralWidget = new QWidget(this);
+    setCentralWidget(centralWidget);
+
+    auto* layout = new QVBoxLayout(centralWidget);
+
+    auto* exeWidget = new QWidget(this);
+    layout->addWidget(exeWidget);
+
+    auto* exeLayout = new QGridLayout(exeWidget);
+    exeLayout->setAlignment(Qt::AlignLeft);
+
+    m_exeIconLabel->setFixedSize(m_exeIconSize);
+    m_exeIconLabel->setScaledContents(true);
+    m_exeIconLabel->setPixmap(m_unknownExePixmap);
+    exeLayout->addWidget(m_exeIconLabel, 0, 0, 2, 1);
+
+    exeLayout->addWidget(new Line(this, true), 0, 1, 2, 1);
+
+    exeLayout->addWidget(m_exeNameLabel, 0, 2);
+
+    auto* exeActionsWidget = new QWidget(this);
+    exeLayout->addWidget(exeActionsWidget, 1, 2);
+
+    auto* exeActionsLayout = new QHBoxLayout(exeActionsWidget);
+    exeActionsLayout->setAlignment(Qt::AlignLeft);
+    exeActionsLayout->setContentsMargins(0, 0, 0, 0);
+
+    connect(m_runAction, &QAction::triggered, this, &MainWindow::onRunTriggered);
+    connect(m_stopAction, &QAction::triggered, this, &MainWindow::onStopTriggered);
+
+    auto* exeMenu = new QMenu(this);
+
+    auto* clearExePathAction = exeMenu->addAction(QIcon::fromTheme("edit-clear"), tr("Clear"));
+    connect(clearExePathAction, &QAction::triggered, this, &MainWindow::onClearExePathTriggered);
+
+    m_runStopButton->setDefaultAction(m_runAction);
+    m_runStopButton->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
+    m_runStopButton->setMenu(exeMenu);
+    m_runStopButton->setPopupMode(QToolButton::MenuButtonPopup);
+    exeActionsLayout->addWidget(m_runStopButton);
+
+    m_createShortcutButton->setIcon(QIcon::fromTheme("insert-link"));
+    m_createShortcutButton->setToolTip(tr("Create shortcut"));
+    m_createShortcutButton->setDisabled(true);
+    exeActionsLayout->addWidget(m_createShortcutButton);
+    connect(m_createShortcutButton, &QToolButton::clicked, this, &MainWindow::onCreateShortcutClicked);
+
+    m_selectExeButton->setToolTip(tr("Select executable file"));
+    m_selectExeButton->setIcon(QIcon::fromTheme("document-open"));
+    exeActionsLayout->addWidget(m_selectExeButton);
+    connect(m_selectExeButton, &QToolButton::clicked, this, &MainWindow::onSelectExePathClicked);
+
+    auto* environmentGroupBox = new QGroupBox(tr("Environment"), this);
+    environmentGroupBox->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
+    layout->addWidget(environmentGroupBox);
+
+    auto* environmentLayout = new QGridLayout(environmentGroupBox);
+    environmentLayout->setAlignment(Qt::AlignTop);
+
+    auto* prefixLabel = new QLabel(tr("Prefix"), this);
+    environmentLayout->addWidget(prefixLabel, 0, 0);
+
+    auto* prefixTypeWidget = new QWidget(this);
+    environmentLayout->addWidget(prefixTypeWidget, 1, 0);
+
+    auto* prefixTypeLayout = new QHBoxLayout(prefixTypeWidget);
+    prefixTypeLayout->setContentsMargins(0, 0, 0, 0);
+
+    auto* prefixTypeLabel = new QLabel(tr("Type"), this);
+    prefixTypeLayout->addWidget(prefixTypeLabel);
+
+    m_prefixTypeComboBox->addItems({ tr("Shared"), tr("Individual"), tr("Portable") });
+    m_prefixTypeComboBox->setCurrentIndex(APP_SETTINGS->getDefaultPrefixType());
+    prefixTypeLayout->addWidget(m_prefixTypeComboBox, 1);
+    connect(m_prefixTypeComboBox, &QComboBox::activated, this, &MainWindow::onPrefixTypeActivated);
+
+    m_prefixComboBox->setModel(PREFIX_MODEL);
+    environmentLayout->addWidget(m_prefixComboBox, 2, 0);
+    connect(m_prefixComboBox, &QComboBox::activated, this, &MainWindow::onPrefixActivated);
+
+    m_prefixMenuButton->setToolTip(tr("Open prefix menu"));
+    m_prefixMenuButton->setIcon(QIcon::fromTheme("open-menu-symbolic"));
+    m_prefixMenuButton->setPopupMode(QToolButton::InstantPopup);
+    environmentLayout->addWidget(m_prefixMenuButton, 2, 1);
+
+    auto* prefixMenu = new QMenu(m_prefixMenuButton);
+
+    m_prefixSettingsAction = prefixMenu->addAction(QIcon::fromTheme("configure"), tr("Configure"));
+    connect(m_prefixSettingsAction, &QAction::triggered, this, &MainWindow::onPrefixConfigureTriggered);
+
+    m_prefixToolsMenu = prefixMenu->addMenu(QIcon::fromTheme("tools"), tr("Tools"));
+
+    m_prefixComponentsAction = m_prefixToolsMenu->addAction(QIcon::fromTheme("plugins"), tr("Install components"));
+    connect(m_prefixComponentsAction, &QAction::triggered, this, &MainWindow::onPrefixComponentsTriggered);
+
+    auto* winecfgAction = m_prefixToolsMenu->addAction(QIcon::fromTheme("wine-symbolic"), tr("Wine settings"));
+    connect(winecfgAction, &QAction::triggered, this, [this] { RUN_MANAGER->startWineCfg(m_runItem->prefixPath()); });
+
+    auto* explorerAction = m_prefixToolsMenu->addAction(QIcon::fromTheme("document-open-folder"), tr("Explorer"));
+    connect(explorerAction, &QAction::triggered, this, [this] { RUN_MANAGER->startExplorer(m_runItem->prefixPath()); });
+
+    auto* regeditAction = m_prefixToolsMenu->addAction(QIcon::fromTheme("view-list-text"), tr("Registry"));
+    connect(regeditAction, &QAction::triggered, this, [this] { RUN_MANAGER->startRegedit(m_runItem->prefixPath()); });
+
+    auto* uninstallerAction = m_prefixToolsMenu->addAction(QIcon::fromTheme("entry-delete"), tr("Remove programs"));
+    connect(uninstallerAction, &QAction::triggered, this, [this] { RUN_MANAGER->startUninstaller(m_runItem->prefixPath()); });
+
+    m_prefixOpenAction = prefixMenu->addAction(QIcon::fromTheme("document-open-folder"), tr("Open in files"));
+    connect(m_prefixOpenAction, &QAction::triggered, this, [this] { QDesktopServices::openUrl(QUrl::fromLocalFile(m_runItem->prefixPath())); });
+
+    prefixMenu->addSeparator();
+
+    auto* openPrefixListAction = prefixMenu->addAction(QIcon::fromTheme("view-list-text"), tr("Manage"));
+    connect(openPrefixListAction, &QAction::triggered, this, &MainWindow::onPrefixListTriggered);
+
+    m_prefixMenuButton->setMenu(prefixMenu);
+
+    environmentLayout->addWidget(new Line(this), 3, 0, 1, 2);
+
+    auto* ctLabel = new QLabel(tr("Compatibility tool"), this);
+    environmentLayout->addWidget(ctLabel, 4, 0);
+
+    m_ctComboBox->setModel(CT_MODEL);
+    m_ctComboBox->setPlaceholderText(tr("Install a new one →"));
+    m_ctComboBox->setCurrentIndex(-1);
+    environmentLayout->addWidget(m_ctComboBox, 5, 0);
+    connect(CT_MODEL, &CtModel::rowsInserted, this, &MainWindow::onCtInstalled);
+    connect(m_ctComboBox, &QComboBox::activated, this, &MainWindow::onCtActivated);
+
+    m_ctListButton->setToolTip(tr("Open the Compatibility Tools window"));
+    m_ctListButton->setIcon(QIcon::fromTheme("view-list-details"));
+    environmentLayout->addWidget(m_ctListButton, 5, 1);
+    connect(m_ctListButton, &QToolButton::clicked, this, &MainWindow::onCtListClicked);
+
+    auto* bottomWidget = new QWidget(this);
+    layout->addWidget(bottomWidget);
+
+    auto* bottomLayout = new QHBoxLayout(bottomWidget);
+    bottomLayout->setContentsMargins(0, 0, 0, 0);
+
+    auto* appSettingsWindowButton = new QToolButton(this);
+    appSettingsWindowButton->setToolTip(tr("Application settings"));
+    appSettingsWindowButton->setIcon(QIcon::fromTheme("configure"));
+    bottomLayout->addWidget(appSettingsWindowButton);
+    connect(appSettingsWindowButton, &QToolButton::clicked, this, &MainWindow::onAppSettingsClicked);
+
+    auto* aboutAppButton = new QToolButton(this);
+    aboutAppButton->setIcon(QIcon::fromTheme("help-about"));
+    bottomLayout->addWidget(aboutAppButton);
+    connect(aboutAppButton, &QToolButton::clicked, this, &MainWindow::onAboutAppClicked);
+
+    auto* appVersionLabel = new QLabel(tr("Version: %1").arg(APP_VERSION), this);
+    appVersionLabel->setEnabled(false);
+    bottomLayout->addWidget(appVersionLabel);
+
+    connect(RUN_MANAGER, &RunManager::processStarted, this, &MainWindow::onProcessStarted);
+    connect(RUN_MANAGER, &RunManager::processFinished, this, &MainWindow::onProcessFinished);
+    connect(RUN_MANAGER, &RunManager::runError, this, &MainWindow::onRunError);
+
+    connect(m_runItem, &RunItem::executableChanged, this, &MainWindow::onExecutableChanged);
+    connect(m_runItem, &RunItem::prefixChanged, this, &MainWindow::onPrefixChanged);
+    connect(m_runItem, &RunItem::ctChanged, this, &MainWindow::onCtChanged);
+
+    onExecutableChanged(m_runItem->exeFile());
+}
+
+void MainWindow::onExecutableChanged(const kisel::ExecutableFile& exeFile)
+{
+    bool isValid = exeFile.isValid();
+
+    m_exeNameLabel->setEnabled(isValid);
+    m_runStopButton->setEnabled(isValid);
+    m_createShortcutButton->setEnabled(isValid);
+    m_exeNameLabel->setText(isValid ? m_runItem->exeName() : tr("The program is not selected"));
+
+    // Set icon
+    if (!isValid || m_runItem->exeIcon().isNull()) {
+        m_exeIconLabel->setPixmap(m_unknownExePixmap);
+    } else {
+        m_exeIconLabel->setPixmap(m_runItem->exeIcon().pixmap(m_exeIconSize));
+    }
+
+    // Auto-select prefix for executable
+    m_runItem->setPreferredPrefix();
+}
+
+void MainWindow::onPrefixChanged(const Prefix& prefix)
+{
+    const QString prefixName = prefix.name();
+    bool prefixIsValid = m_runItem->prefixIsValid();
+    bool exeIsValid = m_runItem->exeIsValid();
+    Prefix::StorageType type = m_runItem->prefixType();
+
+    if (type == Prefix::StorageType::Individual) {
+        m_prefixTypeComboBox->setCurrentIndex(Prefix::StorageType::Individual);
+        QString placeholderText = exeIsValid ? prefixName : tr("<Select a program>");
+        m_prefixComboBox->setPlaceholderText(placeholderText);
+        m_prefixComboBox->setCurrentIndex(-1);
+        m_prefixComboBox->setDisabled(true);
+    } else if (type == Prefix::StorageType::Portable) {
+        m_prefixTypeComboBox->setCurrentIndex(Prefix::StorageType::Portable);
+        QString placeholderText = exeIsValid ? AppSettings::PortablePrefixName : tr("<Select a program>");
+        m_prefixComboBox->setPlaceholderText(placeholderText);
+        m_prefixComboBox->setCurrentIndex(-1);
+        m_prefixComboBox->setDisabled(true);
+    } else {
+        m_prefixTypeComboBox->setCurrentIndex(Prefix::StorageType::Shared);
+        m_prefixComboBox->setPlaceholderText(QString());
+        m_prefixComboBox->setCurrentText(prefixName);
+        m_prefixComboBox->setEnabled(true);
+    }
+
+    m_prefixSettingsAction->setEnabled(prefixIsValid);
+    m_prefixToolsMenu->setEnabled(prefixIsValid);
+    m_prefixOpenAction->setEnabled(prefixIsValid);
+
+    // Auto-select compatibiliy tool for prefix
+    m_runItem->setPreferredCt();
+}
+
+void MainWindow::onCtChanged(const Ct& ct)
+{
+    int index = CT_MODEL->indexOfPath(ct.path());
+    m_ctComboBox->setCurrentIndex(index);
+}
+
+void MainWindow::onRunTriggered()
+{
+    m_taskId = RUN_MANAGER->startExe(*m_runItem);
+}
+
+void MainWindow::onStopTriggered()
+{
+    RUN_MANAGER->stop(m_taskId);
+}
+
+void MainWindow::onProcessStarted(const QUuid& taskId, const QString& taskName, quint64 processId)
+{
+    if (m_taskId == taskId) {
+        m_runStopButton->setDefaultAction(m_stopAction);
+    }
+    if (APP_SETTINGS->getHideAfterRun()) {
+        hide();
+    }
+}
+
+void MainWindow::onProcessFinished(const QUuid& taskId)
+{
+    if (m_taskId == taskId) {
+        m_runStopButton->setDefaultAction(m_runAction);
+    }
+    show();
+}
+
+void MainWindow::onRunError(const QUuid& taskId, kisel::RunManager::RunError error, const QString& errorText)
+{
+    if (m_taskId != taskId) {
+        return;
+    }
+
+    static QString errorTitle = tr("Running error");
+    switch (error) {
+    case RunManager::RunError::InvalidExecutable:
+        QMessageBox::critical(this, errorTitle, tr("The executable file is not valid"));
+        break;
+    case RunManager::RunError::PrefixWriteError:
+        QMessageBox::critical(this, errorTitle, tr("Failed to write prefix"));
+        break;
+    case RunManager::RunError::InvalidCt: {
+        auto answer = QMessageBox::question(
+            this,
+            errorTitle,
+            tr("The required compatibility tool is missing, open window to manage?"));
+        if (answer == QMessageBox::Yes) {
+            onCtListClicked();
+        }
+    } break;
+    case RunManager::RunError::ProtonFileNotFound:
+        QMessageBox::critical(this, errorTitle, tr("The main \"proton\" file was not found"));
+        break;
+    case RunManager::RunError::UmuNotFound:
+        QMessageBox::critical(this, errorTitle, tr("\"umu-run\" not found"));
+        break;
+    case RunManager::RunError::WinetricksNotFound:
+        QMessageBox::critical(this, errorTitle, tr("\"winetricks\" not found. Please install this package and try again"));
+        break;
+    case RunManager::RunError::FailedToStart:
+        QMessageBox::critical(this, errorTitle, tr("Failed to start process: %1").arg(errorText));
+        break;
+    case RunManager::RunError::Crashed:
+        QMessageBox::critical(this, errorTitle, tr("Process error: %1").arg(errorText));
+        break;
+    case RunManager::RunError::Timedout:
+        QMessageBox::critical(this, errorTitle, tr("Process timeout: %1").arg(errorText));
+        break;
+    case RunManager::RunError::ReadError:
+        QMessageBox::critical(this, errorTitle, tr("Process read error: %1").arg(errorText));
+        break;
+    case RunManager::RunError::WriteError:
+        QMessageBox::critical(this, errorTitle, tr("Process write error: %1").arg(errorText));
+        break;
+    default:
+        QMessageBox::critical(this, errorTitle, tr("Unknown error: %1").arg(errorText));
+        break;
+    }
+}
+
+void MainWindow::onSelectExePathClicked()
+{
+    QFileInfo exeFileInfo(
+        QFileDialog::getOpenFileName(
+            this,
+            tr("Select the executable file"),
+            m_lastExeSearchPath,
+            tr("Executable files (*.exe *.msi *.bat);;All files (*.*)")));
+
+    if (exeFileInfo.exists()) {
+        m_lastExeSearchPath = exeFileInfo.dir().path();
+        m_runItem->setExecutablePath(exeFileInfo.absoluteFilePath());
+    }
+}
+
+void MainWindow::onClearExePathTriggered()
+{
+    m_runItem->setExecutablePath(QString());
+}
+
+void MainWindow::onCreateShortcutClicked()
+{
+    auto* createShortcutsDialog = new CreateShortcutsDialog(*m_runItem, this);
+    createShortcutsDialog->exec();
+}
+
+void MainWindow::onPrefixTypeActivated(int index)
+{
+    m_runItem->setPrefixByType(static_cast<Prefix::StorageType>(index));
+}
+
+void MainWindow::onPrefixActivated(int index)
+{
+    m_runItem->setPrefixPath(PREFIX_MODEL->pathAtRow(index));
+    m_runItem->setPreferredCt();
+}
+
+void MainWindow::onPrefixConfigureTriggered()
+{
+    auto* prefixSettingsDialog = new PrefixSettingsDialog(m_runItem->prefix(), this);
+    prefixSettingsDialog->exec();
+}
+
+void MainWindow::onPrefixComponentsTriggered()
+{
+    if (APP_SETTINGS->winetricksPath().isEmpty()) {
+        QMessageBox::critical(this, tr("Opening error"),
+            tr("\"winetricks\" not found! Please install this package to open this window"));
+        return;
+    }
+
+    auto* prefixComponentsDialog = new PrefixComponentsDialog(m_runItem->prefixPath(), this);
+    prefixComponentsDialog->exec();
+}
+
+void MainWindow::onPrefixListTriggered()
+{
+    auto* prefixListWidget = new PrefixListWidget();
+    prefixListWidget->show();
+}
+
+void MainWindow::onCtActivated(int index)
+{
+    m_runItem->setCtPath(CT_MODEL->pathAtRow(index));
+}
+
+void MainWindow::onCtInstalled()
+{
+    // Assign after installing the first compatibility tool
+    if (m_ctComboBox->currentIndex() == -1 && CT_MODEL->rowCount() > 0) {
+        m_runItem->setCtPath(CT_MODEL->pathAtRow(0));
+    }
+}
+
+void MainWindow::onCtListClicked()
+{
+    auto* ctListWidget = new CtListWidget();
+    ctListWidget->resize(400, ctListWidget->height());
+    ctListWidget->show();
+}
+
+void MainWindow::onAppSettingsClicked()
+{
+    auto* appSettingsWindow = new AppSettingsDialog(this);
+    appSettingsWindow->exec();
+}
+
+void MainWindow::onAboutAppClicked()
+{
+    auto* aboutAppDialog = new AboutAppDialog(this);
+    aboutAppDialog->exec();
+}
