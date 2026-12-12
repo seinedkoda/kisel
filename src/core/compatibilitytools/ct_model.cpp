@@ -1,7 +1,6 @@
 #include "ct_model.hpp"
 
-#include <QIcon>
-#include <algorithm>
+#include <QTemporaryFile>
 
 #include "core/settings/app_settings.hpp"
 
@@ -9,39 +8,21 @@ using namespace Qt::StringLiterals;
 using namespace kisel;
 
 CtModel::CtModel(QObject* parent)
-    : QAbstractListModel(parent)
+    : QAbstractTableModel(parent)
 {
-    reload();
-}
-
-void CtModel::reload()
-{
-    beginResetModel();
-
-    m_cts.clear();
-
-    for (const auto& ctsDir : CTS_DIR_LIST) {
-        if (!ctsDir.exists()) {
-            continue;
-        }
-
-        const auto entryInfoList = ctsDir.entryInfoList(QDir::Dirs | QDir::NoDotAndDotDot | QDir::Readable);
-
-        for (const auto& fileInfo : entryInfoList) {
-            const QString path = fileInfo.absoluteFilePath();
-            if (QDir(path).exists("proton"_L1)) {
-                createFromPath(path);
-            }
-        }
-    }
-
-    endResetModel();
+    refreshList();
 }
 
 int CtModel::rowCount(const QModelIndex& parent) const
 {
     Q_UNUSED(parent)
-    return static_cast<int>(m_cts.size());
+    return static_cast<int>(m_cts.count());
+}
+
+int CtModel::columnCount(const QModelIndex& parent) const
+{
+    Q_UNUSED(parent)
+    return 2;
 }
 
 Qt::ItemFlags CtModel::flags(const QModelIndex& index) const
@@ -55,117 +36,205 @@ Qt::ItemFlags CtModel::flags(const QModelIndex& index) const
 
 QVariant CtModel::data(const QModelIndex& index, int role) const
 {
-    if (!index.isValid()) {
+    int row = index.row();
+    if (!index.isValid() || row >= m_cts.count()) {
         return { };
     }
 
     int column = index.column();
-    const Ct& ct = m_cts.at(index.row());
+    const Ct* ct = m_cts.at(row);
 
     switch (role) {
     case Qt::DisplayRole:
-        return ct.name();
+        if (column == StatusColumn) {
+            return Ct::statusToString(ct->status());
+        }
+        return ct->name();
     case Qt::DecorationRole:
-        return ct.icon();
+        if (column == NameColumn) {
+            return ct->icon();
+        }
+        return { };
+    case PathRole:
+        return ct->path();
+    case StatusRole:
+        return ct->status();
+    case ProgressRole:
+        return ct->progress();
     default:
         return { };
     }
 }
 
-QModelIndex CtModel::add(std::unique_ptr<Ct> ct)
+QHash<int, QByteArray> CtModel::roleNames() const
 {
-    if (!ct) {
+    static const QHash<int, QByteArray> roles {
+        { NameRole, "name" },
+        { PathRole, "path" },
+        { StatusRole, "status" },
+        { ProgressRole, "progress" },
+    };
+
+    return roles;
+}
+
+QVariant CtModel::headerData(int section, Qt::Orientation orientation, int role) const
+{
+    if (role != Qt::DisplayRole || orientation != Qt::Horizontal) {
         return { };
     }
 
-    const int row = static_cast<int>(m_cts.size());
-
-    beginInsertRows({ }, row, row);
-    m_cts.push_back(std::move(*ct));
-    ct.reset();
-    endInsertRows();
-
-    return index(row, 0, { });
-}
-
-Ct* CtModel::createFromPath(const QString& path)
-{
-    const int row = static_cast<int>(m_cts.size());
-
-    beginInsertRows({ }, row, row);
-    Ct& created = m_cts.emplace_back(path);
-    endInsertRows();
-
-    return &created;
-}
-
-void CtModel::removeIndexes(const QModelIndexList& indexes)
-{
-    std::vector<int> rows;
-    rows.reserve(indexes.count());
-    for (const QModelIndex& idx : indexes) {
-        rows.push_back(idx.row());
-    }
-
-    std::ranges::sort(rows);
-
-    for (int row : std::views::reverse(rows)) {
-        QDir ctDir = m_cts.at(row).dir();
-        if (ctDir.exists() && !ctDir.removeRecursively()) {
-            continue;
-        }
-
-        beginRemoveRows({ }, row, row);
-        m_cts.erase(m_cts.begin() + row);
-        endRemoveRows();
+    switch (section) {
+    case NameColumn:
+        return tr("Name");
+    case StatusColumn:
+        return tr("Status");
+    default:
+        return { };
     }
 }
 
-const Ct* CtModel::ctAtRow(int row) const
+// NOLINTNEXTLINE(bugprone-easily-swappable-parameters)
+bool CtModel::removeRows(int row, int count, const QModelIndex& parent)
 {
-    if (row >= 0 && std::cmp_less(row, m_cts.size())) {
-        return &m_cts.at(row);
+    if (row < 0 || row >= m_cts.count()) {
+        return false;
+    }
+
+    Ct* ct = m_cts.at(row);
+    if (ct->exists() && !ct->dir().removeRecursively()) {
+        return false;
+    }
+
+    beginRemoveRows(QModelIndex(), row, row);
+    m_cts.removeAt(row);
+    ct->deleteLater();
+    endRemoveRows();
+    return true;
+}
+
+int CtModel::indexOf(Ct* ct) const
+{
+    if (ct == nullptr) {
+        return -1;
+    }
+
+    return static_cast<int>(m_cts.indexOf(ct));
+}
+
+Ct* CtModel::getByIndex(int index) const
+{
+    if (index >= 0 && index < m_cts.count()) {
+        return m_cts.at(index);
     }
 
     return nullptr;
 }
 
-int CtModel::indexOfPath(QStringView ctPath) const
+Ct* CtModel::getByPath(QStringView path) const
 {
-    if (ctPath.isEmpty()) {
-        return -1;
+    if (path.isEmpty()) {
+        return nullptr;
     }
 
-    auto it = std::ranges::find(m_cts, ctPath, [](const Ct& ct) {
-        return ct.path();
-    });
-
-    if (it == m_cts.end()) {
-        return -1;
+    for (auto* ct : std::as_const(m_cts)) {
+        if (path == ct->path()) {
+            return ct;
+        }
     }
 
-    return static_cast<int>(std::distance(m_cts.begin(), it));
+    return nullptr;
 }
 
-QString CtModel::pathAtRow(int row) const
+void CtModel::refreshList()
 {
-    if (row >= 0 && std::cmp_less(row, m_cts.size())) {
-        return m_cts.at(row).path();
-    }
+    for (const auto& ctsDir : CTS_DIR_LIST) {
+        if (!ctsDir.exists()) {
+            continue;
+        }
 
-    return { };
+        const auto entryInfoList = ctsDir.entryInfoList(QDir::Dirs | QDir::NoDotAndDotDot);
+
+        // Add new ones
+        for (const auto& fileInfo : entryInfoList) {
+            QString ctPath = fileInfo.absoluteFilePath();
+            if (!containsPath(ctPath) && QFileInfo::exists(ctPath % "/proton"_L1)) {
+                add(ctPath);
+            }
+        }
+
+        // Safely remove non-existent ct in reverse order
+        for (int i = rowCount() - 1; i >= 0; --i) {
+            Ct* ct = m_cts.at(i);
+
+            if (ct->status() == Ct::Installed && !ct->exists()) {
+                beginRemoveRows(QModelIndex(), i, i);
+                m_cts.removeAt(i);
+                ct->deleteLater();
+                endRemoveRows();
+            }
+        }
+    }
 }
 
-QString CtModel::defaultCtPath() const
+Ct* CtModel::add(const QString& path)
 {
-    QString defaultCtPath = APP_SETTINGS->getCtPath();
+    if (path.isEmpty()) {
+        return nullptr;
+    }
+
+    Ct* ct = new Ct(path, this);
+
+    int insertPos = rowCount();
+    beginInsertRows(QModelIndex(), insertPos, insertPos);
+    m_cts.insert(insertPos, ct);
+    endInsertRows();
+    return ct;
+}
+
+bool CtModel::containsPath(QStringView path)
+{
+    return std::ranges::any_of(m_cts, [&path](const QString& ctPath) { return ctPath == path; }, &Ct::path);
+}
+
+Ct* CtModel::defaultCt()
+{
+    const QString defaultCtPath = APP_SETTINGS->ctPath();
     if (!defaultCtPath.isEmpty() && QFileInfo::exists(defaultCtPath)) {
-        return defaultCtPath;
+        return getByPath(defaultCtPath);
     }
 
-    if (!m_cts.empty()) {
-        return m_cts.front().path();
+    if (!m_cts.isEmpty()) {
+        return m_cts.first();
     }
 
-    return { };
+    return nullptr;
+}
+
+void CtModel::setCtDownloadProgress(Ct* ct, qint64 bytesReceived, qint64 bytesTotal)
+{
+    if (bytesTotal > 0) {
+        int percentage = static_cast<int>((bytesReceived * 100) / bytesTotal);
+        if (ct->progress() == percentage) {
+            return;
+        }
+
+        ct->setProgress(percentage);
+        QModelIndex modelIndex = index(indexOf(ct), 1);
+        emit dataChanged(modelIndex, modelIndex, { ProgressRole });
+    }
+}
+
+void CtModel::setCtStatus(Ct* ct, Ct::Status status)
+{
+    ct->setStatus(status);
+    QModelIndex modelIndex = index(indexOf(ct), 1);
+    emit dataChanged(modelIndex, modelIndex, { Qt::DisplayRole, StatusRole });
+}
+
+bool CtInstalledProxyModel::filterAcceptsRow(int sourceRow, const QModelIndex& sourceParent) const
+{
+    QModelIndex index = sourceModel()->index(sourceRow, 1, sourceParent);
+    auto status = index.data(CtModel::StatusRole).value<Ct::Status>();
+    return status == Ct::Installed;
 }

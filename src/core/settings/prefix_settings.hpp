@@ -1,48 +1,42 @@
 #pragma once
 
-#include "app_settings.hpp"
+#include <QSettings>
+
+#include "base_settings.hpp"
+#include "core/settings/app_settings.hpp"
 
 namespace kisel {
-#define PREFIX_SETTING_OR_GLOBAL(Type, Name)                                  \
-    Type get##Name() const override                                           \
-    {                                                                         \
-        return settings()->value(BaseSettings::Name,                          \
-                             QVariant::fromValue(m_appSettings->get##Name())) \
-            .value<Type>();                                                   \
-    }
-
 class PrefixSettings : public BaseSettings {
-    Q_OBJECT
-
 public:
     explicit PrefixSettings(const QString& path, QObject* parent = nullptr);
 
     // Launch
-    PREFIX_SETTING_OR_GLOBAL(QString, CustomRunCommand);
-    [[nodiscard]] QMap<QString, QVariant> envMap() const override;
+    [[nodiscard]] QString customRunCommand() const override;
+    [[nodiscard]] QMap<QString, QVariant> envMap() override;
 
     // Services
-    PREFIX_SETTING_OR_GLOBAL(bool, MangoHudEnabled);
-    PREFIX_SETTING_OR_GLOBAL(bool, GamescopeEnabled);
-    PREFIX_SETTING_OR_GLOBAL(QString, GamescopeArgs);
-    PREFIX_SETTING_OR_GLOBAL(bool, ObsVkCaptureEnabled);
-    PREFIX_SETTING_OR_GLOBAL(bool, XaliaEnabled);
+    [[nodiscard]] bool mangoHudEnabled() const override;
+    [[nodiscard]] bool gamescopeEnabled() const override;
+    [[nodiscard]] QString gamescopeArgs() const override;
+    [[nodiscard]] bool obsVkCaptureEnabled() const override;
+    [[nodiscard]] bool xaliaEnabled() const override;
 
     // Compatibility
-    PREFIX_SETTING_OR_GLOBAL(QString, CtPath);
-    PREFIX_SETTING_OR_GLOBAL(bool, NvapiEnabled);
-    PREFIX_SETTING_OR_GLOBAL(bool, WaylandEnabled);
-    PREFIX_SETTING_OR_GLOBAL(bool, HdrEnabled);
-    PREFIX_SETTING_OR_GLOBAL(bool, Wow64Enabled);
-    PREFIX_SETTING_OR_GLOBAL(bool, SdlInputEnabled);
-    PREFIX_SETTING_OR_GLOBAL(bool, OpenGlEnabled);
+    [[nodiscard]] QString ctPath() const override;
+    [[nodiscard]] bool nvapiEnabled() const override;
+    [[nodiscard]] bool waylandEnabled() const override;
+    [[nodiscard]] bool hdrEnabled() const override;
+    [[nodiscard]] bool wow64Enabled() const override;
+    [[nodiscard]] bool sdlInputEnabled() const override;
+    [[nodiscard]] bool openglEnabled() const override;
 
     // Platform
-    PREFIX_SETTING_OR_GLOBAL(int, PlatformType);
-    PREFIX_SETTING_OR_GLOBAL(bool, SteamEnvEnabled);
-    PREFIX_SETTING_OR_GLOBAL(bool, SteamOverlayEnabled);
-    PREFIX_SETTING_OR_GLOBAL(bool, OnlineFixEnabled);
-    PREFIX_SETTING_OR_GLOBAL(bool, DisableProtonSandbox);
+    [[nodiscard]] bool steamEnabled() const override;
+    [[nodiscard]] bool steamEnvEnabled() const override;
+    [[nodiscard]] bool steamOverlayEnabled() const override;
+    [[nodiscard]] bool onlineFixEnabled() const override;
+    // Platform/Flatpak
+    [[nodiscard]] bool protonSandboxDisabled() const override;
 
 private:
     AppSettings* m_appSettings;

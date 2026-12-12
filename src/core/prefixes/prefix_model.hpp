@@ -5,28 +5,35 @@
 #include "prefix.hpp"
 
 namespace kisel {
-class SharedPrefixModel : public QAbstractListModel {
+class PrefixModel : public QAbstractListModel {
     Q_OBJECT
 
 public:
-    explicit SharedPrefixModel(QObject* parent = nullptr);
+    enum Roles {
+        NameRole = Qt::UserRole + 1,
+        PathRole,
+    };
+    Q_ENUM(Roles)
+
+    explicit PrefixModel(QObject* parent = nullptr);
+
     [[nodiscard]] int rowCount(const QModelIndex& parent = QModelIndex()) const override;
+    [[nodiscard]] QHash<int, QByteArray> roleNames() const override;
     [[nodiscard]] Qt::ItemFlags flags(const QModelIndex& index) const override;
     [[nodiscard]] QVariant data(const QModelIndex& index, int role = Qt::DisplayRole) const override;
     bool removeRows(int row, int count, const QModelIndex& parent = QModelIndex()) override;
 
-    void reload();
-    bool containsName(QStringView name);
-    Prefix& createFromName(const QString& prefixName);
-    [[nodiscard]] QString pathAtRow(int row) const;
-    [[nodiscard]] QString prefixPath(const QString& name) const;
-    [[nodiscard]] QString defaultPrefixPath() const;
-    [[nodiscard]] Prefix* prefixAtRow(int row);
-    [[nodiscard]] const std::vector<Prefix>& list() const;
+    [[nodiscard]] Prefix* getByIndex(int index) const;
+    [[nodiscard]] Prefix* getByPath(QStringView path) const;
+    [[nodiscard]] Prefix* getByName(QStringView name) const;
+    [[nodiscard]] const QList<Prefix*>& list() const;
+    void refreshList();
+    Prefix* add(const QString& path);
+    Prefix* defaultPrefix();
     bool isValidPrefixName(QStringView name);
+    bool containsName(QStringView name);
 
 private:
-    std::vector<Prefix> m_prefixes;
-    QDir m_prefixesDir;
+    QList<Prefix*> m_prefixes;
 };
 }

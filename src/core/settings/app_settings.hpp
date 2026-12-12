@@ -5,7 +5,6 @@
 #include <QTranslator>
 #include <QVersionNumber>
 
-#include "core/prefixes/prefix.hpp"
 #include "core/settings/base_settings.hpp"
 
 namespace kisel {
@@ -17,30 +16,25 @@ class AppSettings : public BaseSettings {
     Q_OBJECT
 
 public:
+    enum PrefixType {
+        Shared = 0,
+        Individual = 1,
+        Portable = 2,
+    };
+    Q_ENUM(PrefixType)
+
     explicit AppSettings(QObject* parent = nullptr);
     static AppSettings* instance();
-
-    static constexpr QLatin1StringView AppDefaultSharedPrefixName { "Default" };
-    static constexpr QLatin1StringView PortablePrefixName { ".kisel-prefix" };
-
-    // Device info
-    static QString deviceArchitecture();
-    static bool deviceHasV3Exstensions();
-    static bool deviceSupportsVulkan();
-    static QVersionNumber vulkanApiVersion();
-    static bool deviceSupportsModernVulkan();
-
-    static bool isFlatpak();
 
     static const QString& appConfigPath();
     static const QDir& appDataDir();
     static const QString& logFilePath();
     static const QDir& appPrefixesDir();
+    static QString appDefaultPrefixName();
+    static QString portablePrefixName();
     static const QList<QDir>& ctsDirList();
-    static const QDir& desktopShortcutsDir();
-    static const QDir& startMenuShortcutsDir();
-    static const QDir& appShortcutsDir();
     void createAppDirectories();
+    void upgradeOldData();
 
     void setLanguage(const QString& languageName);
     [[nodiscard]] QString language() const;
@@ -49,35 +43,49 @@ public:
     [[nodiscard]] QString locale() const;
     [[nodiscard]] QStringList languagesList() const;
 
+    static bool isFlatpak();
+
+    void setIconThemeType(int iconThemeType);
+    int iconThemeType();
+
     void setStyleName(const QString& styleName);
     QString styleName();
     void applyCurrentStyle();
-    static const QIcon& defaultThemeIcon();
-    static const QIcon& defaultPixIcon();
 
-    // 0 - System theme
-    // 1 - Kisel-Papirus-Light
-    // 2 - Kisel-Papirus-Dark
-    SETTING(int, IconThemeType, "iconThemeType", 0)
+    void setInstantRunEnabled(bool enabled);
+    [[nodiscard]] bool instantRunEnabled();
 
-    SETTING(QString, PrefixesPath, "prefixesDir", appPrefixesDir().path())
-    SETTING(Prefix::StorageType, DefaultPrefixType, "prefixType", Prefix::StorageType::Shared)
-    SETTING(QString, DefaultSharedPrefixName, "defaultPrefixName", AppDefaultSharedPrefixName)
-    SETTING(bool, RuntimeAutoUpdate, "runtimeAutoUpdate", true)
-    SETTING(bool, LoggingEnabled, "logging", false)
-    SETTING(bool, UseSystemUMU, "useSystemUmu", false)
-    SETTING(bool, HideAfterRun, "hideAfterRun", true)
-    SETTING(bool, InstantRunEnabled, "instantRun", false)
+    void setPrefixType(PrefixType type);
+    [[nodiscard]] PrefixType prefixType() const;
 
-    static const QDir& steamDataDir();
+    void setPrefixesDir(const QString& dirPath);
+    [[nodiscard]] QDir prefixesDir() const;
+
+    void setDefaultPrefixName(const QString& prefixName);
+    [[nodiscard]] QString defaultPrefixName() const;
+
+    void setRuntimeAutoUpdate(bool enabled);
+    [[nodiscard]] bool runtimeAutoUpdate() const;
+
+    void setLoggingEnabled(bool enabled);
+    [[nodiscard]] bool loggingEnabled() const;
+
+    static const QDir& steamDir();
+    static bool steamDirExists();
+
+    void setUseSystemUMU(bool use);
+    [[nodiscard]] bool useSystemUMU() const;
     [[nodiscard]] QString umuPath() const;
+
     static const QString& winetricksPath();
+
     static const QString& mangoHudPath();
+
     static const QString& gamescopePath();
+
     static const QString& obsVkCapturePath();
 
 private:
-    void upgradeOldData();
     void loadLanguageMap();
 
     QList<QDir> m_appDirs;
