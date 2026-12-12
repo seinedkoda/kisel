@@ -1,28 +1,27 @@
 #pragma once
 
 #include <QDir>
+#include <QObject>
+
+#include "core/settings/prefix_settings.hpp"
 
 namespace kisel {
-class Prefix {
+class Prefix : public QObject {
+    Q_OBJECT
+
 public:
-    enum StorageType {
-        Shared = 0,
-        Individual = 1,
-        Portable = 2,
-    };
+    explicit Prefix(const QString& path, QObject* parent = nullptr);
 
-    explicit Prefix(const QString& path = "");
-
-    void setPath(const QString& path);
     [[nodiscard]] QString path() const;
     [[nodiscard]] QDir dir() const;
     [[nodiscard]] QString name() const;
-    [[nodiscard]] QString settingsPath() const;
-    [[nodiscard]] bool isValid() const;
-    bool makeMinimalFiles() const;
-    [[nodiscard]] QDir iconsDir() const;
+    [[nodiscard]] PrefixSettings* settings() const;
+    [[nodiscard]] bool exists() const;
+    bool makePath();
 
 private:
-    QDir m_dir;
+    const QDir m_dir;
+    const QString m_name;
+    PrefixSettings* m_settings;
 };
 }

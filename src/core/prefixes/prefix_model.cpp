@@ -1,79 +1,35 @@
 #include "prefix_model.hpp"
 
+#include <QDir>
 #include <QRegularExpression>
 
 #include "core/settings/app_settings.hpp"
 
 using namespace kisel;
 
-SharedPrefixModel::SharedPrefixModel(QObject* parent)
+PrefixModel::PrefixModel(QObject* parent)
     : QAbstractListModel(parent)
 {
-    reload();
+    refreshList();
 }
 
-void SharedPrefixModel::reload()
-{
-    beginResetModel();
-
-    m_prefixes.clear();
-
-    m_prefixesDir = APP_SETTINGS->getPrefixesPath();
-    const QStringList dirNameList = m_prefixesDir.entryList(QDir::Dirs | QDir::NoDotAndDotDot | QDir::Readable);
-
-    for (const QString& dirName : dirNameList) {
-        createFromName(dirName);
-    }
-
-    if (m_prefixes.empty()) {
-        createFromName(APP_SETTINGS->getDefaultSharedPrefixName());
-    }
-
-    endResetModel();
-}
-
-bool SharedPrefixModel::containsName(QStringView name)
-{
-    return std::ranges::any_of(m_prefixes, [&name](const QString& prefixName) { return prefixName == name; }, &Prefix::name);
-}
-
-Prefix& SharedPrefixModel::createFromName(const QString& prefixName)
-{
-    Prefix prefix(prefixPath(prefixName));
-
-    int insertPos = rowCount();
-    beginInsertRows(QModelIndex(), insertPos, insertPos);
-    auto prefixIt = m_prefixes.insert(m_prefixes.begin() + insertPos, std::move(prefix));
-    endInsertRows();
-    return *prefixIt;
-}
-
-QString SharedPrefixModel::pathAtRow(int row) const
-{
-    if (row >= 0 && std::cmp_less(row, m_prefixes.size())) {
-        return m_prefixes.at(row).path();
-    }
-
-    return { };
-}
-
-QString SharedPrefixModel::prefixPath(const QString& name) const
-{
-    return m_prefixesDir.filePath(name);
-}
-
-QString SharedPrefixModel::defaultPrefixPath() const
-{
-    return prefixPath(APP_SETTINGS->getDefaultSharedPrefixName());
-}
-
-int SharedPrefixModel::rowCount(const QModelIndex& parent) const
+int PrefixModel::rowCount(const QModelIndex& parent) const
 {
     Q_UNUSED(parent)
-    return static_cast<int>(m_prefixes.size());
+    return static_cast<int>(m_prefixes.count());
 }
 
-Qt::ItemFlags SharedPrefixModel::flags(const QModelIndex& index) const
+QHash<int, QByteArray> PrefixModel::roleNames() const
+{
+    static const QHash<int, QByteArray> roles {
+        { NameRole, "name" },
+        { PathRole, "path" },
+    };
+
+    return roles;
+}
+
+Qt::ItemFlags PrefixModel::flags(const QModelIndex& index) const
 {
     if (!index.isValid()) {
         return Qt::NoItemFlags;
@@ -82,49 +38,138 @@ Qt::ItemFlags SharedPrefixModel::flags(const QModelIndex& index) const
     return Qt::ItemIsEnabled | Qt::ItemIsSelectable;
 }
 
-QVariant SharedPrefixModel::data(const QModelIndex& index, int role) const
+QVariant PrefixModel::data(const QModelIndex& index, int role) const
 {
     int row = index.row();
-    if (!index.isValid() || row >= m_prefixes.size()) {
+    if (!index.isValid() || row >= m_prefixes.count()) {
         return { };
     }
 
-    const Prefix& prefix = m_prefixes.at(row);
+    const Prefix* prefix = m_prefixes.at(row);
 
-    if (role == Qt::DisplayRole) {
-        return prefix.name();
+    switch (role) {
+    case Qt::DisplayRole:
+    case NameRole:
+        return prefix->name();
+    case PathRole:
+        return prefix->path();
+    default:
+        return { };
     }
-
-    return { };
 }
 
-bool SharedPrefixModel::removeRows(int row, int count, const QModelIndex& parent)
+// NOLINTNEXTLINE(bugprone-easily-swappable-parameters)
+bool PrefixModel::removeRows(int row, int count, const QModelIndex& parent)
 {
-    if (row < 0 || row >= m_prefixes.size()) {
+    if (row < 0 || row >= m_prefixes.count()) {
         return false;
     }
 
-    Prefix& prefix = m_prefixes.at(row);
-    if (prefix.isValid() && !prefix.dir().removeRecursively()) {
+    Prefix* prefix = m_prefixes.at(row);
+    if (prefix->exists() && !prefix->dir().removeRecursively()) {
         return false;
     }
 
     beginRemoveRows(QModelIndex(), row, row);
-    m_prefixes.erase(m_prefixes.begin() + row);
+    m_prefixes.removeAt(row);
+    prefix->deleteLater();
     endRemoveRows();
     return true;
 }
 
-Prefix* SharedPrefixModel::prefixAtRow(int row)
+Prefix* PrefixModel::getByIndex(int index) const
 {
-    if (row >= 0 && std::cmp_less(row, m_prefixes.size())) {
-        return &m_prefixes.at(row);
+    if (index >= 0 && index < m_prefixes.count()) {
+        return m_prefixes.at(index);
     }
 
     return nullptr;
 }
 
-bool SharedPrefixModel::isValidPrefixName(QStringView name)
+Prefix* PrefixModel::getByPath(QStringView path) const
+{
+    if (path.isEmpty()) {
+        return nullptr;
+    }
+
+    for (auto* prefix : std::as_const(m_prefixes)) {
+        if (path == prefix->path()) {
+            return prefix;
+        }
+    }
+
+    return nullptr;
+}
+
+Prefix* PrefixModel::getByName(QStringView name) const
+{
+    if (name.isEmpty()) {
+        return nullptr;
+    }
+
+    for (auto* prefix : std::as_const(m_prefixes)) {
+        if (name == prefix->name()) {
+            return prefix;
+        }
+    }
+
+    return nullptr;
+}
+
+void PrefixModel::refreshList()
+{
+    const QDir& prefixesDir = APP_SETTINGS->prefixesDir();
+    const QStringList dirList = prefixesDir.entryList(QDir::Dirs | QDir::NoDotAndDotDot);
+
+    // Add new prefixes from dir
+    for (const QString& dirName : dirList) {
+        if (!containsName(dirName)) {
+            add(prefixesDir.filePath(dirName));
+        }
+    }
+
+    // Safely remove non-existent prefixes in reverse order
+    for (int i = rowCount() - 1; i >= 0; --i) {
+        Prefix* prefix = m_prefixes.at(i);
+
+        if (!dirList.contains(prefix->name())) {
+            beginRemoveRows(QModelIndex(), i, i);
+            m_prefixes.removeAt(i);
+            prefix->deleteLater();
+            endRemoveRows();
+        }
+    }
+
+    if (m_prefixes.isEmpty()) {
+        add(prefixesDir.filePath(APP_SETTINGS->defaultPrefixName()));
+    }
+}
+
+Prefix* PrefixModel::add(const QString& path)
+{
+    auto* prefix = new Prefix(path, this);
+
+    int insertPos = rowCount();
+    beginInsertRows(QModelIndex(), insertPos, insertPos);
+    m_prefixes.insert(insertPos, prefix);
+    endInsertRows();
+    return prefix;
+}
+
+Prefix* PrefixModel::defaultPrefix()
+{
+    QString defaultPrefixName = APP_SETTINGS->defaultPrefixName();
+    Prefix* defaultPrefix = getByName(defaultPrefixName);
+
+    if (defaultPrefix == nullptr) {
+        qWarning() << "The default prefix does not exist";
+        return add(APP_SETTINGS->prefixesDir().filePath(defaultPrefixName));
+    }
+
+    return defaultPrefix;
+}
+
+bool PrefixModel::isValidPrefixName(QStringView name)
 {
     if (name.isEmpty()) {
         return false;
@@ -138,7 +183,12 @@ bool SharedPrefixModel::isValidPrefixName(QStringView name)
     return !containsName(name);
 }
 
-const std::vector<Prefix>& SharedPrefixModel::list() const
+bool PrefixModel::containsName(QStringView name)
+{
+    return std::ranges::any_of(m_prefixes, [&name](const QString& prefixName) { return prefixName == name; }, &Prefix::name);
+}
+
+const QList<Prefix*>& PrefixModel::list() const
 {
     return m_prefixes;
 }
