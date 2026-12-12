@@ -56,6 +56,13 @@
 </a>
 
 ### Arch Linux
+**[Установка из AUR](https://aur.archlinux.org/packages/kisel)**
+```bash
+yay -S kisel
+```
+
+или
+
 **[Загрузите последнюю версию .pacman](https://github.com/seinedkoda/kisel/releases/latest)**
 ```bash
 sudo pacman -U kisel-*.pacman
