@@ -2,6 +2,7 @@
 
 #include <QIcon>
 #include <algorithm>
+#include <ranges>
 
 #include "core/settings/app_settings.hpp"
 

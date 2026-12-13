@@ -30,19 +30,16 @@ QPointer<RunItem> kisel::parseCommandLine(const QStringList& args)
     if (parser.isSet(prefixOption)) {
         const QString prefixValue = parser.value(prefixOption);
         const QDir prefixDir(prefixValue);
-        if (prefixDir.isAbsolute() || prefixDir.isRelative()) { // By path
+        if (PREFIX_MODEL->containsName(prefixValue)) { // By name
+            runItem->setPrefixPath(PREFIX_MODEL->prefixPath(prefixValue));
+            qInfo() << "Used the prefix name from the argument:" << prefixValue;
+        } else if (prefixDir.exists()) { // By path
             const QString absolutePrefixPath = prefixDir.absolutePath();
             runItem->setPrefixPath(absolutePrefixPath);
             qInfo() << "Used the prefix path from the argument:" << absolutePrefixPath;
-        } else { // By name
-            const QString sharedPrefixPath = PREFIX_MODEL->prefixPath(prefixValue);
-            if (QFileInfo::exists(sharedPrefixPath)) {
-                qWarning() << "Prefix with name" << prefixValue << "not found, using default prefix";
-                runItem->setPrefixPath(PREFIX_MODEL->defaultPrefixPath());
-            } else {
-                runItem->setPrefixPath(sharedPrefixPath);
-                qInfo() << "Used the prefix name from the argument:" << prefixValue;
-            }
+        } else {
+            qWarning() << "Prefix with name/path" << prefixValue << "not found, using default prefix";
+            runItem->setPrefixPath(PREFIX_MODEL->defaultPrefixPath());
         }
     }
 

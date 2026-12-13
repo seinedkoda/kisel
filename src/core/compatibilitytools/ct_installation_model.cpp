@@ -6,6 +6,7 @@
 #include <QNetworkReply>
 #include <QTemporaryFile>
 #include <algorithm>
+#include <ranges>
 
 #include "core/appsystem/app_system.hpp"
 #include "core/compatibilitytools/ct_installation_process.hpp"
