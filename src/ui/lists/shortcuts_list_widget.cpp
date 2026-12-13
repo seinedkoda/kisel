@@ -173,6 +173,7 @@ void ShortcutsListWidget::createShortcutFromExePath(const QString& exeFilePath, 
     if (QFileInfo::exists(exeFilePath)) {
         auto* createShortcutsDialog = new CreateShortcutsDialog(exeFilePath, parentIndex, this);
         createShortcutsDialog->exec();
+        createShortcutsDialog->deleteLater();
     } else {
         QMessageBox::critical(this, tr("Error"), tr("An unsuitable executable file has been selected"));
     }

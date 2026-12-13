@@ -16,6 +16,8 @@ public:
 
     void accept() override;
 
+    [[nodiscard]] const Shortcut& shortcut() const;
+
 private:
     void setupUi();
 

@@ -39,7 +39,6 @@ CreateShortcutsDialog::CreateShortcutsDialog(const RunItem& runItem, QWidget* pa
 void CreateShortcutsDialog::setupUi()
 {
     setWindowTitle(tr("Create shortcuts"));
-    setAttribute(Qt::WA_DeleteOnClose);
     setWindowModality(Qt::ApplicationModal);
 
     auto* layout = new QVBoxLayout(this);
@@ -101,4 +100,9 @@ void CreateShortcutsDialog::accept()
     }
 
     QDialog::accept();
+}
+
+const Shortcut& CreateShortcutsDialog::shortcut() const
+{
+    return m_shortcut;
 }

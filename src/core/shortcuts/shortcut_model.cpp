@@ -577,13 +577,7 @@ QModelIndex ShortcutModel::saveShortcut(Shortcut shortcut, const QModelIndex& pa
         return { };
     }
 
-    const QString exeId = ExecutableFile::idFromPath(shortcut.exeFilePath());
-    if (exeId.isEmpty()) {
-        qCritical() << "Failed to create an ID from the executable file path";
-        return { };
-    }
-
-    const QString fileName = exeId % ".kisel.desktop"_L1;
+    const QString fileName = shortcut.name() % ".kisel.desktop"_L1;
     const QDir destDir(parentNode->path());
     const QString destPath = destDir.filePath(fileName);
     shortcut.setPath(destPath);

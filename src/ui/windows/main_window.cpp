@@ -379,7 +379,11 @@ void MainWindow::onClearExePathTriggered()
 void MainWindow::onCreateShortcutClicked()
 {
     auto* createShortcutsDialog = new CreateShortcutsDialog(*m_runItem, this);
-    createShortcutsDialog->exec();
+    if (createShortcutsDialog->exec() == QDialog::Accepted) {
+        const auto& shortcut = createShortcutsDialog->shortcut();
+        m_runItem->setPrefixPath(shortcut.prefixPath());
+    }
+    createShortcutsDialog->deleteLater();
 }
 
 void MainWindow::onPrefixTypeActivated(int index)

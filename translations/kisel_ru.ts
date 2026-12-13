@@ -349,42 +349,42 @@ Priority:
 <context>
     <name>kisel::CtInstallationModel</name>
     <message>
-        <location filename="../src/core/compatibilitytools/ct_installation_model.cpp" line="57"/>
+        <location filename="../src/core/compatibilitytools/ct_installation_model.cpp" line="58"/>
         <source>Downloading</source>
         <translation>Загружается</translation>
     </message>
     <message>
-        <location filename="../src/core/compatibilitytools/ct_installation_model.cpp" line="59"/>
+        <location filename="../src/core/compatibilitytools/ct_installation_model.cpp" line="60"/>
         <source>Unpacking</source>
         <translation>Распаковывается</translation>
     </message>
     <message>
-        <location filename="../src/core/compatibilitytools/ct_installation_model.cpp" line="61"/>
+        <location filename="../src/core/compatibilitytools/ct_installation_model.cpp" line="62"/>
         <source>Installed</source>
         <translation>Установленные</translation>
     </message>
     <message>
-        <location filename="../src/core/compatibilitytools/ct_installation_model.cpp" line="63"/>
+        <location filename="../src/core/compatibilitytools/ct_installation_model.cpp" line="64"/>
         <source>Error</source>
         <translation>Ошибка</translation>
     </message>
     <message>
-        <location filename="../src/core/compatibilitytools/ct_installation_model.cpp" line="89"/>
+        <location filename="../src/core/compatibilitytools/ct_installation_model.cpp" line="90"/>
         <source>Name</source>
         <translation>Название</translation>
     </message>
     <message>
-        <location filename="../src/core/compatibilitytools/ct_installation_model.cpp" line="91"/>
+        <location filename="../src/core/compatibilitytools/ct_installation_model.cpp" line="92"/>
         <source>Status</source>
         <translation>Статус</translation>
     </message>
     <message>
-        <location filename="../src/core/compatibilitytools/ct_installation_model.cpp" line="146"/>
+        <location filename="../src/core/compatibilitytools/ct_installation_model.cpp" line="147"/>
         <source>Invalid response format from Server API</source>
         <translation>Неверный формат ответа от API сервера</translation>
     </message>
     <message>
-        <location filename="../src/core/compatibilitytools/ct_installation_model.cpp" line="168"/>
+        <location filename="../src/core/compatibilitytools/ct_installation_model.cpp" line="169"/>
         <source>Failed to create the installation directory: %1</source>
         <translation>Не удалось создать директорию установки: %1</translation>
     </message>
@@ -669,12 +669,12 @@ Priority:
         <translation>Инструменты</translation>
     </message>
     <message>
-        <location filename="../src/ui/windows/main_window.cpp" line="405"/>
+        <location filename="../src/ui/windows/main_window.cpp" line="409"/>
         <source>Opening error</source>
         <translation>Ошибка открытия</translation>
     </message>
     <message>
-        <location filename="../src/ui/windows/main_window.cpp" line="406"/>
+        <location filename="../src/ui/windows/main_window.cpp" line="410"/>
         <source>&quot;winetricks&quot; not found! Please install this package to open this window</source>
         <translation>&quot;winetricks&quot; не найден! Пожалуйста установите этот пакет для открытия этого окна</translation>
     </message>
@@ -1526,7 +1526,7 @@ Priority:
         <translation>Ярлык...</translation>
     </message>
     <message>
-        <location filename="../src/ui/lists/shortcuts_list_widget.cpp" line="177"/>
+        <location filename="../src/ui/lists/shortcuts_list_widget.cpp" line="178"/>
         <source>Error</source>
         <translation>Ошибка</translation>
     </message>
@@ -1541,7 +1541,7 @@ Priority:
         <translation>Исполняемыеф файлы (*.exe *.msi *.bat);;Все файлы (*.*)</translation>
     </message>
     <message>
-        <location filename="../src/ui/lists/shortcuts_list_widget.cpp" line="177"/>
+        <location filename="../src/ui/lists/shortcuts_list_widget.cpp" line="178"/>
         <source>An unsuitable executable file has been selected</source>
         <translation>Выбран неподходящий исполняемый файл</translation>
     </message>
