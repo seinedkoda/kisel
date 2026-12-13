@@ -212,6 +212,8 @@ PlatformSettingsPage::PlatformSettingsPage(BaseSettings* settings, QWidget* pare
         });
         flatpakPermissionLayout->addWidget(commandCopyButton);
     }
+
+    tabWidget->setCurrentIndex(platformComboBox->currentIndex());
 }
 
 const QStringList& PlatformSettingsPage::storeList()

@@ -331,17 +331,17 @@ Priority:
         <translation>Создать ярылки</translation>
     </message>
     <message>
-        <location filename="../src/ui/dialogs/shortcuts/create_shortcuts_dialog.cpp" line="48"/>
+        <location filename="../src/ui/dialogs/shortcuts/create_shortcuts_dialog.cpp" line="47"/>
         <source>&lt;h3&gt;Create shortcuts&lt;/h3&gt;</source>
         <translation>&lt;h3&gt;Создать ярлыки&lt;/h3&gt;</translation>
     </message>
     <message>
-        <location filename="../src/ui/dialogs/shortcuts/create_shortcuts_dialog.cpp" line="61"/>
+        <location filename="../src/ui/dialogs/shortcuts/create_shortcuts_dialog.cpp" line="60"/>
         <source>Library (%1)</source>
         <translation>Библиотека (%1)</translation>
     </message>
     <message>
-        <location filename="../src/ui/dialogs/shortcuts/create_shortcuts_dialog.cpp" line="66"/>
+        <location filename="../src/ui/dialogs/shortcuts/create_shortcuts_dialog.cpp" line="65"/>
         <source>Parameters</source>
         <translation>Параметры</translation>
     </message>
