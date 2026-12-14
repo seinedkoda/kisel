@@ -5,21 +5,21 @@
 #include <QTableView>
 
 namespace kisel {
-class CtListWidget : public QWidget {
+class ProtonListWidget : public QWidget {
     Q_OBJECT
 
 public:
-    explicit CtListWidget(QWidget* parent = nullptr);
+    explicit ProtonListWidget(QWidget* parent = nullptr);
 
 private slots:
-    void openAddNewCtDialog();
+    void openAddNewProtonDialog();
     void onInstallationError(const QString& errorText);
     void onInstalledListContextMenuRequested(const QPoint& pos);
     void onInstallationProcessContextMenuRequested(const QPoint& pos);
 
 private:
-    QListView* m_ctListView;
-    QTableView* m_ctInstallTableView;
+    QListView* m_protonListView;
+    QTableView* m_protonInstallTableView;
 };
 
 class ProgressBarDelegate : public QStyledItemDelegate {

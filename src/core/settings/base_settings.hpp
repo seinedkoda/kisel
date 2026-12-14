@@ -4,19 +4,19 @@
 
 namespace kisel {
 
-#define SETTING(Type, Name, Key, Default)                                                    \
-    static constexpr QLatin1StringView Name { Key };                                         \
-    void set##Name(Type value)                                                               \
-    {                                                                                        \
-        settings()->setValue(QLatin1StringView(Key), QVariant::fromValue(std::move(value))); \
-    }                                                                                        \
-    [[nodiscard]] virtual Type get##Name() const                                             \
-    {                                                                                        \
-        return settings()->value(QLatin1StringView(Key), Default).value<Type>();             \
-    }                                                                                        \
-    void reset##Name() const                                                                 \
-    {                                                                                        \
-        settings()->remove(QLatin1StringView(Key));                                          \
+#define SETTING(Type, Name, Key, Default)                                  \
+    static constexpr QLatin1StringView Name { Key };                       \
+    void set##Name(Type value)                                             \
+    {                                                                      \
+        settings()->setValue(Name, QVariant::fromValue(std::move(value))); \
+    }                                                                      \
+    [[nodiscard]] virtual Type get##Name() const                           \
+    {                                                                      \
+        return settings()->value(Name, Default).value<Type>();             \
+    }                                                                      \
+    void reset##Name()                                                     \
+    {                                                                      \
+        settings()->remove(Name);                                          \
     }
 
 class BaseSettings : public QObject {
@@ -36,14 +36,14 @@ public:
     [[nodiscard]] virtual QMap<QString, QVariant> envMap() const;
 
     // Services settings
-    SETTING(bool, MangoHudEnabled, "mangohud", false);
-    SETTING(bool, GamescopeEnabled, "gamescope", false);
+    SETTING(bool, MangoHudEnabled, "mangohud", false)
+    SETTING(bool, GamescopeEnabled, "gamescope", false)
     SETTING(QString, GamescopeArgs, "gamescopeArgs", QString())
     SETTING(bool, ObsVkCaptureEnabled, "obsvkcapture", false)
     SETTING(bool, XaliaEnabled, "xalia", false);
 
     // Compatibility settings
-    SETTING(QString, CtPath, "ct", QString())
+    SETTING(QString, ProtonPath, "ct", QString())
     SETTING(bool, NvapiEnabled, "nvapi", false)
     SETTING(bool, WaylandEnabled, "wayland", false)
     SETTING(bool, HdrEnabled, "hdr", false)
@@ -55,6 +55,7 @@ public:
     enum Platform {
         Umu = 0,
         Steam = 1,
+        Wine = 2,
     };
     SETTING(int, PlatformType, "platform", Umu)
     SETTING(QString, GameId, "gameId", QString())
@@ -62,7 +63,9 @@ public:
     SETTING(bool, SteamEnvEnabled, "steamEnv", true)
     SETTING(bool, SteamOverlayEnabled, "steamOverlay", true)
     SETTING(bool, OnlineFixEnabled, "onlineFix", false)
-    SETTING(bool, DisableProtonSandbox, "flatpak/disableProtonSandbox", false);
+    SETTING(bool, DisableProtonSandbox, "flatpak/disableProtonSandbox", false)
+    SETTING(bool, UseSystemWine, "useSystemWine", true);
+    SETTING(QString, WinePath, "winePath", QString())
 
 protected:
     [[nodiscard]] QSettings* settings() const;

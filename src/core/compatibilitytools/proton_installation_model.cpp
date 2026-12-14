@@ -1,4 +1,4 @@
-#include "ct_installation_model.hpp"
+#include "proton_installation_model.hpp"
 
 #include <QJsonArray>
 #include <QJsonDocument>
@@ -9,30 +9,30 @@
 #include <ranges>
 
 #include "core/appsystem/app_system.hpp"
-#include "core/compatibilitytools/ct_installation_process.hpp"
+#include "core/compatibilitytools/proton_installation_process.hpp"
 #include "core/settings/app_settings.hpp"
 
 using namespace Qt::StringLiterals;
 using namespace kisel;
 
-CtInstallationModel::CtInstallationModel(QObject* parent)
+ProtonInstallationModel::ProtonInstallationModel(QObject* parent)
     : QAbstractTableModel(parent)
 {
 }
 
-int CtInstallationModel::rowCount(const QModelIndex& parent) const
+int ProtonInstallationModel::rowCount(const QModelIndex& parent) const
 {
     Q_UNUSED(parent)
     return static_cast<int>(m_processes.count());
 }
 
-int CtInstallationModel::columnCount(const QModelIndex& parent) const
+int ProtonInstallationModel::columnCount(const QModelIndex& parent) const
 {
     Q_UNUSED(parent)
     return 2;
 }
 
-Qt::ItemFlags CtInstallationModel::flags(const QModelIndex& index) const
+Qt::ItemFlags ProtonInstallationModel::flags(const QModelIndex& index) const
 {
     if (!index.isValid()) {
         return Qt::NoItemFlags;
@@ -41,24 +41,24 @@ Qt::ItemFlags CtInstallationModel::flags(const QModelIndex& index) const
     return Qt::ItemIsEnabled | Qt::ItemIsSelectable;
 }
 
-QVariant CtInstallationModel::data(const QModelIndex& index, int role) const
+QVariant ProtonInstallationModel::data(const QModelIndex& index, int role) const
 {
     if (!index.isValid()) {
         return { };
     }
 
     int column = index.column();
-    const CtInstallationProcess* process = m_processes.at(index.row());
+    const ProtonInstallationProcess* process = m_processes.at(index.row());
 
     switch (role) {
     case Qt::DisplayRole:
         if (column == StatusColumn) {
             switch (process->status()) {
-            case CtInstallationProcess::Downloading:
+            case ProtonInstallationProcess::Downloading:
                 return tr("Downloading");
-            case CtInstallationProcess::Unpacking:
+            case ProtonInstallationProcess::Unpacking:
                 return tr("Unpacking");
-            case CtInstallationProcess::Installed:
+            case ProtonInstallationProcess::Installed:
                 return tr("Installed");
             default:
                 return tr("Error");
@@ -79,7 +79,7 @@ QVariant CtInstallationModel::data(const QModelIndex& index, int role) const
     }
 }
 
-QVariant CtInstallationModel::headerData(int section, Qt::Orientation orientation, int role) const
+QVariant ProtonInstallationModel::headerData(int section, Qt::Orientation orientation, int role) const
 {
     if (role != Qt::DisplayRole || orientation != Qt::Horizontal) {
         return { };
@@ -95,7 +95,7 @@ QVariant CtInstallationModel::headerData(int section, Qt::Orientation orientatio
     }
 }
 
-const CtInstallationProcess* CtInstallationModel::processAtRow(int row) const
+const ProtonInstallationProcess* ProtonInstallationModel::processAtRow(int row) const
 {
     if (row >= 0 && std::cmp_less(row, m_processes.size())) {
         return m_processes.at(row);
@@ -104,7 +104,7 @@ const CtInstallationProcess* CtInstallationModel::processAtRow(int row) const
     return nullptr;
 }
 
-QString CtInstallationModel::defaultCtSource()
+QString ProtonInstallationModel::defaultProtonSource()
 {
     if (APP_SETTINGS->deviceSupportsModernVulkan()) {
         return "Proton-GE (Github)"_L1;
@@ -112,7 +112,7 @@ QString CtInstallationModel::defaultCtSource()
     return "Proton-CachyOS (Github)"_L1;
 }
 
-const QMap<QString, QUrl>& CtInstallationModel::ctSourceMap()
+const QMap<QString, QUrl>& ProtonInstallationModel::protonSourceMap()
 {
     static QMap<QString, QUrl> map {
         { "Proton-GE (Github)"_L1, QUrl("https://api.github.com/repos/GloriousEggroll/proton-ge-custom/releases?per_page=10"_L1) },
@@ -121,13 +121,13 @@ const QMap<QString, QUrl>& CtInstallationModel::ctSourceMap()
     return map;
 }
 
-void CtInstallationModel::fetchReleases(const QString& sourceName)
+void ProtonInstallationModel::fetchReleases(const QString& sourceName)
 {
-    if (!ctSourceMap().contains(sourceName)) {
+    if (!protonSourceMap().contains(sourceName)) {
         return;
     }
 
-    const QUrl sourceUrl(ctSourceMap().value(sourceName));
+    const QUrl sourceUrl(protonSourceMap().value(sourceName));
     QNetworkRequest request(sourceUrl);
     request.setHeader(QNetworkRequest::UserAgentHeader, "kisel");
     request.setRawHeader("Accept", "application/vnd.github+json");
@@ -153,12 +153,12 @@ void CtInstallationModel::fetchReleases(const QString& sourceName)
     });
 }
 
-const QList<CtInstallationModel::CtRelease>& CtInstallationModel::releasesList() const
+const QList<ProtonInstallationModel::ProtonRelease>& ProtonInstallationModel::releasesList() const
 {
     return m_releasesList;
 }
 
-void CtInstallationModel::addToInstallation(const QUrl& url, const QString& installationPath)
+void ProtonInstallationModel::addToInstallation(const QUrl& url, const QString& installationPath)
 {
     if (url.isEmpty() || installationPath.isEmpty()) {
         return;
@@ -175,14 +175,14 @@ void CtInstallationModel::addToInstallation(const QUrl& url, const QString& inst
     request.setRawHeader("Accept", "application/vnd.github+json");
     QNetworkReply* reply = m_networkManager.get(request);
 
-    auto* process = new CtInstallationProcess(installationPath, reply, this);
+    auto* process = new ProtonInstallationProcess(installationPath, reply, this);
 
     const int insertRow = static_cast<int>(m_processes.size());
     beginInsertRows({ }, insertRow, insertRow);
     m_processes.append(process);
     endInsertRows();
 
-    connect(process, &CtInstallationProcess::destroyed, this, [this, process] {
+    connect(process, &ProtonInstallationProcess::destroyed, this, [this, process] {
         if (m_processes.contains(process)) {
             int removeRow = static_cast<int>(m_processes.indexOf(process));
             if (removeRow > -1) {
@@ -193,14 +193,14 @@ void CtInstallationModel::addToInstallation(const QUrl& url, const QString& inst
         }
     });
 
-    connect(process, &CtInstallationProcess::progressChanged, this, [this, process](int percent) {
+    connect(process, &ProtonInstallationProcess::progressChanged, this, [this, process](int percent) {
         QModelIndex idx = index(static_cast<int>(m_processes.indexOf(process)), 1);
         emit dataChanged(idx, idx, { ProgressRole });
     });
 
-    connect(process, &CtInstallationProcess::finished, this, [this, process](bool success, const QString& errorText) {
+    connect(process, &ProtonInstallationProcess::finished, this, [this, process](bool success, const QString& errorText) {
         if (success) {
-            CT_MODEL->add(process->takeCt());
+            PROTON_MODEL->add(process->takeProton());
         } else {
             emit installationError(errorText);
         }
@@ -208,7 +208,7 @@ void CtInstallationModel::addToInstallation(const QUrl& url, const QString& inst
     });
 }
 
-void CtInstallationModel::removeIndexes(const QModelIndexList& indexes)
+void ProtonInstallationModel::removeIndexes(const QModelIndexList& indexes)
 {
     std::vector<int> rows;
     rows.reserve(indexes.count());
@@ -220,37 +220,37 @@ void CtInstallationModel::removeIndexes(const QModelIndexList& indexes)
 
     for (int row : std::views::reverse(rows)) {
         beginRemoveRows({ }, row, row);
-        CtInstallationProcess* process = m_processes.takeAt(row);
+        ProtonInstallationProcess* process = m_processes.takeAt(row);
         endRemoveRows();
 
         process->disconnect(this);
-        if (process->status() != CtInstallationProcess::Installed) {
+        if (process->status() != ProtonInstallationProcess::Installed) {
             qInfo().noquote() << QStringLiteral("Installation of \"%1\" has been canceled").arg(process->name());
         }
         process->deleteLater();
     }
 }
 
-void CtInstallationModel::parseReleasesArray(const QJsonArray& releasesArray)
+void ProtonInstallationModel::parseReleasesArray(const QJsonArray& releasesArray)
 {
     m_releasesList.clear();
 
     for (const auto& releaseVal : releasesArray) {
         const QJsonObject releaseJsonObject = releaseVal.toObject();
 
-        CtRelease release;
+        ProtonRelease release;
         release.tagName = releaseJsonObject.value("tag_name"_L1).toString();
         release.url = findBestAssetUrl(releaseJsonObject.value("assets"_L1).toArray());
 
         m_releasesList.append(release);
     }
 
-    std::ranges::sort(m_releasesList, [](const CtRelease& a, const CtRelease& b) {
+    std::ranges::sort(m_releasesList, [](const ProtonRelease& a, const ProtonRelease& b) {
         return a.publishedAt > b.publishedAt;
     });
 }
 
-QUrl CtInstallationModel::findBestAssetUrl(const QJsonArray& assetsArray)
+QUrl ProtonInstallationModel::findBestAssetUrl(const QJsonArray& assetsArray)
 {
     static const QString deviceArch = AppSettings::deviceArchitecture();
     static const bool deviceIsAarch64 = (deviceArch == "aarch64"_L1);
@@ -289,7 +289,7 @@ QUrl CtInstallationModel::findBestAssetUrl(const QJsonArray& assetsArray)
     return fallbackUrl;
 }
 
-QString CtInstallationModel::architectureFromAssetName(QStringView assetName)
+QString ProtonInstallationModel::architectureFromAssetName(QStringView assetName)
 {
     if (assetName.contains("x86_64_v3"_L1, Qt::CaseInsensitive)) {
         return "x86_64_v3"_L1;

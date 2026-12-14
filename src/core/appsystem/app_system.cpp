@@ -10,11 +10,11 @@ Q_APPLICATION_STATIC(AppSystem, g_app)
 AppSystem::AppSystem(QObject* parent)
     : QObject(parent)
     , m_prefixModel(new SharedPrefixModel(this))
-    , m_ctModel(new CtModel(this))
-    , m_ctInstallationModel(nullptr)
+    , m_protonModel(new ProtonModel(this))
+    , m_protonInstallationModel(nullptr)
     , m_shortcutModel(nullptr)
 {
-    m_runManager = new RunManager(m_prefixModel, m_ctModel, this);
+    m_runManager = new RunManager(m_prefixModel, m_protonModel, this);
 }
 
 AppSystem* AppSystem::instance()
@@ -32,17 +32,17 @@ SharedPrefixModel* AppSystem::prefixModel()
     return m_prefixModel;
 }
 
-CtModel* AppSystem::ctModel()
+ProtonModel* AppSystem::protonModel()
 {
-    return m_ctModel;
+    return m_protonModel;
 }
 
-CtInstallationModel* AppSystem::ctInstallationModel()
+ProtonInstallationModel* AppSystem::protonInstallationModel()
 {
-    if (m_ctInstallationModel == nullptr) {
-        m_ctInstallationModel = new CtInstallationModel(this);
+    if (m_protonInstallationModel == nullptr) {
+        m_protonInstallationModel = new ProtonInstallationModel(this);
     }
-    return m_ctInstallationModel;
+    return m_protonInstallationModel;
 }
 
 ShortcutModel* AppSystem::shortcutModel()

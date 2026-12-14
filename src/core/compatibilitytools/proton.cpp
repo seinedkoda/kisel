@@ -1,4 +1,4 @@
-#include "ct.hpp"
+#include "proton.hpp"
 
 #include <QIcon>
 
@@ -6,32 +6,32 @@
 
 using namespace kisel;
 
-Ct::Ct(const QString& path)
+Proton::Proton(const QString& path)
     : m_dir(path)
 {
 }
 
-void Ct::setPath(const QString& path)
+void Proton::setPath(const QString& path)
 {
     m_dir.setPath(path);
 }
 
-QString Ct::path() const
+QString Proton::path() const
 {
     return m_dir.absolutePath();
 };
 
-QDir Ct::dir() const
+QDir Proton::dir() const
 {
     return m_dir;
 }
 
-QString Ct::name() const
+QString Proton::name() const
 {
     return m_dir.dirName();
 };
 
-const QIcon& Ct::icon() const
+const QIcon& Proton::icon() const
 {
     static const QString steamDataDirPath = APP_SETTINGS->steamDataDir().path();
     if (m_dir.absolutePath().startsWith(steamDataDirPath)) {
@@ -43,12 +43,17 @@ const QIcon& Ct::icon() const
     return defaultIcon;
 }
 
-bool Ct::isValid(const QString& dirPath)
+QString Proton::runFilePath() const
+{
+    return m_dir.filePath(QStringLiteral("proton"));
+}
+
+bool Proton::isValid(const QString& dirPath)
 {
     return QDir(dirPath).exists(QStringLiteral("proton"));
 }
 
-bool Ct::isValid() const
+bool Proton::isValid() const
 {
     return m_dir.exists(QStringLiteral("proton"));
 }

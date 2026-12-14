@@ -11,10 +11,10 @@ using namespace kisel;
 static const auto Y = "1"_L1;
 static const auto N = "0"_L1;
 
-RunManager::RunManager(SharedPrefixModel* prefixModel, CtModel* ctModel, QObject* parent)
+RunManager::RunManager(SharedPrefixModel* prefixModel, ProtonModel* protonModel, QObject* parent)
     : QObject(parent)
     , m_prefixModel(prefixModel)
-    , m_ctModel(ctModel)
+    , m_protonModel(protonModel)
 {
 }
 
@@ -38,27 +38,30 @@ QUuid RunManager::startExe(const RunItem& runItem)
         return taskId;
     }
 
-    const Ct& ct = runItem.ct();
-    if (!setupCt(taskId, ct, prefixSettings)) {
-        return taskId;
-    }
-
     QProcessEnvironment env = buildCommonEnv(prefix, prefixSettings);
 
     QStringList fullCommandParts;
     QStringList runnerCommandParts;
 
-    if (prefixSettings->getPlatformType() == BaseSettings::Platform::Steam) {
-        setupProtonEnv(env, exeFile, prefix, prefixSettings, ct);
-        runnerCommandParts << buildProtonCommand(taskId, exeFile, ct);
+    switch (runItem.platformType()) {
+    case BaseSettings::Platform::Steam:
+        runnerCommandParts << buildSteamProtonCommand(taskId, env, exeFile, prefix, prefixSettings, runItem.proton());
 
         // Optionally disabling Proton isolation for Flatpak
         if (APP_SETTINGS->isFlatpak() && prefixSettings->getDisableProtonSandbox()) {
             fullCommandParts << buildFlatpakSpawnCommand(env);
         }
-    } else {
-        setupUmuEnv(env, prefixSettings, ct);
-        runnerCommandParts << buildUmuCommand(taskId, exeFile);
+        break;
+    case BaseSettings::Platform::Wine:
+        runnerCommandParts << buildWineCommand(taskId, exeFile, prefixSettings);
+        break;
+    default:
+        runnerCommandParts << buildUmuCommand(taskId, env, exeFile, prefix, prefixSettings, runItem.proton());
+        break;
+    }
+
+    if (runnerCommandParts.isEmpty()) {
+        return taskId;
     }
 
     fullCommandParts << finalizeRunCommand(runnerCommandParts, prefixSettings);
@@ -76,7 +79,7 @@ QUuid RunManager::startExe(const RunItem& runItem)
 
 void RunManager::showError(const QUuid& taskId, kisel::RunManager::RunError error, const QString& errorText)
 {
-    qCritical().nospace() << "RUNERROR(" << error << "): " << errorText;
+    qCritical().nospace() << "Run error[" << error << "]: " << errorText;
 
     // Process asynchronously after receiving the taskId
     QTimer::singleShot(0, this, [this, taskId, error, errorText] {
@@ -98,18 +101,113 @@ bool RunManager::setupPrefix(const QUuid& taskId, const Prefix& prefix)
     return true;
 }
 
-bool RunManager::setupCt(const QUuid& taskId, const Ct& ct, PrefixSettings* prefixSettings)
+QStringList RunManager::buildUmuCommand(
+    const QUuid& taskId,
+    QProcessEnvironment& env,
+    const ExecutableFile& exeFile,
+    const Prefix& prefix,
+    PrefixSettings* prefixSettings,
+    const Proton& proton)
 {
-    if (!ct.isValid()) {
-        showError(taskId, InvalidCt, ct.path());
+    const QString umuPath = APP_SETTINGS->umuPath();
+    if (umuPath.isEmpty()) {
+        showError(taskId, UmuNotFound);
+        return { };
+    }
+
+    if (!exeFile.isValid()) {
+        showError(taskId, InvalidExecutable, exeFile.path());
+        return { };
+    }
+
+    if (!setupProton(taskId, proton, prefixSettings)) {
+        return { };
+    }
+
+    setupUmuEnv(env, prefixSettings, proton);
+
+    QStringList commandParts { umuPath };
+
+    if (exeFile.isMsi()) {
+        commandParts << "msiexec"_L1 << "/i"_L1 << exeFile.path();
+    } else if (exeFile.isCmd()) {
+        commandParts << "cmd"_L1 << "/c"_L1 << exeFile.path();
+    } else {
+        commandParts << exeFile.path();
+    }
+
+    return commandParts;
+}
+
+QStringList RunManager::buildSteamProtonCommand(
+    const QUuid& taskId,
+    QProcessEnvironment& env,
+    const ExecutableFile& exeFile,
+    const Prefix& prefix,
+    PrefixSettings* prefixSettings,
+    const Proton& proton)
+{
+    if (!exeFile.isValid()) {
+        showError(taskId, InvalidExecutable, exeFile.path());
+        return { };
+    }
+
+    if (!setupProton(taskId, proton, prefixSettings)) {
+        return { };
+    }
+
+    setupProtonEnv(env, exeFile, prefix, prefixSettings);
+
+    return QStringList() << proton.runFilePath() << "run"_L1 << exeFile.path();
+}
+
+QStringList RunManager::buildWineCommand(
+    const QUuid& taskId,
+    const ExecutableFile& exeFile,
+    PrefixSettings* prefixSettings)
+{
+    QString winePath;
+    if (prefixSettings->getUseSystemWine()) {
+        winePath = AppSettings::systemWinePath();
+    } else {
+        winePath = prefixSettings->getWinePath();
+    }
+
+    if (winePath.isEmpty()) {
+        showError(taskId, WineNotFound);
+        return { };
+    }
+
+    if (!exeFile.isValid()) {
+        showError(taskId, InvalidExecutable, exeFile.path());
+        return { };
+    }
+
+    QStringList commandParts { winePath };
+
+    if (exeFile.isMsi()) {
+        commandParts << "msiexec"_L1 << "/i"_L1 << exeFile.path();
+    } else if (exeFile.isCmd()) {
+        commandParts << "cmd"_L1 << "/c"_L1 << exeFile.path();
+    } else {
+        commandParts << exeFile.path();
+    }
+
+    return commandParts;
+}
+
+bool RunManager::setupProton(const QUuid& taskId, const Proton& proton, PrefixSettings* prefixSettings)
+{
+    if (!proton.isValid()) {
+        showError(taskId, ProtonFileNotFound, proton.dir().filePath("proton"_L1));
         return false;
     }
 
-    const QString runCtPath = ct.path();
-    const QString prefixCtPath = prefixSettings->getCtPath();
+    const QString runProtonPath = proton.path();
+    const QString prefixProtonPath = prefixSettings->getProtonPath();
 
-    if (runCtPath != prefixCtPath) {
-        prefixSettings->setCtPath(runCtPath); // Save run settings
+    if (runProtonPath != prefixProtonPath) {
+        prefixSettings->setProtonPath(runProtonPath); // Save run settings
     }
 
     return true;
@@ -139,9 +237,9 @@ QProcessEnvironment RunManager::buildCommonEnv(const Prefix& prefix, const Prefi
     return env;
 }
 
-void RunManager::setupUmuEnv(QProcessEnvironment& env, const PrefixSettings* prefixSettings, const Ct& ct)
+void RunManager::setupUmuEnv(QProcessEnvironment& env, const PrefixSettings* prefixSettings, const Proton& proton)
 {
-    env.insert("PROTONPATH"_L1, ct.path());
+    env.insert("PROTONPATH"_L1, proton.path());
     env.insert("GAMEID"_L1, prefixSettings->getGameId());
     env.insert("STORE"_L1, prefixSettings->getStore());
     env.insert("UMU_RUNTIME_UPDATE"_L1, APP_SETTINGS->getRuntimeAutoUpdate() ? Y : N);
@@ -153,8 +251,7 @@ void RunManager::setupProtonEnv(
     QProcessEnvironment& env,
     const ExecutableFile& exeFile,
     const Prefix& prefix,
-    const PrefixSettings* prefixSettings,
-    const Ct& ct)
+    const PrefixSettings* prefixSettings)
 {
     // Set current language
     QString protonLocaleName = APP_SETTINGS->locale() % ".UTF-8"_L1;
@@ -189,67 +286,6 @@ void RunManager::setupProtonEnv(
         // Redefining DLLs for OnlineFix
         env.insert("WINEDLLOVERRIDES"_L1, "steam_api64=n;onlinefix64=n;winpixeventruntime=n,b"_L1);
     }
-}
-
-QStringList RunManager::buildUmuCommand(const QUuid& taskId, const QStringList& args)
-{
-    const QString umuPath = APP_SETTINGS->umuPath();
-    if (umuPath.isEmpty()) {
-        showError(taskId, UmuNotFound);
-        return { };
-    }
-
-    QStringList commandParts { umuPath };
-    commandParts << args;
-
-    return commandParts;
-}
-
-QStringList RunManager::buildUmuCommand(const QUuid& taskId, const ExecutableFile& exeFile, const QStringList& args)
-{
-    const QString umuPath = APP_SETTINGS->umuPath();
-    if (umuPath.isEmpty()) {
-        showError(taskId, UmuNotFound);
-        return { };
-    }
-
-    if (!exeFile.isValid()) {
-        showError(taskId, InvalidExecutable, exeFile.path());
-        return { };
-    }
-
-    QStringList commandParts { umuPath };
-
-    if (exeFile.isMsi()) {
-        commandParts << "msiexec"_L1 << "/i"_L1 << exeFile.path();
-    } else if (exeFile.isCmd()) {
-        commandParts << "cmd"_L1 << "/c"_L1 << exeFile.path();
-    } else {
-        commandParts << exeFile.path();
-    }
-
-    commandParts << args;
-
-    return commandParts;
-}
-
-QStringList RunManager::buildProtonCommand(
-    const QUuid& taskId,
-    const ExecutableFile& exeFile,
-    const Ct& ct)
-{
-    const QString protonFilePath = ct.dir().filePath("proton"_L1);
-    if (!QFileInfo::exists(protonFilePath)) {
-        showError(taskId, ProtonFileNotFound, protonFilePath);
-        return { };
-    }
-
-    if (!exeFile.isValid()) {
-        showError(taskId, InvalidExecutable, exeFile.path());
-        return { };
-    }
-
-    return QStringList() << protonFilePath << "run"_L1 << exeFile.path();
 }
 
 QStringList RunManager::buildFlatpakSpawnCommand(const QProcessEnvironment& env)
@@ -337,18 +373,29 @@ QProcess* RunManager::makeProcess(
 
 void RunManager::setupExeProcessLogging(QProcess* process, const RunItem& runItem)
 {
+    PrefixSettings* prefixSettings = runItem.prefixSettings();
+
     process->setProcessChannelMode(QProcess::MergedChannels);
     process->setStandardOutputFile(APP_SETTINGS->logFilePath(), QIODevice::Append);
 
     qDebug() << "=== KISEL-START-EXE-LOGGING ===" << QDateTime::currentDateTime().toString(Qt::ISODate) << "===";
     qDebug() << "EXECUTABLE:" << runItem.exePath();
     qDebug() << "PREFIX:" << runItem.prefixPath();
-    qDebug() << "COMPATIBILITY TOOL:" << runItem.ctPath();
-    if (runItem.prefixSettings()->getPlatformType() == BaseSettings::Platform::Steam) {
+    switch (runItem.platformType()) {
+    case BaseSettings::Platform::Steam:
         qDebug() << "PLATFORM: STEAM";
-    } else {
+        qDebug() << "PROTON:" << runItem.protonPath();
+        break;
+    case BaseSettings::Platform::Wine: {
+        QString winePath = prefixSettings->getUseSystemWine() ? AppSettings::systemWinePath() : prefixSettings->getWinePath();
+        qDebug().nospace() << "PLATFORM: WINE(" << winePath << ")";
+        break;
+    }
+    default:
         qDebug().nospace() << "PLATFORM: UMU(" << APP_SETTINGS->umuPath() << ")";
         qDebug() << "UMU RUNTIME AUTO-UPDATE:" << APP_SETTINGS->getRuntimeAutoUpdate();
+        qDebug() << "PROTON:" << runItem.protonPath();
+        break;
     }
     qDebug() << "SETTINGS:" << runItem.prefixSettings()->path();
     qDebug() << "COMMAND:" << process->program() % " " % process->arguments().join(u' ');
@@ -399,7 +446,7 @@ QUuid RunManager::startWinetricks(const QString& prefixPath, const QStringList& 
 {
     const QUuid taskId = QUuid::createUuid();
 
-    if (APP_SETTINGS->winetricksPath().isEmpty()) {
+    if (AppSettings::winetricksPath().isEmpty()) {
         showError(taskId, WinetricksNotFound);
         return taskId;
     }
@@ -413,20 +460,29 @@ QUuid RunManager::startWinetricks(const QString& prefixPath, const QStringList& 
         return taskId;
     }
 
-    const Ct& ct = runItem.ct();
-    if (!setupCt(taskId, ct, prefixSettings)) {
-        return taskId;
-    }
-
     QProcessEnvironment env = buildCommonEnv(prefix, prefixSettings);
-    setupUmuEnv(env, prefixSettings, ct);
 
-    // Don't use pure winetricks!
-    QStringList winetricksCommandParts = QStringList() << "winetricks"_L1 << args;
-    QStringList runnerCommandParts = buildUmuCommand(taskId, winetricksCommandParts);
-    if (runnerCommandParts.isEmpty()) {
-        return taskId;
+    QStringList runnerCommandParts;
+    if (runItem.platformType() == PrefixSettings::Wine) {
+        runnerCommandParts << AppSettings::winetricksPath();
+    } else {
+        const QString umuPath = APP_SETTINGS->umuPath();
+        if (umuPath.isEmpty()) {
+            showError(taskId, UmuNotFound);
+            return { };
+        }
+
+        const Proton& proton = runItem.proton();
+        if (!setupProton(taskId, proton, prefixSettings)) {
+            return { };
+        }
+
+        setupUmuEnv(env, prefixSettings, proton);
+
+        // Don't use pure winetricks!
+        runnerCommandParts << umuPath << "winetricks"_L1 << args;
     }
+
     QStringList fullCommandParts = finalizeRunCommand(runnerCommandParts, prefixSettings);
 
     QProcess* process = makeProcess(taskId, taskName, fullCommandParts, runItem.workingDirPath(), env);

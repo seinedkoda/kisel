@@ -8,6 +8,6 @@ class LegacyDeviceInfoWidget : public QWidget {
 public:
     explicit LegacyDeviceInfoWidget(QWidget* parent = nullptr);
 
-    static bool isCompatibleCt(const QString& ctName);
+    static bool isCompatibleProton(const QString& protonName);
 };
 }

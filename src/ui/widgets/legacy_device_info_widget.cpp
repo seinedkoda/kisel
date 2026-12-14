@@ -23,10 +23,10 @@ LegacyDeviceInfoWidget::LegacyDeviceInfoWidget(QWidget* parent)
     layout->addWidget(infoLabel);
 }
 
-bool LegacyDeviceInfoWidget::isCompatibleCt(const QString& ctName)
+bool LegacyDeviceInfoWidget::isCompatibleProton(const QString& protonName)
 {
     if (APP_SETTINGS->deviceSupportsModernVulkan()) {
         return true;
     }
-    return ctName.contains(QStringLiteral("cachyos"), Qt::CaseInsensitive);
+    return protonName.contains(QStringLiteral("cachyos"), Qt::CaseInsensitive);
 }

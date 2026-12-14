@@ -11,7 +11,7 @@
 namespace kisel {
 #define APP_SETTINGS AppSettings::instance()
 #define APP_DATA_DIR AppSettings::instance()->appDataDir()
-#define CTS_DIR_LIST AppSettings::instance()->ctsDirList()
+#define PROTONS_DIR_LIST AppSettings::instance()->protonsDirList()
 
 class AppSettings : public BaseSettings {
     Q_OBJECT
@@ -36,7 +36,7 @@ public:
     static const QDir& appDataDir();
     static const QString& logFilePath();
     static const QDir& appPrefixesDir();
-    static const QList<QDir>& ctsDirList();
+    static const QList<QDir>& protonsDirList();
     static const QDir& desktopShortcutsDir();
     static const QDir& startMenuShortcutsDir();
     static const QDir& appShortcutsDir();
@@ -71,6 +71,7 @@ public:
 
     static const QDir& steamDataDir();
     [[nodiscard]] QString umuPath() const;
+    static QString systemWinePath();
     static const QString& winetricksPath();
     static const QString& mangoHudPath();
     static const QString& gamescopePath();

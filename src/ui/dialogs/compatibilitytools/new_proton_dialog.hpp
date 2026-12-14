@@ -7,11 +7,11 @@
 #include "ui/widgets/legacy_device_info_widget.hpp"
 
 namespace kisel {
-class NewCtDialog : public QDialog {
+class NewProtonDialog : public QDialog {
     Q_OBJECT
 
 public:
-    explicit NewCtDialog(QWidget* parent = nullptr);
+    explicit NewProtonDialog(QWidget* parent = nullptr);
 
 private slots:
     void fetchAvailableReleases();
@@ -19,7 +19,7 @@ private slots:
     void onInstallClicked();
 
 private:
-    QComboBox* m_ctSourceComboBox;
+    QComboBox* m_protonSourceComboBox;
     QComboBox* m_releasesComboBox;
     QToolButton* m_refreshReleasesButton;
     QComboBox* m_installationLocationsComboBox;

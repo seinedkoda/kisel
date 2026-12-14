@@ -2,7 +2,7 @@
 
 #include <QObject>
 
-#include "core/compatibilitytools/ct.hpp"
+#include "core/compatibilitytools/proton.hpp"
 #include "core/executablefile/executable_file.hpp"
 #include "core/prefixes/prefix.hpp"
 #include "core/settings/prefix_settings.hpp"
@@ -21,7 +21,6 @@ public:
     [[nodiscard]] QString exeId() const;
     [[nodiscard]] const QIcon& exeIcon() const;
     [[nodiscard]] bool exeIsValid() const;
-
     void setPreferredPrefix();
     void setPrefixPath(const QString& path);
     [[nodiscard]] const Prefix& prefix() const;
@@ -29,18 +28,17 @@ public:
     [[nodiscard]] Prefix::StorageType prefixType() const;
     [[nodiscard]] PrefixSettings* prefixSettings() const;
     [[nodiscard]] bool prefixIsValid() const;
-
-    void setPreferredCt();
-    void setCtPath(const QString& path);
-    [[nodiscard]] const Ct& ct() const;
-    [[nodiscard]] QString ctPath() const;
-
+    void setPreferredProton();
+    void setProtonPath(const QString& path);
+    [[nodiscard]] const Proton& proton() const;
+    [[nodiscard]] QString protonPath() const;
     [[nodiscard]] QString workingDirPath() const;
+    [[nodiscard]] PrefixSettings::Platform platformType() const;
 
 signals:
     void executableChanged(const kisel::ExecutableFile& exeFile);
     void prefixChanged(const kisel::Prefix& prefix);
-    void ctChanged(const kisel::Ct& prefix);
+    void protonChanged(const kisel::Proton& prefix);
 
 public slots:
     void setPrefixByType(kisel::Prefix::StorageType type);
@@ -48,7 +46,7 @@ public slots:
 private:
     ExecutableFile m_exeFile;
     Prefix m_prefix;
-    Ct m_ct;
+    Proton m_proton;
     PrefixSettings* m_prefixSettings;
 };
 }

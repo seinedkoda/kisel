@@ -1,12 +1,12 @@
 #include "platform_settings_page.hpp"
 
+#include <QButtonGroup>
 #include <QCheckBox>
 #include <QClipboard>
 #include <QComboBox>
+#include <QFileDialog>
 #include <QGuiApplication>
 #include <QLabel>
-#include <QLineEdit>
-#include <QTabWidget>
 #include <QToolButton>
 #include <QVBoxLayout>
 
@@ -20,10 +20,15 @@ PlatformSettingsPage::PlatformSettingsPage(BaseSettings* settings, QWidget* pare
     : QWidget(parent)
     , m_settings(settings)
     , m_isGlobalSettings(settings == APP_SETTINGS)
+    , m_tabWidget(new QTabWidget(this))
     , m_steamFlatpakWarningLabel(
           new QLabel(tr("The Flatpak version of the program is being used,"
                         "compatibility with Steam is not guaranteed!"),
               this))
+    , m_systemWinePathButton(new QRadioButton(tr("System Wine"), this))
+    , m_customWinePathButton(new QRadioButton(tr("Custom"), this))
+    , m_customWinePathEdit(new QLineEdit(m_settings->getWinePath(), this))
+    , m_browseCustomWinePathButton(new QToolButton(this))
 {
     auto* layout = new QVBoxLayout(this);
 
@@ -37,12 +42,13 @@ PlatformSettingsPage::PlatformSettingsPage(BaseSettings* settings, QWidget* pare
     platformLayout->addWidget(platformLabel);
 
     auto* platformComboBox = new QComboBox(this);
-    platformComboBox->addItems({ "UMU"_L1, "Steam"_L1 });
+    platformComboBox->addItems({ "UMU"_L1, "Steam"_L1, "Wine"_L1 });
     platformComboBox->setCurrentIndex(m_settings->getPlatformType());
     platformLayout->addWidget(platformComboBox);
     connect(platformComboBox, &QComboBox::activated, this, [this](int index) {
         m_settings->setPlatformType(static_cast<BaseSettings::Platform>(index));
         m_steamFlatpakWarningLabel->setVisible(index == BaseSettings::Steam && APP_SETTINGS->isFlatpak());
+        m_tabWidget->setCurrentIndex(index);
     });
 
     m_steamFlatpakWarningLabel->setWordWrap(true);
@@ -54,11 +60,10 @@ PlatformSettingsPage::PlatformSettingsPage(BaseSettings* settings, QWidget* pare
 
     layout->addWidget(new Line(this));
 
-    auto* tabWidget = new QTabWidget(this);
-    layout->addWidget(tabWidget);
+    layout->addWidget(m_tabWidget);
 
     auto* umuWidget = new QWidget(this);
-    tabWidget->addTab(umuWidget, "UMU");
+    m_tabWidget->addTab(umuWidget, "UMU");
 
     auto* umuLayout = new QVBoxLayout(umuWidget);
     umuLayout->setAlignment(Qt::AlignTop);
@@ -153,7 +158,7 @@ PlatformSettingsPage::PlatformSettingsPage(BaseSettings* settings, QWidget* pare
     }
 
     auto* steamWidget = new QWidget(this);
-    tabWidget->addTab(steamWidget, "Steam");
+    m_tabWidget->addTab(steamWidget, "Steam");
 
     auto* steamLayout = new QVBoxLayout(steamWidget);
     steamLayout->setAlignment(Qt::AlignTop);
@@ -213,7 +218,59 @@ PlatformSettingsPage::PlatformSettingsPage(BaseSettings* settings, QWidget* pare
         flatpakPermissionLayout->addWidget(commandCopyButton);
     }
 
-    tabWidget->setCurrentIndex(platformComboBox->currentIndex());
+    auto* wineWidget = new QWidget(this);
+    m_tabWidget->addTab(wineWidget, "Wine");
+
+    auto* wineLayout = new QVBoxLayout(wineWidget);
+    wineLayout->setAlignment(Qt::AlignTop);
+
+    auto* winePathButtonGroup = new QButtonGroup(this);
+
+    if (m_settings->getWinePath().isEmpty()) {
+        m_systemWinePathButton->setChecked(true);
+        m_customWinePathEdit->setDisabled(true);
+        m_browseCustomWinePathButton->setDisabled(true);
+    } else {
+        m_customWinePathButton->setChecked(true);
+    }
+
+    winePathButtonGroup->addButton(m_systemWinePathButton, 0);
+    wineLayout->addWidget(m_systemWinePathButton);
+    connect(m_systemWinePathButton, &QRadioButton::toggled, this, &PlatformSettingsPage::onRadioWinePathToggled);
+
+    auto* customWineLayout = new QHBoxLayout;
+    wineLayout->addLayout(customWineLayout);
+
+    winePathButtonGroup->addButton(m_customWinePathButton, 1);
+    customWineLayout->addWidget(m_customWinePathButton);
+    connect(m_customWinePathButton, &QRadioButton::toggled, this, &PlatformSettingsPage::onRadioWinePathToggled);
+
+    m_customWinePathEdit->setPlaceholderText(AppSettings::systemWinePath());
+    customWineLayout->addWidget(m_customWinePathEdit);
+    connect(m_customWinePathEdit, &QLineEdit::textEdited, this, [this](const QString& text) {
+        m_settings->setWinePath(text);
+    });
+
+    m_browseCustomWinePathButton->setIcon(QIcon::fromTheme("document-open"));
+    customWineLayout->addWidget(m_browseCustomWinePathButton);
+    connect(m_browseCustomWinePathButton, &QToolButton::clicked, this, [this] {
+        const QString winePath = QFileDialog::getOpenFileName(
+            this, tr("Choose a path"), AppSettings::systemWinePath());
+        if (!winePath.isEmpty()) {
+            m_customWinePathEdit->setText(winePath);
+            m_settings->setWinePath(winePath);
+        }
+    });
+
+    m_tabWidget->setCurrentIndex(platformComboBox->currentIndex());
+}
+
+void PlatformSettingsPage::onRadioWinePathToggled()
+{
+    const bool useSystemWine = m_systemWinePathButton->isChecked();
+    m_settings->setUseSystemWine(useSystemWine);
+    m_customWinePathEdit->setDisabled(useSystemWine);
+    m_browseCustomWinePathButton->setDisabled(useSystemWine);
 }
 
 const QStringList& PlatformSettingsPage::storeList()

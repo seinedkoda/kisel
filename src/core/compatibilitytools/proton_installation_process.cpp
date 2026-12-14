@@ -1,4 +1,4 @@
-#include "ct_installation_process.hpp"
+#include "proton_installation_process.hpp"
 
 #include <QTemporaryFile>
 
@@ -7,10 +7,10 @@
 using namespace Qt::StringLiterals;
 using namespace kisel;
 
-CtInstallationProcess::CtInstallationProcess(const QString& ctPath, QNetworkReply* reply, QObject* parent)
+ProtonInstallationProcess::ProtonInstallationProcess(const QString& protonPath, QNetworkReply* reply, QObject* parent)
     : QObject(parent)
-    , m_ct(std::make_unique<Ct>(ctPath))
-    , m_name(m_ct->name())
+    , m_proton(std::make_unique<Proton>(protonPath))
+    , m_name(m_proton->name())
     , m_tarProcess(new QProcess(this))
     , m_reply(reply)
     , m_status(Downloading)
@@ -26,7 +26,7 @@ CtInstallationProcess::CtInstallationProcess(const QString& ctPath, QNetworkRepl
         }
     });
 
-    connect(reply, &QNetworkReply::finished, this, &CtInstallationProcess::onDownloadFinished);
+    connect(reply, &QNetworkReply::finished, this, &ProtonInstallationProcess::onDownloadFinished);
 
     if (APP_SETTINGS->getLoggingEnabled()) {
         m_tarProcess->setProcessChannelMode(QProcess::MergedChannels);
@@ -34,7 +34,7 @@ CtInstallationProcess::CtInstallationProcess(const QString& ctPath, QNetworkRepl
     }
 }
 
-CtInstallationProcess::~CtInstallationProcess()
+ProtonInstallationProcess::~ProtonInstallationProcess()
 {
     if (m_reply != nullptr) {
         m_reply->abort();
@@ -49,32 +49,32 @@ CtInstallationProcess::~CtInstallationProcess()
     }
 }
 
-QString CtInstallationProcess::name() const
+QString ProtonInstallationProcess::name() const
 {
     return m_name;
 }
 
-CtInstallationProcess::Status CtInstallationProcess::status() const
+ProtonInstallationProcess::Status ProtonInstallationProcess::status() const
 {
     return m_status;
 }
 
-int CtInstallationProcess::progress() const
+int ProtonInstallationProcess::progress() const
 {
     return m_progress;
 }
 
-const QIcon& CtInstallationProcess::icon() const
+const QIcon& ProtonInstallationProcess::icon() const
 {
-    return m_ct->icon();
+    return m_proton->icon();
 }
 
-std::unique_ptr<Ct> CtInstallationProcess::takeCt()
+std::unique_ptr<Proton> ProtonInstallationProcess::takeProton()
 {
-    return std::move(m_ct);
+    return std::move(m_proton);
 }
 
-void CtInstallationProcess::onDownloadFinished()
+void ProtonInstallationProcess::onDownloadFinished()
 {
     if (m_reply->error() != QNetworkReply::NoError) {
         m_status = Error;
@@ -82,14 +82,14 @@ void CtInstallationProcess::onDownloadFinished()
         return;
     }
 
-    extractCt(m_reply->readAll());
+    extractProton(m_reply->readAll());
 }
 
-void CtInstallationProcess::extractCt(const QByteArray& data)
+void ProtonInstallationProcess::extractProton(const QByteArray& data)
 {
     m_status = Unpacking;
 
-    auto* tempArchive = new QTemporaryFile(QDir::tempPath() % "/"_L1 % m_ct->name() % "_XXXXXX.tar.gz"_L1, this);
+    auto* tempArchive = new QTemporaryFile(QDir::tempPath() % "/"_L1 % m_proton->name() % "_XXXXXX.tar.gz"_L1, this);
     if (!tempArchive->open()) {
         tempArchive->deleteLater();
 
@@ -106,13 +106,13 @@ void CtInstallationProcess::extractCt(const QByteArray& data)
     tempArchive->close();
     tempArchive->deleteLater();
 
-    if (!m_ct->dir().exists() && !m_ct->dir().mkpath("."_L1)) {
+    if (!m_proton->dir().exists() && !m_proton->dir().mkpath("."_L1)) {
         m_status = Error;
-        emit finished(false, tr("Cannot create directory: %1").arg(m_ct->path()));
+        emit finished(false, tr("Cannot create directory: %1").arg(m_proton->path()));
         return;
     }
 
-    m_tarProcess->setWorkingDirectory(m_ct->path());
+    m_tarProcess->setWorkingDirectory(m_proton->path());
 
     connect(m_tarProcess, &QProcess::finished, this, [this, tempArchivePath](int exitCode) {
         if (QFile::exists(tempArchivePath)) {

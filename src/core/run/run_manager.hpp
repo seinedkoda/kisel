@@ -3,7 +3,7 @@
 #include <QProcess>
 #include <QUuid>
 
-#include "core/compatibilitytools/ct_model.hpp"
+#include "core/compatibilitytools/proton_model.hpp"
 #include "core/prefixes/prefix_model.hpp"
 #include "run_item.hpp"
 
@@ -16,8 +16,8 @@ public:
     enum RunError {
         InvalidExecutable,
         PrefixWriteError,
-        InvalidCt,
         ProtonFileNotFound,
+        WineNotFound,
         UmuNotFound,
         WinetricksNotFound,
         FailedToStart,
@@ -28,7 +28,7 @@ public:
         UnknownError,
     };
 
-    explicit RunManager(SharedPrefixModel* prefixModel, CtModel* ctModel, QObject* parent = nullptr);
+    explicit RunManager(SharedPrefixModel* prefixModel, ProtonModel* protonModel, QObject* parent = nullptr);
 
     QUuid startExe(const RunItem& runItem);
     QUuid startWineCfg(const QString& prefixPath);
@@ -52,18 +52,32 @@ signals:
 private:
     void showError(const QUuid& taskId, kisel::RunManager::RunError error, const QString& errorText = "");
     bool setupPrefix(const QUuid& taskId, const Prefix& prefix);
-    bool setupCt(const QUuid& taskId, const Ct& ct, PrefixSettings* prefixSettings);
+    QStringList buildUmuCommand(
+        const QUuid& taskId,
+        QProcessEnvironment& env,
+        const ExecutableFile& exeFile,
+        const Prefix& prefix,
+        PrefixSettings* prefixSettings,
+        const Proton& proton);
+    QStringList buildSteamProtonCommand(
+        const QUuid& taskId,
+        QProcessEnvironment& env,
+        const ExecutableFile& exeFile,
+        const Prefix& prefix,
+        PrefixSettings* prefixSettings,
+        const Proton& proton);
+    QStringList buildWineCommand(
+        const QUuid& taskId,
+        const ExecutableFile& exeFile,
+        PrefixSettings* prefixSettings);
+    bool setupProton(const QUuid& taskId, const Proton& proton, PrefixSettings* prefixSettings);
     static QProcessEnvironment buildCommonEnv(const Prefix& prefix, const PrefixSettings* prefixSettings);
-    static void setupUmuEnv(QProcessEnvironment& env, const PrefixSettings* prefixSettings, const Ct& ct);
+    static void setupUmuEnv(QProcessEnvironment& env, const PrefixSettings* prefixSettings, const Proton& proton);
     static void setupProtonEnv(
         QProcessEnvironment& env,
         const ExecutableFile& exeFile,
         const Prefix& prefix,
-        const PrefixSettings* prefixSettings,
-        const Ct& ct);
-    QStringList buildUmuCommand(const QUuid& taskId, const QStringList& args = { });
-    QStringList buildUmuCommand(const QUuid& taskId, const ExecutableFile& exeFile, const QStringList& args = { });
-    QStringList buildProtonCommand(const QUuid& taskId, const ExecutableFile& exeFile, const Ct& ct);
+        const PrefixSettings* prefixSettings);
     static QStringList buildFlatpakSpawnCommand(const QProcessEnvironment& env);
     static QStringList finalizeRunCommand(const QStringList& runnerCommandParts, const PrefixSettings* prefixSettings);
     QProcess* makeProcess(
@@ -78,6 +92,6 @@ private:
 
     QHash<QUuid, QProcess*> m_processMap;
     SharedPrefixModel* m_prefixModel;
-    CtModel* m_ctModel;
+    ProtonModel* m_protonModel;
 };
 }

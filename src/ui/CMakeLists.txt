@@ -3,8 +3,8 @@ target_sources(kisel PRIVATE
     windows/main_window.hpp
     dialogs/about/about_app_dialog.cpp
     dialogs/about/about_app_dialog.hpp
-    dialogs/compatibilitytools/new_ct_dialog.cpp
-    dialogs/compatibilitytools/new_ct_dialog.hpp
+    dialogs/compatibilitytools/new_proton_dialog.cpp
+    dialogs/compatibilitytools/new_proton_dialog.hpp
     dialogs/prefixes/new_prefix_dialog.cpp
     dialogs/prefixes/new_prefix_dialog.hpp
     dialogs/prefixes/prefix_components_dialog.cpp
@@ -29,8 +29,8 @@ target_sources(kisel PRIVATE
     pages/commonsettings/run_settings_page.hpp
     pages/commonsettings/services_settings_page.cpp
     pages/commonsettings/services_settings_page.hpp
-    lists/ct_list_widget.cpp
-    lists/ct_list_widget.hpp
+    lists/proton_list_widget.cpp
+    lists/proton_list_widget.hpp
     lists/prefix_list_widget.cpp
     lists/prefix_list_widget.hpp
     lists/shortcuts_list_widget.cpp

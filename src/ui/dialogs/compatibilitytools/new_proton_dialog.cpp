@@ -1,4 +1,4 @@
-#include "new_ct_dialog.hpp"
+#include "new_proton_dialog.hpp"
 
 #include <QLabel>
 #include <QMessageBox>
@@ -10,9 +10,9 @@
 
 using namespace kisel;
 
-NewCtDialog::NewCtDialog(QWidget* parent)
+NewProtonDialog::NewProtonDialog(QWidget* parent)
     : QDialog(parent)
-    , m_ctSourceComboBox(new QComboBox(this))
+    , m_protonSourceComboBox(new QComboBox(this))
     , m_releasesComboBox(new QComboBox(this))
     , m_refreshReleasesButton(new QToolButton(this))
     , m_installationLocationsComboBox(new QComboBox(this))
@@ -26,14 +26,14 @@ NewCtDialog::NewCtDialog(QWidget* parent)
     auto* layout = new QVBoxLayout(this);
     layout->setAlignment(Qt::AlignTop);
 
-    auto* ctSourceLabel = new QLabel(tr("Source:"), this);
-    layout->addWidget(ctSourceLabel);
+    auto* protonSourceLabel = new QLabel(tr("Source:"), this);
+    layout->addWidget(protonSourceLabel);
 
-    m_ctSourceComboBox->addItems(CtInstallationModel::ctSourceMap().keys());
-    m_ctSourceComboBox->setPlaceholderText(tr("<No data>"));
-    m_ctSourceComboBox->setCurrentText(CtInstallationModel::defaultCtSource());
-    layout->addWidget(m_ctSourceComboBox);
-    connect(m_ctSourceComboBox, &QComboBox::currentIndexChanged, this, &NewCtDialog::fetchAvailableReleases);
+    m_protonSourceComboBox->addItems(ProtonInstallationModel::protonSourceMap().keys());
+    m_protonSourceComboBox->setPlaceholderText(tr("<No data>"));
+    m_protonSourceComboBox->setCurrentText(ProtonInstallationModel::defaultProtonSource());
+    layout->addWidget(m_protonSourceComboBox);
+    connect(m_protonSourceComboBox, &QComboBox::currentIndexChanged, this, &NewProtonDialog::fetchAvailableReleases);
 
     layout->addWidget(m_oldDeviceInfoWidget);
     m_oldDeviceInfoWidget->setHidden(true);
@@ -48,19 +48,19 @@ NewCtDialog::NewCtDialog(QWidget* parent)
 
     m_releasesComboBox->setEnabled(false);
     releasesLayout->addWidget(m_releasesComboBox);
-    connect(CT_INSTALLATION_MODEL, &CtInstallationModel::releasesUpdated, this, &NewCtDialog::onReleasesUpdated);
+    connect(PROTON_INSTALLATION_MODEL, &ProtonInstallationModel::releasesUpdated, this, &NewProtonDialog::onReleasesUpdated);
 
     m_refreshReleasesButton->setIcon(QIcon::fromTheme("view-refresh"));
     releasesLayout->addWidget(m_refreshReleasesButton);
-    connect(m_refreshReleasesButton, &QToolButton::clicked, this, &NewCtDialog::fetchAvailableReleases);
+    connect(m_refreshReleasesButton, &QToolButton::clicked, this, &NewProtonDialog::fetchAvailableReleases);
 
     auto* installationLocationsLabel = new QLabel(tr("Installation location:"), this);
     layout->addWidget(installationLocationsLabel);
-    for (const auto& ctDir : CTS_DIR_LIST) {
-        if (ctDir.absolutePath().startsWith(APP_SETTINGS->steamDataDir().path())) {
-            m_installationLocationsComboBox->addItem(QIcon::fromTheme("steam"), ctDir.path());
+    for (const auto& protonsDir : PROTONS_DIR_LIST) {
+        if (protonsDir.absolutePath().startsWith(APP_SETTINGS->steamDataDir().path())) {
+            m_installationLocationsComboBox->addItem(QIcon::fromTheme("steam"), protonsDir.path());
         } else {
-            m_installationLocationsComboBox->addItem(AppSettings::defaultPixIcon(), ctDir.path());
+            m_installationLocationsComboBox->addItem(AppSettings::defaultPixIcon(), protonsDir.path());
         }
     }
     layout->addWidget(m_installationLocationsComboBox);
@@ -71,7 +71,7 @@ NewCtDialog::NewCtDialog(QWidget* parent)
     buttonBox->addButton(m_addToInstallationButton, QDialogButtonBox::AcceptRole);
     m_addToInstallationButton->setEnabled(false);
 
-    connect(buttonBox, &QDialogButtonBox::accepted, this, &NewCtDialog::onInstallClicked);
+    connect(buttonBox, &QDialogButtonBox::accepted, this, &NewProtonDialog::onInstallClicked);
     connect(buttonBox, &QDialogButtonBox::rejected, this, &QDialog::reject);
 
     layout->addWidget(buttonBox);
@@ -81,38 +81,38 @@ NewCtDialog::NewCtDialog(QWidget* parent)
     setFixedSize(size());
 }
 
-void NewCtDialog::fetchAvailableReleases()
+void NewProtonDialog::fetchAvailableReleases()
 {
     m_releasesComboBox->clear();
-    m_ctSourceComboBox->setEnabled(false);
+    m_protonSourceComboBox->setEnabled(false);
     m_releasesComboBox->setEnabled(false);
     m_refreshReleasesButton->setEnabled(false);
     m_addToInstallationButton->setEnabled(false);
 
-    CT_INSTALLATION_MODEL->fetchReleases(m_ctSourceComboBox->currentText());
+    PROTON_INSTALLATION_MODEL->fetchReleases(m_protonSourceComboBox->currentText());
 }
 
-void NewCtDialog::onReleasesUpdated(bool success, const QString& errorText)
+void NewProtonDialog::onReleasesUpdated(bool success, const QString& errorText)
 {
-    for (const auto& release : CT_INSTALLATION_MODEL->releasesList()) {
+    for (const auto& release : PROTON_INSTALLATION_MODEL->releasesList()) {
         m_releasesComboBox->addItem(release.tagName, release.url);
     }
 
     bool listIsEmpty = m_releasesComboBox->count() == 0;
-    m_ctSourceComboBox->setEnabled(true);
+    m_protonSourceComboBox->setEnabled(true);
     m_releasesComboBox->setDisabled(listIsEmpty);
     m_refreshReleasesButton->setEnabled(true);
     m_addToInstallationButton->setDisabled(listIsEmpty);
-    m_oldDeviceInfoWidget->setHidden(LegacyDeviceInfoWidget::isCompatibleCt(m_ctSourceComboBox->currentText()));
+    m_oldDeviceInfoWidget->setHidden(LegacyDeviceInfoWidget::isCompatibleProton(m_protonSourceComboBox->currentText()));
 
     if (!success) {
         QMessageBox::critical(this, tr("Update error"), tr("Error loading releases: %1").arg(errorText));
     }
 }
 
-void NewCtDialog::onInstallClicked()
+void NewProtonDialog::onInstallClicked()
 {
-    const QString installPath = AppSettings::ctsDirList().at(m_installationLocationsComboBox->currentIndex()).absoluteFilePath(m_releasesComboBox->currentText());
-    CT_INSTALLATION_MODEL->addToInstallation(m_releasesComboBox->currentData().toUrl(), installPath);
+    const QString installPath = AppSettings::protonsDirList().at(m_installationLocationsComboBox->currentIndex()).absoluteFilePath(m_releasesComboBox->currentText());
+    PROTON_INSTALLATION_MODEL->addToInstallation(m_releasesComboBox->currentData().toUrl(), installPath);
     accept();
 }

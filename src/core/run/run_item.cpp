@@ -12,7 +12,7 @@ RunItem::RunItem(QObject* parent)
     , m_prefixSettings(new PrefixSettings(QString(), this))
 {
     setPreferredPrefix();
-    setPreferredCt();
+    setPreferredProton();
 }
 
 void RunItem::setExecutablePath(const QString& exePath)
@@ -142,42 +142,47 @@ bool RunItem::prefixIsValid() const
     return m_prefix.isValid();
 }
 
-void RunItem::setPreferredCt()
+void RunItem::setPreferredProton()
 {
     if (prefixIsValid()) {
-        QString ctPath = prefixSettings()->getCtPath();
-        if (Ct::isValid(ctPath)) {
-            setCtPath(ctPath);
+        QString protonPath = prefixSettings()->getProtonPath();
+        if (Proton::isValid(protonPath)) {
+            setProtonPath(protonPath);
             return;
         }
     }
 
-    const QString defaultCtPath = CT_MODEL->defaultCtPath();
-    if (!defaultCtPath.isEmpty()) {
-        setCtPath(defaultCtPath);
+    const QString defaultProtonPath = PROTON_MODEL->defaultProtonPath();
+    if (!defaultProtonPath.isEmpty()) {
+        setProtonPath(defaultProtonPath);
     } else {
         qWarning() << "No default compatibility tool found";
-        setCtPath(QString());
+        setProtonPath(QString());
     }
 }
 
-void RunItem::setCtPath(const QString& path)
+void RunItem::setProtonPath(const QString& path)
 {
-    m_ct.setPath(path);
-    emit ctChanged(m_ct);
+    m_proton.setPath(path);
+    emit protonChanged(m_proton);
 }
 
-const Ct& RunItem::ct() const
+const Proton& RunItem::proton() const
 {
-    return m_ct;
+    return m_proton;
 }
 
-QString RunItem::ctPath() const
+QString RunItem::protonPath() const
 {
-    return m_ct.path();
+    return m_proton.path();
 }
 
 QString RunItem::workingDirPath() const
 {
     return m_exeFile.dirPath();
+}
+
+PrefixSettings::Platform RunItem::platformType() const
+{
+    return static_cast<PrefixSettings::Platform>(m_prefixSettings->getPlatformType());
 }

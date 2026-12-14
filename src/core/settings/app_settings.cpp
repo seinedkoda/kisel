@@ -36,7 +36,7 @@ AppSettings::AppSettings(QObject* parent)
         QIcon::setThemeName("Kisel-Papirus-Dark");
     }
 
-    m_appDirs = { appPrefixesDir(), ctsDirList().first(), appShortcutsDir() };
+    m_appDirs = { appPrefixesDir(), protonsDirList().first(), appShortcutsDir() };
 
     loadLanguageMap();
 }
@@ -153,7 +153,7 @@ const QDir& AppSettings::appPrefixesDir()
     return dir;
 }
 
-const QList<QDir>& AppSettings::ctsDirList()
+const QList<QDir>& AppSettings::protonsDirList()
 {
     static QList<QDir> list {
         appDataDir().filePath("compatibilitytools.d/"_L1),
@@ -251,7 +251,8 @@ const QIcon& AppSettings::defaultThemeIcon()
     return icon;
 }
 
-const QIcon& AppSettings::defaultPixIcon() {
+const QIcon& AppSettings::defaultPixIcon()
+{
     static const QIcon icon(":/icons/kisel-256x256.png"_L1);
     return icon;
 }
@@ -274,6 +275,12 @@ QString AppSettings::umuPath() const
 
     static QString systemUmuPath = QStandardPaths::findExecutable("umu-run"_L1);
     return systemUmuPath;
+}
+
+QString AppSettings::systemWinePath()
+{
+    static QString systemWinePath = QStandardPaths::findExecutable("wine"_L1);
+    return systemWinePath;
 }
 
 const QString& AppSettings::winetricksPath()

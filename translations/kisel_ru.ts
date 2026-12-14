@@ -347,131 +347,6 @@ Priority:
     </message>
 </context>
 <context>
-    <name>kisel::CtInstallationModel</name>
-    <message>
-        <location filename="../src/core/compatibilitytools/ct_installation_model.cpp" line="58"/>
-        <source>Downloading</source>
-        <translation>Загружается</translation>
-    </message>
-    <message>
-        <location filename="../src/core/compatibilitytools/ct_installation_model.cpp" line="60"/>
-        <source>Unpacking</source>
-        <translation>Распаковывается</translation>
-    </message>
-    <message>
-        <location filename="../src/core/compatibilitytools/ct_installation_model.cpp" line="62"/>
-        <source>Installed</source>
-        <translation>Установленные</translation>
-    </message>
-    <message>
-        <location filename="../src/core/compatibilitytools/ct_installation_model.cpp" line="64"/>
-        <source>Error</source>
-        <translation>Ошибка</translation>
-    </message>
-    <message>
-        <location filename="../src/core/compatibilitytools/ct_installation_model.cpp" line="90"/>
-        <source>Name</source>
-        <translation>Название</translation>
-    </message>
-    <message>
-        <location filename="../src/core/compatibilitytools/ct_installation_model.cpp" line="92"/>
-        <source>Status</source>
-        <translation>Статус</translation>
-    </message>
-    <message>
-        <location filename="../src/core/compatibilitytools/ct_installation_model.cpp" line="147"/>
-        <source>Invalid response format from Server API</source>
-        <translation>Неверный формат ответа от API сервера</translation>
-    </message>
-    <message>
-        <location filename="../src/core/compatibilitytools/ct_installation_model.cpp" line="169"/>
-        <source>Failed to create the installation directory: %1</source>
-        <translation>Не удалось создать директорию установки: %1</translation>
-    </message>
-</context>
-<context>
-    <name>kisel::CtInstallationProcess</name>
-    <message>
-        <location filename="../src/core/compatibilitytools/ct_installation_process.cpp" line="97"/>
-        <source>Cannot create temporary file</source>
-        <translation>Не удалось создать временный файл</translation>
-    </message>
-    <message>
-        <location filename="../src/core/compatibilitytools/ct_installation_process.cpp" line="111"/>
-        <source>Cannot create directory: %1</source>
-        <translation>Не удалось создать директорию: %1</translation>
-    </message>
-    <message>
-        <location filename="../src/core/compatibilitytools/ct_installation_process.cpp" line="128"/>
-        <source>Archive extraction error: %1</source>
-        <translation>Ошибка извлечения архива: %1</translation>
-    </message>
-</context>
-<context>
-    <name>kisel::CtListWidget</name>
-    <message>
-        <location filename="../src/ui/lists/ct_list_widget.cpp" line="25"/>
-        <source>Compatibility Tools</source>
-        <translation>Средства совместимости</translation>
-    </message>
-    <message>
-        <location filename="../src/ui/lists/ct_list_widget.cpp" line="31"/>
-        <source>&lt;h3&gt;Compatibility Tools&lt;/h3&gt;</source>
-        <translation>&lt;h3&gt;Средства совместимости&lt;/h3&gt;</translation>
-    </message>
-    <message>
-        <location filename="../src/ui/lists/ct_list_widget.cpp" line="35"/>
-        <source>Installed</source>
-        <translation>Установленные</translation>
-    </message>
-    <message>
-        <location filename="../src/ui/lists/ct_list_widget.cpp" line="46"/>
-        <source>Installation processes</source>
-        <translation>Процессы установки</translation>
-    </message>
-    <message>
-        <location filename="../src/ui/lists/ct_list_widget.cpp" line="86"/>
-        <source>Open in files</source>
-        <translation>Открыть в файлах</translation>
-    </message>
-    <message>
-        <location filename="../src/ui/lists/ct_list_widget.cpp" line="89"/>
-        <source>Delete</source>
-        <translation>Удалить</translation>
-    </message>
-    <message>
-        <location filename="../src/ui/lists/ct_list_widget.cpp" line="91"/>
-        <location filename="../src/ui/lists/ct_list_widget.cpp" line="107"/>
-        <source>Confirmation required</source>
-        <translation>Требуется подтверждение</translation>
-    </message>
-    <message>
-        <location filename="../src/ui/lists/ct_list_widget.cpp" line="91"/>
-        <source>Delete selected items?</source>
-        <translation>Удалить выбранные элементы?</translation>
-    </message>
-    <message>
-        <location filename="../src/ui/lists/ct_list_widget.cpp" line="107"/>
-        <source>Cancel the selected installation processes?</source>
-        <translation>Отменить выбранные процессы установки?</translation>
-    </message>
-    <message>
-        <location filename="../src/ui/lists/ct_list_widget.cpp" line="105"/>
-        <source>Cancel</source>
-        <translation>Отменить</translation>
-    </message>
-    <message>
-        <location filename="../src/ui/lists/ct_list_widget.cpp" line="61"/>
-        <source>Install a new one</source>
-        <translation>Установить новый</translation>
-    </message>
-    <message>
-        <location filename="../src/ui/lists/ct_list_widget.cpp" line="76"/>
-        <source>Installation error</source>
-        <translation>Ошибка установки</translation>
-    </message>
-</context>
-<context>
     <name>kisel::EditShortcutDialog</name>
     <message>
         <location filename="../src/ui/dialogs/shortcuts/edit_shortcut_dialog.cpp" line="17"/>
@@ -669,12 +544,12 @@ Priority:
         <translation>Инструменты</translation>
     </message>
     <message>
-        <location filename="../src/ui/windows/main_window.cpp" line="409"/>
+        <location filename="../src/ui/windows/main_window.cpp" line="422"/>
         <source>Opening error</source>
         <translation>Ошибка открытия</translation>
     </message>
     <message>
-        <location filename="../src/ui/windows/main_window.cpp" line="410"/>
+        <location filename="../src/ui/windows/main_window.cpp" line="423"/>
         <source>&quot;winetricks&quot; not found! Please install this package to open this window</source>
         <translation>&quot;winetricks&quot; не найден! Пожалуйста установите этот пакет для открытия этого окна</translation>
     </message>
@@ -705,6 +580,7 @@ Priority:
     </message>
     <message>
         <location filename="../src/ui/windows/main_window.cpp" line="175"/>
+        <location filename="../src/ui/windows/main_window.cpp" line="279"/>
         <source>Install a new one →</source>
         <translation>Установите новый →</translation>
     </message>
@@ -724,22 +600,12 @@ Priority:
         <translation>Версия: %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/windows/main_window.cpp" line="330"/>
-        <source>The main &quot;proton&quot; file was not found</source>
-        <translation>Основной файл &quot;proton&quot; не найден</translation>
-    </message>
-    <message>
-        <location filename="../src/ui/windows/main_window.cpp" line="364"/>
+        <location filename="../src/ui/windows/main_window.cpp" line="377"/>
         <source>Select the executable file</source>
         <translation>Выберите исполняемый файл</translation>
     </message>
     <message>
-        <location filename="../src/ui/windows/main_window.cpp" line="324"/>
-        <source>The required compatibility tool is missing, open window to manage?</source>
-        <translation>Отсутствует необходимое средство совместимости, открыть окно для управления?</translation>
-    </message>
-    <message>
-        <location filename="../src/ui/windows/main_window.cpp" line="312"/>
+        <location filename="../src/ui/windows/main_window.cpp" line="327"/>
         <source>Running error</source>
         <translation>Ошибка запуска</translation>
     </message>
@@ -790,57 +656,62 @@ Priority:
         <translation>&lt;Выберите программу&gt;</translation>
     </message>
     <message>
-        <location filename="../src/ui/windows/main_window.cpp" line="366"/>
+        <location filename="../src/ui/windows/main_window.cpp" line="339"/>
+        <source>The main &quot;proton&quot; file was not found, open the window for managing compatibility tools?</source>
+        <translation>Не найден основной файл &quot;proton&quot;, открыть окно для управления средствами совместимости?</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/windows/main_window.cpp" line="379"/>
         <source>Executable files (*.exe *.msi *.bat);;All files (*.*)</source>
         <translation>Исполняемыеф файлы (*.exe *.msi *.bat);;Все файлы (*.*)</translation>
     </message>
     <message>
-        <location filename="../src/ui/windows/main_window.cpp" line="315"/>
+        <location filename="../src/ui/windows/main_window.cpp" line="330"/>
         <source>The executable file is not valid</source>
         <translation>Не подходящий исполняемый файл</translation>
     </message>
     <message>
-        <location filename="../src/ui/windows/main_window.cpp" line="318"/>
+        <location filename="../src/ui/windows/main_window.cpp" line="333"/>
         <source>Failed to write prefix</source>
         <translation>Не удалось записать префикс</translation>
     </message>
     <message>
-        <location filename="../src/ui/windows/main_window.cpp" line="333"/>
+        <location filename="../src/ui/windows/main_window.cpp" line="346"/>
         <source>&quot;umu-run&quot; not found</source>
         <translation>Не найден &quot;umu-run&quot;</translation>
     </message>
     <message>
-        <location filename="../src/ui/windows/main_window.cpp" line="336"/>
+        <location filename="../src/ui/windows/main_window.cpp" line="349"/>
         <source>&quot;winetricks&quot; not found. Please install this package and try again</source>
         <translation>&quot;winetricks&quot; не найден. Пожалуйста установить этот пакет и попробуйте снова</translation>
     </message>
     <message>
-        <location filename="../src/ui/windows/main_window.cpp" line="339"/>
+        <location filename="../src/ui/windows/main_window.cpp" line="352"/>
         <source>Failed to start process: %1</source>
         <translation>Не удалось запустить процесс: %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/windows/main_window.cpp" line="342"/>
+        <location filename="../src/ui/windows/main_window.cpp" line="355"/>
         <source>Process error: %1</source>
         <translation>Ошибка процесса: %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/windows/main_window.cpp" line="345"/>
+        <location filename="../src/ui/windows/main_window.cpp" line="358"/>
         <source>Process timeout: %1</source>
         <translation>Истекло время ожидания процесса: %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/windows/main_window.cpp" line="348"/>
+        <location filename="../src/ui/windows/main_window.cpp" line="361"/>
         <source>Process read error: %1</source>
         <translation>Ошибка чтения процесса: %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/windows/main_window.cpp" line="351"/>
+        <location filename="../src/ui/windows/main_window.cpp" line="364"/>
         <source>Process write error: %1</source>
         <translation>Ошибка записи процесса: %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/windows/main_window.cpp" line="354"/>
+        <location filename="../src/ui/windows/main_window.cpp" line="367"/>
         <source>Unknown error: %1</source>
         <translation>Неизвестная ошибка: %1</translation>
     </message>
@@ -848,49 +719,6 @@ Priority:
         <location filename="../src/ui/windows/main_window.cpp" line="40"/>
         <source>Stop</source>
         <translation>Остановить</translation>
-    </message>
-</context>
-<context>
-    <name>kisel::NewCtDialog</name>
-    <message>
-        <location filename="../src/ui/dialogs/compatibilitytools/new_ct_dialog.cpp" line="19"/>
-        <source>Add to installation</source>
-        <translation>Добавить в установку</translation>
-    </message>
-    <message>
-        <location filename="../src/ui/dialogs/compatibilitytools/new_ct_dialog.cpp" line="22"/>
-        <source>Install a new tool</source>
-        <translation>Установить новое средство</translation>
-    </message>
-    <message>
-        <location filename="../src/ui/dialogs/compatibilitytools/new_ct_dialog.cpp" line="29"/>
-        <source>Source:</source>
-        <translation>Источник:</translation>
-    </message>
-    <message>
-        <location filename="../src/ui/dialogs/compatibilitytools/new_ct_dialog.cpp" line="33"/>
-        <source>&lt;No data&gt;</source>
-        <translation>&lt;Нет данных&gt;</translation>
-    </message>
-    <message>
-        <location filename="../src/ui/dialogs/compatibilitytools/new_ct_dialog.cpp" line="41"/>
-        <source>Version:</source>
-        <translation>Версия:</translation>
-    </message>
-    <message>
-        <location filename="../src/ui/dialogs/compatibilitytools/new_ct_dialog.cpp" line="57"/>
-        <source>Installation location:</source>
-        <translation>Место установки:</translation>
-    </message>
-    <message>
-        <location filename="../src/ui/dialogs/compatibilitytools/new_ct_dialog.cpp" line="109"/>
-        <source>Update error</source>
-        <translation>Ошибка обновления</translation>
-    </message>
-    <message>
-        <location filename="../src/ui/dialogs/compatibilitytools/new_ct_dialog.cpp" line="109"/>
-        <source>Error loading releases: %1</source>
-        <translation>Ошибка загрузки выпусков: %1</translation>
     </message>
 </context>
 <context>
@@ -922,116 +750,174 @@ Priority:
     </message>
 </context>
 <context>
+    <name>kisel::NewProtonDialog</name>
+    <message>
+        <location filename="../src/ui/dialogs/compatibilitytools/new_proton_dialog.cpp" line="19"/>
+        <source>Add to installation</source>
+        <translation>Добавить в установку</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/dialogs/compatibilitytools/new_proton_dialog.cpp" line="22"/>
+        <source>Install a new tool</source>
+        <translation>Установить новое средство</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/dialogs/compatibilitytools/new_proton_dialog.cpp" line="29"/>
+        <source>Source:</source>
+        <translation>Источник:</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/dialogs/compatibilitytools/new_proton_dialog.cpp" line="33"/>
+        <source>&lt;No data&gt;</source>
+        <translation>&lt;Нет данных&gt;</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/dialogs/compatibilitytools/new_proton_dialog.cpp" line="41"/>
+        <source>Version:</source>
+        <translation>Версия:</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/dialogs/compatibilitytools/new_proton_dialog.cpp" line="57"/>
+        <source>Installation location:</source>
+        <translation>Место установки:</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/dialogs/compatibilitytools/new_proton_dialog.cpp" line="109"/>
+        <source>Update error</source>
+        <translation>Ошибка обновления</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/dialogs/compatibilitytools/new_proton_dialog.cpp" line="109"/>
+        <source>Error loading releases: %1</source>
+        <translation>Ошибка загрузки выпусков: %1</translation>
+    </message>
+</context>
+<context>
     <name>kisel::PlatformSettingsPage</name>
     <message>
-        <location filename="../src/ui/pages/commonsettings/platform_settings_page.cpp" line="36"/>
+        <location filename="../src/ui/pages/commonsettings/platform_settings_page.cpp" line="41"/>
         <source>Platform</source>
         <translation>Платформа</translation>
     </message>
     <message>
-        <location filename="../src/ui/pages/commonsettings/platform_settings_page.cpp" line="98"/>
+        <location filename="../src/ui/pages/commonsettings/platform_settings_page.cpp" line="28"/>
+        <source>System Wine</source>
+        <translation>Системный Wine</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/pages/commonsettings/platform_settings_page.cpp" line="103"/>
         <source>Steam Environment</source>
         <translation>Окружение Steam</translation>
     </message>
     <message>
-        <location filename="../src/ui/pages/commonsettings/platform_settings_page.cpp" line="99"/>
+        <location filename="../src/ui/pages/commonsettings/platform_settings_page.cpp" line="104"/>
         <source>Using the Steam environment for better compatibility with some games</source>
         <translation>Использование окружения Steam для лучшей совместимости с некоторыми играми</translation>
     </message>
     <message>
-        <location filename="../src/ui/pages/commonsettings/platform_settings_page.cpp" line="109"/>
+        <location filename="../src/ui/pages/commonsettings/platform_settings_page.cpp" line="114"/>
         <source>&lt;a href=https://umu.openwinecomponents.org&gt;Online database&lt;/a&gt;</source>
         <translation>&lt;a href=https://umu.openwinecomponents.org&gt;База данных онлайн&lt;/a&gt;</translation>
     </message>
     <message>
-        <location filename="../src/ui/pages/commonsettings/platform_settings_page.cpp" line="110"/>
+        <location filename="../src/ui/pages/commonsettings/platform_settings_page.cpp" line="115"/>
         <source>Database for finding game fixes
 (https://umu.openwinecomponents.org)</source>
         <translation>База данных для поиска исправлений для игр
 (https://umu.openwinecomponents.org)</translation>
     </message>
     <message>
-        <location filename="../src/ui/pages/commonsettings/platform_settings_page.cpp" line="114"/>
+        <location filename="../src/ui/pages/commonsettings/platform_settings_page.cpp" line="119"/>
         <source>Game ID</source>
         <translation>Идентификатор игры</translation>
     </message>
     <message>
-        <location filename="../src/ui/pages/commonsettings/platform_settings_page.cpp" line="119"/>
+        <location filename="../src/ui/pages/commonsettings/platform_settings_page.cpp" line="124"/>
         <source>Determines the umu-id from the umu databases for games requiring fixes</source>
         <translation>Определяет umu-id в базе данных umu для игр, требующих исправлений</translation>
     </message>
     <message>
-        <location filename="../src/ui/pages/commonsettings/platform_settings_page.cpp" line="127"/>
+        <location filename="../src/ui/pages/commonsettings/platform_settings_page.cpp" line="132"/>
         <source>Store</source>
         <translation>Магазин</translation>
     </message>
     <message>
-        <location filename="../src/ui/pages/commonsettings/platform_settings_page.cpp" line="137"/>
+        <location filename="../src/ui/pages/commonsettings/platform_settings_page.cpp" line="142"/>
         <source>None (Steam)</source>
         <translation>Нет (Steam)</translation>
     </message>
     <message>
-        <location filename="../src/ui/pages/commonsettings/platform_settings_page.cpp" line="138"/>
+        <location filename="../src/ui/pages/commonsettings/platform_settings_page.cpp" line="143"/>
         <source>Determines which store to use to search for UMU fixes</source>
         <translation>Определяет, какой магазин следует использовать для поиска исправлений UMU</translation>
     </message>
     <message>
-        <location filename="../src/ui/pages/commonsettings/platform_settings_page.cpp" line="181"/>
+        <location filename="../src/ui/pages/commonsettings/platform_settings_page.cpp" line="186"/>
         <source>Disable sandbox for Proton (DANGEROUS!!!)</source>
         <translation>Отключить песочницу для Proton (ОПАСНО!!!)</translation>
     </message>
     <message>
-        <location filename="../src/ui/pages/commonsettings/platform_settings_page.cpp" line="182"/>
+        <location filename="../src/ui/pages/commonsettings/platform_settings_page.cpp" line="187"/>
         <source>Allows running Proton outside the sandbox</source>
         <translation>Разрешает запуск Proton вне песочницы</translation>
     </message>
     <message>
-        <location filename="../src/ui/pages/commonsettings/platform_settings_page.cpp" line="190"/>
+        <location filename="../src/ui/pages/commonsettings/platform_settings_page.cpp" line="195"/>
         <source>Permission is required, run the command below once:</source>
         <translation>Требуется разрешение, запустите команду ниже один раз:</translation>
     </message>
     <message>
-        <location filename="../src/ui/pages/commonsettings/platform_settings_page.cpp" line="209"/>
+        <location filename="../src/ui/pages/commonsettings/platform_settings_page.cpp" line="214"/>
         <source>Copy command</source>
         <translation>Скопировать команду</translation>
     </message>
     <message>
-        <location filename="../src/ui/pages/commonsettings/platform_settings_page.cpp" line="161"/>
+        <location filename="../src/ui/pages/commonsettings/platform_settings_page.cpp" line="258"/>
+        <source>Choose a path</source>
+        <translation>Выберите путь</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/pages/commonsettings/platform_settings_page.cpp" line="29"/>
+        <source>Custom</source>
+        <translation>Свой</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/pages/commonsettings/platform_settings_page.cpp" line="166"/>
         <source>Steam Overlay</source>
         <translation>Оверлей Steam</translation>
     </message>
     <message>
-        <location filename="../src/ui/pages/commonsettings/platform_settings_page.cpp" line="24"/>
+        <location filename="../src/ui/pages/commonsettings/platform_settings_page.cpp" line="25"/>
         <source>The Flatpak version of the program is being used,compatibility with Steam is not guaranteed!</source>
         <translation>Используется Flatpak версия данной программы, совместимость со Steam не гарантируется!</translation>
     </message>
     <message>
-        <location filename="../src/ui/pages/commonsettings/platform_settings_page.cpp" line="73"/>
+        <location filename="../src/ui/pages/commonsettings/platform_settings_page.cpp" line="78"/>
         <source>UMU Location</source>
         <translation>Расположение UMU</translation>
     </message>
     <message>
-        <location filename="../src/ui/pages/commonsettings/platform_settings_page.cpp" line="78"/>
+        <location filename="../src/ui/pages/commonsettings/platform_settings_page.cpp" line="83"/>
         <source>Built-in (Flatpak)</source>
         <translation>Встроенный (Flatpak)</translation>
     </message>
     <message>
-        <location filename="../src/ui/pages/commonsettings/platform_settings_page.cpp" line="81"/>
+        <location filename="../src/ui/pages/commonsettings/platform_settings_page.cpp" line="86"/>
         <source>Built-in</source>
         <translation>Встроенный</translation>
     </message>
     <message>
-        <location filename="../src/ui/pages/commonsettings/platform_settings_page.cpp" line="82"/>
+        <location filename="../src/ui/pages/commonsettings/platform_settings_page.cpp" line="87"/>
         <source>System</source>
         <translation>Система</translation>
     </message>
     <message>
-        <location filename="../src/ui/pages/commonsettings/platform_settings_page.cpp" line="90"/>
+        <location filename="../src/ui/pages/commonsettings/platform_settings_page.cpp" line="95"/>
         <source>Runtime auto-update</source>
         <translation>Авто-обновления среды выполнения</translation>
     </message>
     <message>
-        <location filename="../src/ui/pages/commonsettings/platform_settings_page.cpp" line="168"/>
+        <location filename="../src/ui/pages/commonsettings/platform_settings_page.cpp" line="173"/>
         <source>Enable OnlineFix</source>
         <translation>Включить OnlineFix</translation>
     </message>
@@ -1293,19 +1179,144 @@ Priority:
     </message>
 </context>
 <context>
+    <name>kisel::ProtonInstallationModel</name>
+    <message>
+        <location filename="../src/core/compatibilitytools/proton_installation_model.cpp" line="58"/>
+        <source>Downloading</source>
+        <translation>Загружается</translation>
+    </message>
+    <message>
+        <location filename="../src/core/compatibilitytools/proton_installation_model.cpp" line="60"/>
+        <source>Unpacking</source>
+        <translation>Распаковывается</translation>
+    </message>
+    <message>
+        <location filename="../src/core/compatibilitytools/proton_installation_model.cpp" line="62"/>
+        <source>Installed</source>
+        <translation>Установленные</translation>
+    </message>
+    <message>
+        <location filename="../src/core/compatibilitytools/proton_installation_model.cpp" line="64"/>
+        <source>Error</source>
+        <translation>Ошибка</translation>
+    </message>
+    <message>
+        <location filename="../src/core/compatibilitytools/proton_installation_model.cpp" line="90"/>
+        <source>Name</source>
+        <translation>Название</translation>
+    </message>
+    <message>
+        <location filename="../src/core/compatibilitytools/proton_installation_model.cpp" line="92"/>
+        <source>Status</source>
+        <translation>Статус</translation>
+    </message>
+    <message>
+        <location filename="../src/core/compatibilitytools/proton_installation_model.cpp" line="147"/>
+        <source>Invalid response format from Server API</source>
+        <translation>Неверный формат ответа от API сервера</translation>
+    </message>
+    <message>
+        <location filename="../src/core/compatibilitytools/proton_installation_model.cpp" line="169"/>
+        <source>Failed to create the installation directory: %1</source>
+        <translation>Не удалось создать директорию установки: %1</translation>
+    </message>
+</context>
+<context>
+    <name>kisel::ProtonInstallationProcess</name>
+    <message>
+        <location filename="../src/core/compatibilitytools/proton_installation_process.cpp" line="97"/>
+        <source>Cannot create temporary file</source>
+        <translation>Не удалось создать временный файл</translation>
+    </message>
+    <message>
+        <location filename="../src/core/compatibilitytools/proton_installation_process.cpp" line="111"/>
+        <source>Cannot create directory: %1</source>
+        <translation>Не удалось создать директорию: %1</translation>
+    </message>
+    <message>
+        <location filename="../src/core/compatibilitytools/proton_installation_process.cpp" line="128"/>
+        <source>Archive extraction error: %1</source>
+        <translation>Ошибка извлечения архива: %1</translation>
+    </message>
+</context>
+<context>
+    <name>kisel::ProtonListWidget</name>
+    <message>
+        <location filename="../src/ui/lists/proton_list_widget.cpp" line="25"/>
+        <source>Compatibility Tools</source>
+        <translation>Средства совместимости</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/lists/proton_list_widget.cpp" line="31"/>
+        <source>&lt;h3&gt;Compatibility Tools&lt;/h3&gt;</source>
+        <translation>&lt;h3&gt;Средства совместимости&lt;/h3&gt;</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/lists/proton_list_widget.cpp" line="35"/>
+        <source>Installed</source>
+        <translation>Установленные</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/lists/proton_list_widget.cpp" line="46"/>
+        <source>Installation processes</source>
+        <translation>Процессы установки</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/lists/proton_list_widget.cpp" line="61"/>
+        <source>Install a new one</source>
+        <translation>Установить новый</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/lists/proton_list_widget.cpp" line="76"/>
+        <source>Installation error</source>
+        <translation>Ошибка установки</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/lists/proton_list_widget.cpp" line="86"/>
+        <source>Open in files</source>
+        <translation>Открыть в файлах</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/lists/proton_list_widget.cpp" line="89"/>
+        <source>Delete</source>
+        <translation>Удалить</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/lists/proton_list_widget.cpp" line="91"/>
+        <location filename="../src/ui/lists/proton_list_widget.cpp" line="107"/>
+        <source>Confirmation required</source>
+        <translation>Требуется подтверждение</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/lists/proton_list_widget.cpp" line="91"/>
+        <source>Delete selected items?</source>
+        <translation>Удалить выбранные элементы?</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/lists/proton_list_widget.cpp" line="105"/>
+        <source>Cancel</source>
+        <translation>Отменить</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/lists/proton_list_widget.cpp" line="107"/>
+        <source>Cancel the selected installation processes?</source>
+        <translation>Отменить выбранные процессы установки?</translation>
+    </message>
+</context>
+<context>
     <name>kisel::RunManager</name>
     <message>
-        <location filename="../src/core/run/run_manager.cpp" line="385"/>
+        <location filename="../src/core/run/run_manager.cpp" line="432"/>
         <source>Updating the component list</source>
         <translation>Обновление списка компонентов</translation>
     </message>
     <message>
-        <location filename="../src/core/run/run_manager.cpp" line="390"/>
+        <location filename="../src/core/run/run_manager.cpp" line="437"/>
         <source>Updating the list of installed components</source>
         <translation>Обновление списка установленных компонентов</translation>
     </message>
     <message>
-        <location filename="../src/core/run/run_manager.cpp" line="395"/>
+        <location filename="../src/core/run/run_manager.cpp" line="442"/>
         <source>Installing components</source>
         <translation>Установка компонентов</translation>
     </message>

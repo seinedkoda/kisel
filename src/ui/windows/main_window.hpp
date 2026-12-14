@@ -21,7 +21,8 @@ public:
 private slots:
     void onExecutableChanged(const kisel::ExecutableFile& exeFile);
     void onPrefixChanged(const kisel::Prefix& prefix);
-    void onCtChanged(const kisel::Ct& ct);
+    void onPrefixPlatformChanged();
+    void onProtonChanged(const kisel::Proton& proton);
     void onRunTriggered();
     void onStopTriggered();
     void onProcessStarted(const QUuid& taskId, const QString& taskName, quint64 processId);
@@ -35,9 +36,9 @@ private slots:
     void onPrefixConfigureTriggered();
     void onPrefixComponentsTriggered();
     static void onPrefixListTriggered();
-    void onCtActivated(int index);
-    void onCtInstalled();
-    static void onCtListClicked();
+    void onProtonActivated(int index);
+    void onProtonInstalled();
+    static void onProtonListClicked();
     void onAppSettingsClicked();
     void onAboutAppClicked();
 

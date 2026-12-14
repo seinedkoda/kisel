@@ -7,8 +7,8 @@
 #include <QVBoxLayout>
 
 #include "core/appsystem/app_system.hpp"
-#include "core/compatibilitytools/ct_model.hpp"
-#include "ui/lists/ct_list_widget.hpp"
+#include "core/compatibilitytools/proton_model.hpp"
+#include "ui/lists/proton_list_widget.hpp"
 #include "ui/primitives/line.hpp"
 
 using namespace Qt::StringLiterals;
@@ -40,23 +40,23 @@ CompatibilitySettingsPage::CompatibilitySettingsPage(BaseSettings& settings, QWi
     auto* ctLayout = new QHBoxLayout(ctWidget);
     ctLayout->setContentsMargins(0, 0, 0, 0);
 
-    auto* ctComboBox = new QComboBox(this);
-    ctComboBox->setPlaceholderText(tr("<No installed>"));
-    ctComboBox->setModel(CT_MODEL);
-    int prefixCtIndex = CT_MODEL->indexOfPath(m_settings.getCtPath());
-    if (prefixCtIndex != -1) {
-        ctComboBox->setCurrentIndex(prefixCtIndex);
+    auto* protonComboBox = new QComboBox(this);
+    protonComboBox->setPlaceholderText(tr("<No installed>"));
+    protonComboBox->setModel(PROTON_MODEL);
+    int prefixProtonIndex = PROTON_MODEL->indexOfPath(m_settings.getProtonPath());
+    if (prefixProtonIndex != -1) {
+        protonComboBox->setCurrentIndex(prefixProtonIndex);
     } else {
-        ctComboBox->setCurrentIndex(CT_MODEL->indexOfPath(CT_MODEL->defaultCtPath()));
+        protonComboBox->setCurrentIndex(PROTON_MODEL->indexOfPath(PROTON_MODEL->defaultProtonPath()));
     }
-    ctLayout->addWidget(ctComboBox);
-    connect(ctComboBox, &QComboBox::currentIndexChanged, this, [this, ctComboBox](int index) {
-        m_settings.setCtPath(CT_MODEL->pathAtRow(index));
-        m_oldDeviceInfoWidget->setHidden(LegacyDeviceInfoWidget::isCompatibleCt(ctComboBox->currentText()));
+    ctLayout->addWidget(protonComboBox);
+    connect(protonComboBox, &QComboBox::currentIndexChanged, this, [this, protonComboBox](int index) {
+        m_settings.setProtonPath(PROTON_MODEL->pathAtRow(index));
+        m_oldDeviceInfoWidget->setHidden(LegacyDeviceInfoWidget::isCompatibleProton(protonComboBox->currentText()));
     });
 
     generalSettingsLayout->addWidget(m_oldDeviceInfoWidget);
-    m_oldDeviceInfoWidget->setHidden(LegacyDeviceInfoWidget::isCompatibleCt(ctComboBox->currentText()));
+    m_oldDeviceInfoWidget->setHidden(LegacyDeviceInfoWidget::isCompatibleProton(protonComboBox->currentText()));
 
     generalSettingsLayout->addWidget(new Line(this));
 
@@ -105,6 +105,6 @@ CompatibilitySettingsPage::CompatibilitySettingsPage(BaseSettings& settings, QWi
     });
     generalSettingsLayout->addWidget(openglCheckBox);
 
-    auto* ctListWidget = new CtListWidget(this);
+    auto* ctListWidget = new ProtonListWidget(this);
     tabWidget->addTab(ctListWidget, tr("Compatibility Tools"));
 }

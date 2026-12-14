@@ -1,20 +1,38 @@
 target_sources(kisel PRIVATE
-    appsystem/app_system.hpp appsystem/app_system.cpp
-    settings/base_settings.hpp settings/base_settings.cpp
-    settings/app_settings.hpp settings/app_settings.cpp
-    settings/prefix_settings.hpp settings/prefix_settings.cpp
-    commandline/command_line_utils.hpp commandline/command_line_utils.cpp
-    logging/logging.hpp logging/logging.cpp
-    executablefile/executable_file.hpp executablefile/executable_file.cpp
-    prefixes/prefix.hpp prefixes/prefix.cpp
-    prefixes/prefix_model.hpp prefixes/prefix_model.cpp
-    compatibilitytools/ct.hpp compatibilitytools/ct.cpp
-    compatibilitytools/ct_model.hpp compatibilitytools/ct_model.cpp
-    compatibilitytools/ct_installation_process.hpp compatibilitytools/ct_installation_process.cpp
-    compatibilitytools/ct_installation_model.hpp compatibilitytools/ct_installation_model.cpp
-    run/run_item.hpp run/run_item.cpp
-    run/run_manager.hpp run/run_manager.cpp
-    shortcuts/shortcut.hpp shortcuts/shortcut.cpp
-    shortcuts/shortcut_node.hpp shortcuts/shortcut_node.cpp
-    shortcuts/shortcut_model.hpp shortcuts/shortcut_model.cpp
+    appsystem/app_system.hpp
+    appsystem/app_system.cpp
+    settings/base_settings.hpp
+    settings/base_settings.cpp
+    settings/app_settings.hpp
+    settings/app_settings.cpp
+    settings/prefix_settings.hpp
+    settings/prefix_settings.cpp
+    commandline/command_line_utils.hpp
+    commandline/command_line_utils.cpp
+    logging/logging.hpp
+    logging/logging.cpp
+    executablefile/executable_file.hpp
+    executablefile/executable_file.cpp
+    prefixes/prefix.hpp
+    prefixes/prefix.cpp
+    prefixes/prefix_model.hpp
+    prefixes/prefix_model.cpp
+    compatibilitytools/proton.hpp
+    compatibilitytools/proton.cpp
+    compatibilitytools/proton_model.hpp
+    compatibilitytools/proton_model.cpp
+    compatibilitytools/proton_installation_process.hpp
+    compatibilitytools/proton_installation_process.cpp
+    compatibilitytools/proton_installation_model.hpp
+    compatibilitytools/proton_installation_model.cpp
+    run/run_item.hpp
+    run/run_item.cpp
+    run/run_manager.hpp
+    run/run_manager.cpp
+    shortcuts/shortcut.hpp
+    shortcuts/shortcut.cpp
+    shortcuts/shortcut_node.hpp
+    shortcuts/shortcut_node.cpp
+    shortcuts/shortcut_model.hpp
+    shortcuts/shortcut_model.cpp
 )

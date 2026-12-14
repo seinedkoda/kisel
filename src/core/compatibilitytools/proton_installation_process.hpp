@@ -3,12 +3,12 @@
 #include <QNetworkReply>
 #include <QProcess>
 
-#include "ct.hpp"
+#include "proton.hpp"
 
 namespace kisel {
-class CtInstallationProcess : public QObject {
+class ProtonInstallationProcess : public QObject {
     Q_OBJECT
-    Q_DISABLE_COPY_MOVE(CtInstallationProcess)
+    Q_DISABLE_COPY_MOVE(ProtonInstallationProcess)
 
 public:
     enum Status {
@@ -18,27 +18,27 @@ public:
         Error,
     };
 
-    explicit CtInstallationProcess(const QString& ctPath, QNetworkReply* reply, QObject* parent = nullptr);
-    ~CtInstallationProcess() override;
+    explicit ProtonInstallationProcess(const QString& protonPath, QNetworkReply* reply, QObject* parent = nullptr);
+    ~ProtonInstallationProcess() override;
 
     [[nodiscard]] QString name() const;
     [[nodiscard]] Status status() const;
     [[nodiscard]] int progress() const;
     [[nodiscard]] const QIcon& icon() const;
-    [[nodiscard]] std::unique_ptr<Ct> takeCt();
+    [[nodiscard]] std::unique_ptr<Proton> takeProton();
 
 signals:
     void progressChanged(int percent);
-    void statusChanged(kisel::CtInstallationProcess::Status status);
+    void statusChanged(kisel::ProtonInstallationProcess::Status status);
     void finished(bool success, const QString& errorText = "");
 
 private slots:
     void onDownloadFinished();
 
 private:
-    void extractCt(const QByteArray& data);
+    void extractProton(const QByteArray& data);
 
-    std::unique_ptr<Ct> m_ct;
+    std::unique_ptr<Proton> m_proton;
     const QString m_name;
     QNetworkReply* m_reply;
     QProcess* m_tarProcess;

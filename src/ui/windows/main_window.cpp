@@ -13,7 +13,7 @@
 #include <utility>
 
 #include "core/appsystem/app_system.hpp"
-#include "core/compatibilitytools/ct_model.hpp"
+#include "core/compatibilitytools/proton_model.hpp"
 #include "core/run/run_manager.hpp"
 #include "core/settings/app_settings.hpp"
 #include "ui/dialogs/about/about_app_dialog.hpp"
@@ -21,8 +21,8 @@
 #include "ui/dialogs/settings/app_settings_dialog.hpp"
 #include "ui/dialogs/settings/prefix_settings_dialog.hpp"
 #include "ui/dialogs/shortcuts/create_shortcuts_dialog.hpp"
-#include "ui/lists/ct_list_widget.hpp"
 #include "ui/lists/prefix_list_widget.hpp"
+#include "ui/lists/proton_list_widget.hpp"
 #include "ui/primitives/line.hpp"
 
 using namespace Qt::StringLiterals;
@@ -171,17 +171,17 @@ MainWindow::MainWindow(QPointer<RunItem> runItem)
     auto* ctLabel = new QLabel(tr("Compatibility tool"), this);
     environmentLayout->addWidget(ctLabel, 4, 0);
 
-    m_ctComboBox->setModel(CT_MODEL);
+    m_ctComboBox->setModel(PROTON_MODEL);
     m_ctComboBox->setPlaceholderText(tr("Install a new one →"));
     m_ctComboBox->setCurrentIndex(-1);
     environmentLayout->addWidget(m_ctComboBox, 5, 0);
-    connect(CT_MODEL, &CtModel::rowsInserted, this, &MainWindow::onCtInstalled);
-    connect(m_ctComboBox, &QComboBox::activated, this, &MainWindow::onCtActivated);
+    connect(PROTON_MODEL, &ProtonModel::rowsInserted, this, &MainWindow::onProtonInstalled);
+    connect(m_ctComboBox, &QComboBox::activated, this, &MainWindow::onProtonActivated);
 
     m_ctListButton->setToolTip(tr("Open the Compatibility Tools window"));
     m_ctListButton->setIcon(QIcon::fromTheme("view-list-details"));
     environmentLayout->addWidget(m_ctListButton, 5, 1);
-    connect(m_ctListButton, &QToolButton::clicked, this, &MainWindow::onCtListClicked);
+    connect(m_ctListButton, &QToolButton::clicked, this, &MainWindow::onProtonListClicked);
 
     auto* bottomWidget = new QWidget(this);
     layout->addWidget(bottomWidget);
@@ -210,7 +210,7 @@ MainWindow::MainWindow(QPointer<RunItem> runItem)
 
     connect(m_runItem, &RunItem::executableChanged, this, &MainWindow::onExecutableChanged);
     connect(m_runItem, &RunItem::prefixChanged, this, &MainWindow::onPrefixChanged);
-    connect(m_runItem, &RunItem::ctChanged, this, &MainWindow::onCtChanged);
+    connect(m_runItem, &RunItem::protonChanged, this, &MainWindow::onProtonChanged);
 
     onExecutableChanged(m_runItem->exeFile());
 }
@@ -265,13 +265,28 @@ void MainWindow::onPrefixChanged(const Prefix& prefix)
     m_prefixToolsMenu->setEnabled(prefixIsValid);
     m_prefixOpenAction->setEnabled(prefixIsValid);
 
-    // Auto-select compatibiliy tool for prefix
-    m_runItem->setPreferredCt();
+    onPrefixPlatformChanged();
 }
 
-void MainWindow::onCtChanged(const Ct& ct)
+void MainWindow::onPrefixPlatformChanged()
 {
-    int index = CT_MODEL->indexOfPath(ct.path());
+    if (m_runItem->platformType() == PrefixSettings::Wine) {
+        const QString winePath = m_runItem->prefixSettings()->getWinePath();
+        m_ctComboBox->setPlaceholderText(QStringLiteral("Wine (%1)").arg(winePath.isEmpty() ? AppSettings::systemWinePath() : winePath));
+        m_ctComboBox->setCurrentIndex(-1);
+        m_ctComboBox->setDisabled(true);
+    } else {
+        m_ctComboBox->setPlaceholderText(tr("Install a new one →"));
+        m_ctComboBox->setEnabled(true);
+
+        // Auto-select proton for prefix
+        m_runItem->setPreferredProton();
+    }
+}
+
+void MainWindow::onProtonChanged(const Proton& proton)
+{
+    int index = PROTON_MODEL->indexOfPath(proton.path());
     m_ctComboBox->setCurrentIndex(index);
 }
 
@@ -317,18 +332,16 @@ void MainWindow::onRunError(const QUuid& taskId, kisel::RunManager::RunError err
     case RunManager::RunError::PrefixWriteError:
         QMessageBox::critical(this, errorTitle, tr("Failed to write prefix"));
         break;
-    case RunManager::RunError::InvalidCt: {
+    case RunManager::RunError::ProtonFileNotFound: {
         auto answer = QMessageBox::question(
             this,
             errorTitle,
-            tr("The required compatibility tool is missing, open window to manage?"));
+            tr("The main \"proton\" file was not found, open the window for managing compatibility tools?"));
         if (answer == QMessageBox::Yes) {
-            onCtListClicked();
+            onProtonListClicked();
         }
-    } break;
-    case RunManager::RunError::ProtonFileNotFound:
-        QMessageBox::critical(this, errorTitle, tr("The main \"proton\" file was not found"));
         break;
+    }
     case RunManager::RunError::UmuNotFound:
         QMessageBox::critical(this, errorTitle, tr("\"umu-run\" not found"));
         break;
@@ -394,13 +407,13 @@ void MainWindow::onPrefixTypeActivated(int index)
 void MainWindow::onPrefixActivated(int index)
 {
     m_runItem->setPrefixPath(PREFIX_MODEL->pathAtRow(index));
-    m_runItem->setPreferredCt();
 }
 
 void MainWindow::onPrefixConfigureTriggered()
 {
     auto* prefixSettingsDialog = new PrefixSettingsDialog(m_runItem->prefix(), this);
     prefixSettingsDialog->exec();
+    onPrefixPlatformChanged();
 }
 
 void MainWindow::onPrefixComponentsTriggered()
@@ -421,30 +434,31 @@ void MainWindow::onPrefixListTriggered()
     prefixListWidget->show();
 }
 
-void MainWindow::onCtActivated(int index)
+void MainWindow::onProtonActivated(int index)
 {
-    m_runItem->setCtPath(CT_MODEL->pathAtRow(index));
+    m_runItem->setProtonPath(PROTON_MODEL->pathAtRow(index));
 }
 
-void MainWindow::onCtInstalled()
+void MainWindow::onProtonInstalled()
 {
     // Assign after installing the first compatibility tool
-    if (m_ctComboBox->currentIndex() == -1 && CT_MODEL->rowCount() > 0) {
-        m_runItem->setCtPath(CT_MODEL->pathAtRow(0));
+    if (m_ctComboBox->currentIndex() == -1 && PROTON_MODEL->rowCount() > 0) {
+        m_runItem->setProtonPath(PROTON_MODEL->pathAtRow(0));
     }
 }
 
-void MainWindow::onCtListClicked()
+void MainWindow::onProtonListClicked()
 {
-    auto* ctListWidget = new CtListWidget();
-    ctListWidget->resize(400, ctListWidget->height());
-    ctListWidget->show();
+    auto* protonListWidget = new ProtonListWidget();
+    protonListWidget->resize(400, protonListWidget->height());
+    protonListWidget->show();
 }
 
 void MainWindow::onAppSettingsClicked()
 {
     auto* appSettingsWindow = new AppSettingsDialog(this);
     appSettingsWindow->exec();
+    onPrefixPlatformChanged();
 }
 
 void MainWindow::onAboutAppClicked()
