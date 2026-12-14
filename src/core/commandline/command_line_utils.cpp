@@ -2,6 +2,7 @@
 
 #include <QApplication>
 #include <QCommandLineParser>
+#include <QMessageBox>
 #include <QPointer>
 
 #include "core/appsystem/app_system.hpp"
@@ -38,8 +39,14 @@ QPointer<RunItem> kisel::parseCommandLine(const QStringList& args)
             runItem->setPrefixPath(absolutePrefixPath);
             qInfo() << "Used the prefix path from the argument:" << absolutePrefixPath;
         } else {
-            qWarning() << "Prefix with name/path" << prefixValue << "not found, using default prefix";
-            runItem->setPrefixPath(PREFIX_MODEL->defaultPrefixPath());
+            auto answer = QMessageBox::question(nullptr,
+                QCoreApplication::translate("launch", "Warning"),
+                QCoreApplication::translate("launch", "Prefix with name/path \"%1\" not found, use the default prefix?").arg(prefixValue));
+            if (answer == QMessageBox::Yes) {
+                qWarning() << "Prefix with name/path" << prefixValue << "not found, using default prefix";
+            } else {
+                runItem->setPrefixPath("");
+            }
         }
     }
 

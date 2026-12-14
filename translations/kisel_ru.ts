@@ -4,17 +4,17 @@
 <context>
     <name>cli</name>
     <message>
-        <location filename="../src/core/commandline/command_line_utils.cpp" line="16"/>
+        <location filename="../src/core/commandline/command_line_utils.cpp" line="17"/>
         <source>Efficient launch of Windows programs</source>
         <translation>Эффективный запуск Windows программ</translation>
     </message>
     <message>
-        <location filename="../src/core/commandline/command_line_utils.cpp" line="22"/>
+        <location filename="../src/core/commandline/command_line_utils.cpp" line="23"/>
         <source>Run immediately in &lt;PrefixName&gt;</source>
         <translation>Запустить немедленно в &lt;ИмяПрефикса&gt;</translation>
     </message>
     <message>
-        <location filename="../src/core/commandline/command_line_utils.cpp" line="26"/>
+        <location filename="../src/core/commandline/command_line_utils.cpp" line="27"/>
         <source>Path to the Windows executable file</source>
         <translation>Путь до исполняемого файла Windows</translation>
     </message>
@@ -1585,6 +1585,19 @@ Priority:
         <location filename="../src/ui/tray/tray_icon.cpp" line="13"/>
         <source>Exit</source>
         <translation>Выход</translation>
+    </message>
+</context>
+<context>
+    <name>launch</name>
+    <message>
+        <location filename="../src/core/commandline/command_line_utils.cpp" line="43"/>
+        <source>Warning</source>
+        <translation>Предупреждение</translation>
+    </message>
+    <message>
+        <location filename="../src/core/commandline/command_line_utils.cpp" line="44"/>
+        <source>Prefix with name/path &quot;%1&quot; not found, use the default prefix?</source>
+        <translation>Не найден префикс с именем или путём &quot;%1&quot;, использовать префикс по умолчанию?</translation>
     </message>
 </context>
 <context>
