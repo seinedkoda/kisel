@@ -28,7 +28,7 @@ private slots:
     void onProcessStarted(const QUuid& taskId, const QString& taskName, quint64 processId);
     void onProcessFinished(const QUuid& taskId);
     void onRunError(const QUuid& taskId, kisel::RunManager::RunError error, const QString& errorText);
-    void onSelectExePathClicked();
+    void onBrowseExePath();
     void onClearExePathTriggered();
     void onCreateShortcutClicked();
     void onPrefixTypeActivated(int index);
@@ -55,7 +55,7 @@ private:
     QMenu* m_prefixToolsMenu;
     QToolButton* m_runStopButton;
     QToolButton* m_createShortcutButton;
-    QToolButton* m_selectExeButton;
+    QToolButton* m_browseExePathButton;
     QComboBox* m_prefixTypeComboBox;
     QComboBox* m_prefixComboBox;
     QAction* m_prefixSettingsAction;

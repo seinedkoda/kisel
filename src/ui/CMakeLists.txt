@@ -1,6 +1,8 @@
 target_sources(kisel PRIVATE
     windows/main_window.cpp
     windows/main_window.hpp
+    windows/library_window.hpp
+    windows/library_window.cpp
     dialogs/about/about_app_dialog.cpp
     dialogs/about/about_app_dialog.hpp
     dialogs/compatibilitytools/new_proton_dialog.cpp
@@ -39,6 +41,8 @@ target_sources(kisel PRIVATE
     widgets/edit_shortcut_widget.hpp
     widgets/legacy_device_info_widget.cpp
     widgets/legacy_device_info_widget.hpp
+    widgets/library_item_delegate.hpp
+    widgets/library_item_delegate.cpp
     tray/tray_icon.cpp
     tray/tray_icon.hpp
     primitives/line.cpp

@@ -41,6 +41,8 @@ void ShortcutNode::setPath(const QString& newPath)
         return;
     }
 
+    m_name = QDir(newPath).dirName();
+
     // Recursively recalculate all descendants
     const QString oldPrefix = oldPath % '/'_L1;
     const QString newPrefix = newPath % '/'_L1;

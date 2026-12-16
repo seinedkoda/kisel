@@ -61,13 +61,14 @@ public:
     SETTING(int, IconThemeType, "iconThemeType", 0)
 
     SETTING(QString, PrefixesPath, "prefixesDir", appPrefixesDir().path())
-    SETTING(Prefix::StorageType, DefaultPrefixType, "prefixType", Prefix::StorageType::Shared)
+    SETTING(int, DefaultPrefixType, "prefixType", Prefix::StorageType::Shared)
     SETTING(QString, DefaultSharedPrefixName, "defaultPrefixName", AppDefaultSharedPrefixName)
+    SETTING(bool, LibraryModeEnabled, "libraryMode", false);
+    SETTING(bool, InstantRunEnabled, "instantRun", false)
+    SETTING(bool, HideAfterRun, "hideAfterRun", true)
+    SETTING(bool, UseSystemUMU, "useSystemUmu", false)
     SETTING(bool, RuntimeAutoUpdate, "runtimeAutoUpdate", true)
     SETTING(bool, LoggingEnabled, "logging", false)
-    SETTING(bool, UseSystemUMU, "useSystemUmu", false)
-    SETTING(bool, HideAfterRun, "hideAfterRun", true)
-    SETTING(bool, InstantRunEnabled, "instantRun", false)
 
     static const QDir& steamDataDir();
     [[nodiscard]] QString umuPath() const;

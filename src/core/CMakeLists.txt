@@ -35,4 +35,6 @@ target_sources(kisel PRIVATE
     shortcuts/shortcut_node.cpp
     shortcuts/shortcut_model.hpp
     shortcuts/shortcut_model.cpp
+    shortcuts/shortcut_search_model.hpp
+    shortcuts/shortcut_search_model.cpp
 )

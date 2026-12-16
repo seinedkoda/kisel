@@ -3,7 +3,6 @@
 #include <QDir>
 #include <algorithm>
 
-#include "core/executablefile/executable_file.hpp"
 #include "core/settings/app_settings.hpp"
 #include "core/shortcuts/shortcut.hpp"
 
@@ -567,6 +566,34 @@ QModelIndex ShortcutModel::createFolder(const QModelIndex& parent, const QString
     endInsertRows();
 
     return index(newFolder->row(), 0, parent);
+}
+
+bool ShortcutModel::renameFolder(const QModelIndex& index, const QString& newName)
+{
+    const QString trimmed = newName.trimmed();
+    if (trimmed.isEmpty()
+        || trimmed.contains('/'_L1)
+        || trimmed.contains('\\'_L1)
+        || trimmed == "."_L1
+        || trimmed == ".."_L1) {
+        return { };
+    }
+
+    ShortcutNode* shortcutNode = node(index);
+
+    if (shortcutNode->type() != ShortcutNode::Type::Folder) {
+        return false;
+    }
+
+    const QString newPath = QFileInfo(shortcutNode->path()).dir().filePath(trimmed);
+    if (!QDir().rename(shortcutNode->path(), newPath)) {
+        return false;
+    }
+
+    shortcutNode->setPath(newPath);
+
+    emit dataChanged(index, index, { Qt::DisplayRole });
+    return true;
 }
 
 QModelIndex ShortcutModel::saveShortcut(Shortcut shortcut, const QModelIndex& parent)

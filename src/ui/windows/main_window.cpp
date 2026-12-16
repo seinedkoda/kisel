@@ -1,7 +1,6 @@
 #include "main_window.hpp"
 
 #include <QDesktopServices>
-#include <QFileDialog>
 #include <QFileInfo>
 #include <QGridLayout>
 #include <QGroupBox>
@@ -40,7 +39,7 @@ MainWindow::MainWindow(QPointer<RunItem> runItem)
     , m_stopAction(new QAction(QIcon::fromTheme("media-playback-stop"), tr("Stop"), this))
     , m_runStopButton(new QToolButton(this))
     , m_createShortcutButton(new QToolButton(this))
-    , m_selectExeButton(new QToolButton(this))
+    , m_browseExePathButton(new QToolButton(this))
     , m_prefixTypeComboBox(new QComboBox(this))
     , m_prefixComboBox(new QComboBox(this))
     , m_prefixMenuButton(new QToolButton(this))
@@ -69,12 +68,12 @@ MainWindow::MainWindow(QPointer<RunItem> runItem)
 
     exeLayout->addWidget(m_exeNameLabel, 0, 2);
 
-    auto* exeActionsWidget = new QWidget(this);
-    exeLayout->addWidget(exeActionsWidget, 1, 2);
+    auto* runActionsWidget = new QWidget(this);
+    exeLayout->addWidget(runActionsWidget, 1, 2);
 
-    auto* exeActionsLayout = new QHBoxLayout(exeActionsWidget);
-    exeActionsLayout->setAlignment(Qt::AlignLeft);
-    exeActionsLayout->setContentsMargins(0, 0, 0, 0);
+    auto* runActionsLayout = new QHBoxLayout(runActionsWidget);
+    runActionsLayout->setAlignment(Qt::AlignLeft);
+    runActionsLayout->setContentsMargins(0, 0, 0, 0);
 
     connect(m_runAction, &QAction::triggered, this, &MainWindow::onRunTriggered);
     connect(m_stopAction, &QAction::triggered, this, &MainWindow::onStopTriggered);
@@ -88,18 +87,18 @@ MainWindow::MainWindow(QPointer<RunItem> runItem)
     m_runStopButton->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
     m_runStopButton->setMenu(exeMenu);
     m_runStopButton->setPopupMode(QToolButton::MenuButtonPopup);
-    exeActionsLayout->addWidget(m_runStopButton);
+    runActionsLayout->addWidget(m_runStopButton);
 
     m_createShortcutButton->setIcon(QIcon::fromTheme("insert-link"));
     m_createShortcutButton->setToolTip(tr("Create shortcut"));
     m_createShortcutButton->setDisabled(true);
-    exeActionsLayout->addWidget(m_createShortcutButton);
+    runActionsLayout->addWidget(m_createShortcutButton);
     connect(m_createShortcutButton, &QToolButton::clicked, this, &MainWindow::onCreateShortcutClicked);
 
-    m_selectExeButton->setToolTip(tr("Select executable file"));
-    m_selectExeButton->setIcon(QIcon::fromTheme("document-open"));
-    exeActionsLayout->addWidget(m_selectExeButton);
-    connect(m_selectExeButton, &QToolButton::clicked, this, &MainWindow::onSelectExePathClicked);
+    m_browseExePathButton->setToolTip(tr("Select executable file"));
+    m_browseExePathButton->setIcon(QIcon::fromTheme("document-open"));
+    runActionsLayout->addWidget(m_browseExePathButton);
+    connect(m_browseExePathButton, &QToolButton::clicked, this, &MainWindow::onBrowseExePath);
 
     auto* environmentGroupBox = new QGroupBox(tr("Environment"), this);
     environmentGroupBox->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
@@ -302,9 +301,12 @@ void MainWindow::onStopTriggered()
 
 void MainWindow::onProcessStarted(const QUuid& taskId, const QString& taskName, quint64 processId)
 {
-    if (m_taskId == taskId) {
-        m_runStopButton->setDefaultAction(m_stopAction);
+    if (m_taskId != taskId) {
+        return;
     }
+
+    m_runStopButton->setDefaultAction(m_stopAction);
+
     if (APP_SETTINGS->getHideAfterRun()) {
         hide();
     }
@@ -312,9 +314,11 @@ void MainWindow::onProcessStarted(const QUuid& taskId, const QString& taskName, 
 
 void MainWindow::onProcessFinished(const QUuid& taskId)
 {
-    if (m_taskId == taskId) {
-        m_runStopButton->setDefaultAction(m_runAction);
+    if (m_taskId != taskId) {
+        return;
     }
+
+    m_runStopButton->setDefaultAction(m_runAction);
     show();
 }
 
@@ -369,15 +373,9 @@ void MainWindow::onRunError(const QUuid& taskId, kisel::RunManager::RunError err
     }
 }
 
-void MainWindow::onSelectExePathClicked()
+void MainWindow::onBrowseExePath()
 {
-    QFileInfo exeFileInfo(
-        QFileDialog::getOpenFileName(
-            this,
-            tr("Select the executable file"),
-            m_lastExeSearchPath,
-            tr("Executable files (*.exe *.msi *.bat);;All files (*.*)")));
-
+    QFileInfo exeFileInfo = ExecutableFile::getExecutableFileInfo(this, m_lastExeSearchPath);
     if (exeFileInfo.exists()) {
         m_lastExeSearchPath = exeFileInfo.dir().path();
         m_runItem->setExecutablePath(exeFileInfo.absoluteFilePath());

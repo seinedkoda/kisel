@@ -14,8 +14,7 @@ private slots:
     void onContextMenuRequest(const QPoint& pos);
 
 private:
-    QString selectExecutableFile();
-    void createShortcutFromExePath(const QString& exeFilePath, const QModelIndex& parentIndex = { });
+    void createShortcutFromExeFile(const QModelIndex& parentIndex = { });
 
     QSortFilterProxyModel* m_proxyModel;
     QTreeView* m_treeView;

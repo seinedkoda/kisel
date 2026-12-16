@@ -6,6 +6,7 @@
 #include "core/run/run_item.hpp"
 #include "core/settings/app_settings.hpp"
 #include "ui/tray/tray_icon.hpp"
+#include "ui/windows/library_window.hpp"
 #include "ui/windows/main_window.hpp"
 
 int main(int argc, char* argv[])
@@ -37,6 +38,9 @@ int main(int argc, char* argv[])
     } else if (exeIsValid && kisel::APP_SETTINGS->getInstantRunEnabled()) {
         runItem->setPreferredPrefix();
         kisel::RUN_MANAGER->startExe(*runItem);
+    } else if (kisel::APP_SETTINGS->getLibraryModeEnabled()) {
+        auto* libraryWindow = new kisel::LibraryWindow(runItem);
+        libraryWindow->show();
     } else {
         auto* mainWindow = new kisel::MainWindow(runItem);
         mainWindow->show();

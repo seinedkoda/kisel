@@ -38,6 +38,7 @@ public:
     [[nodiscard]] QModelIndex startMenuIndex() const;
     [[nodiscard]] QModelIndex libraryIndex() const;
     QModelIndex createFolder(const QModelIndex& parent, const QString& name);
+    bool renameFolder(const QModelIndex& index, const QString& newName);
     QModelIndex saveShortcut(Shortcut shortcut, const QModelIndex& parent);
 
 private:

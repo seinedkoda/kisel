@@ -79,7 +79,7 @@ void RunItem::setPreferredPrefix()
     }
 
     // 4. Default prefix from settings
-    setPrefixByType(APP_SETTINGS->getDefaultPrefixType());
+    setPrefixByType(static_cast<Prefix::StorageType>(APP_SETTINGS->getDefaultPrefixType()));
 }
 
 void RunItem::setPrefixByType(kisel::Prefix::StorageType type)

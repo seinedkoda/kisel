@@ -1,8 +1,10 @@
 #include "executable_file.hpp"
 
 #include <QBuffer>
+#include <QCoreApplication>
 #include <QCryptographicHash>
 #include <QDir>
+#include <QFileDialog>
 #include <QProcess>
 #include <QRegularExpression>
 #include <QTemporaryFile>
@@ -210,4 +212,13 @@ QString ExecutableFile::saveIcon(const QDir& outputDir, QSize size) const
     }
 
     return savePath;
+}
+
+QFileInfo ExecutableFile::getExecutableFileInfo(QWidget* parent, const QString& dirPath)
+{
+    return QFileInfo(QFileDialog::getOpenFileName(
+        parent,
+        QCoreApplication::translate("executablefile", "Select the executable file"),
+        dirPath,
+        QCoreApplication::translate("executablefile", "Executable files (*.exe *.msi *.bat);;All files (*.*)")));
 }

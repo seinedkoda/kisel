@@ -21,6 +21,7 @@ public:
     [[nodiscard]] bool isCmd() const;
     [[nodiscard]] const QIcon& icon() const;
     [[nodiscard]] QString saveIcon(const QDir& outputDir, QSize size = QSize(256, 256)) const;
+    static QFileInfo getExecutableFileInfo(QWidget* parent, const QString& dirPath);
 
 private:
     void loadIcon();

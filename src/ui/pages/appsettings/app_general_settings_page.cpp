@@ -60,6 +60,14 @@ AppSettingsGeneralPage::AppSettingsGeneralPage(QWidget* parent)
     });
     layout->addWidget(iconThemeTypeComboBox);
 
+    auto* libraryModeCheckBox = new QCheckBox(tr("Library mode"), this);
+    libraryModeCheckBox->setToolTip(tr("Launch the application in library mode"));
+    libraryModeCheckBox->setChecked(APP_SETTINGS->getLibraryModeEnabled());
+    connect(libraryModeCheckBox, &QCheckBox::clicked, this, [](bool checked) {
+        APP_SETTINGS->setLibraryModeEnabled(checked);
+    });
+    layout->addWidget(libraryModeCheckBox);
+
     auto* instantRunCheckBox = new QCheckBox(tr("Instant run"), this);
     instantRunCheckBox->setToolTip(tr("Instantly run an executable file in the preferred prefix if a path is specified at startup\n"
                                       "Priority:\n"
@@ -73,12 +81,12 @@ AppSettingsGeneralPage::AppSettingsGeneralPage(QWidget* parent)
     });
     layout->addWidget(instantRunCheckBox);
 
-    auto* hideAfterRun = new QCheckBox(tr("Hide after run"), this);
-    hideAfterRun->setChecked(APP_SETTINGS->getHideAfterRun());
-    connect(hideAfterRun, &QCheckBox::clicked, this, [](bool checked) {
+    auto* hideAfterRunCheckBox = new QCheckBox(tr("Hide after run"), this);
+    hideAfterRunCheckBox->setChecked(APP_SETTINGS->getHideAfterRun());
+    connect(hideAfterRunCheckBox, &QCheckBox::clicked, this, [](bool checked) {
         APP_SETTINGS->setHideAfterRun(checked);
     });
-    layout->addWidget(hideAfterRun);
+    layout->addWidget(hideAfterRunCheckBox);
 
     layout->addWidget(new Line(this));
 
