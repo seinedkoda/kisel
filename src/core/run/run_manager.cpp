@@ -472,6 +472,7 @@ QUuid RunManager::startWinetricks(const QString& prefixPath, const QStringList& 
             return { };
         }
 
+        runItem.setPreferredProton();
         const Proton& proton = runItem.proton();
         if (!setupProton(taskId, proton, prefixSettings)) {
             return { };

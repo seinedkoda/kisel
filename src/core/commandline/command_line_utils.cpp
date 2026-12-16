@@ -44,8 +44,7 @@ QPointer<RunItem> kisel::parseCommandLine(const QStringList& args)
                 QCoreApplication::translate("launch", "Prefix with name/path \"%1\" not found, use the default prefix?").arg(prefixValue));
             if (answer == QMessageBox::Yes) {
                 qWarning() << "Prefix with name/path" << prefixValue << "not found, using default prefix";
-            } else {
-                runItem->setPrefixPath("");
+                runItem->setPrefixByType(static_cast<Prefix::StorageType>(APP_SETTINGS->getDefaultPrefixType()));;
             }
         }
     }

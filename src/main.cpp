@@ -34,11 +34,13 @@ int main(int argc, char* argv[])
 
     bool exeIsValid = runItem->exeIsValid();
     if (exeIsValid && runItem->prefixIsValid()) {
+        runItem->setPreferredProton();
         kisel::RUN_MANAGER->startExe(*runItem);
     } else if (exeIsValid && kisel::APP_SETTINGS->getInstantRunEnabled()) {
         runItem->setPreferredPrefix();
+        runItem->setPreferredProton();
         kisel::RUN_MANAGER->startExe(*runItem);
-    } else if (kisel::APP_SETTINGS->getLibraryModeEnabled()) {
+    } else if (kisel::APP_SETTINGS->getLibraryModeEnabled() && !exeIsValid) {
         auto* libraryWindow = new kisel::LibraryWindow(runItem);
         libraryWindow->show();
     } else {

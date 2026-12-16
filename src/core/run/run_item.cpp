@@ -11,8 +11,6 @@ RunItem::RunItem(QObject* parent)
     : QObject(parent)
     , m_prefixSettings(new PrefixSettings(QString(), this))
 {
-    setPreferredPrefix();
-    setPreferredProton();
 }
 
 void RunItem::setExecutablePath(const QString& exePath)

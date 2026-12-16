@@ -251,6 +251,7 @@ LibraryWindow::LibraryWindow(QPointer<RunItem> runItem)
         m_listView->clearSelection();
         m_runItem->setExecutablePath(QString());
         m_runItem->setPrefixPath(QString());
+        m_runItem->setProtonPath(QString());
         m_runAction->setDisabled(true);
     });
 
@@ -430,10 +431,12 @@ void LibraryWindow::onCurrentChanged(const QModelIndex& current, const QModelInd
         const Shortcut* shortcut = currentNode->shortcut();
         m_runItem->setExecutablePath(shortcut->exeFilePath());
         m_runItem->setPrefixPath(shortcut->prefixPath());
+        m_runItem->setPreferredProton();
         statusBar()->showMessage(tr("Shortcut selected: %1").arg(shortcut->name()));
     } else {
         m_runItem->setExecutablePath(QString());
         m_runItem->setPrefixPath(QString());
+        m_runItem->setProtonPath(QString());
         statusBar()->showMessage(tr("Folder selected: %1").arg(currentNode->name()));
     }
 
@@ -535,6 +538,7 @@ void LibraryWindow::onBrowseExePath()
         m_listView->clearSelection();
         m_runItem->setExecutablePath(exeFileInfo.absoluteFilePath());
         m_runItem->setPreferredPrefix(); // Auto-select prefix for executable
+        m_runItem->setPreferredProton();
         m_runAction->setEnabled(true);
         statusBar()->showMessage(tr("Selected file: %1").arg(exeFileInfo.fileName()));
     }
