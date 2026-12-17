@@ -17,6 +17,7 @@
 #include "core/shortcuts/shortcut_model.hpp"
 #include "ui/dialogs/about/about_app_dialog.hpp"
 #include "ui/dialogs/settings/app_settings_dialog.hpp"
+#include "ui/dialogs/settings/prefix_settings_dialog.hpp"
 #include "ui/dialogs/shortcuts/create_shortcuts_dialog.hpp"
 #include "ui/dialogs/shortcuts/edit_shortcut_dialog.hpp"
 #include "ui/lists/proton_list_widget.hpp"
@@ -476,6 +477,13 @@ void LibraryWindow::onContextMenuRequested(const QPoint& pos)
     }
 
     if (isShortcut) {
+        QAction* configAction = menu.addAction(QIcon::fromTheme("configure"), tr("Configure"));
+        connect(configAction, &QAction::triggered, this, [this, currentNode] {
+            Prefix prefix(currentNode->shortcut()->prefixPath());
+            auto* prefixSettingsDialog = new PrefixSettingsDialog(prefix, this);
+            prefixSettingsDialog->exec();
+        });
+
         QMenu* shortcutOpenMenu = menu.addMenu(QIcon::fromTheme("document-open-folder"), tr("Open "));
 
         QAction* openShortcutAction = shortcutOpenMenu->addAction(tr("Shortcut file"));
