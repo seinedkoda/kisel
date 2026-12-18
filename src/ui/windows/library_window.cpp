@@ -9,6 +9,7 @@
 #include <QMenu>
 #include <QMessageBox>
 #include <QPushButton>
+#include <QSizePolicy>
 #include <QStatusBar>
 #include <QTimer>
 #include <QVBoxLayout>
@@ -70,21 +71,8 @@ LibraryWindow::LibraryWindow(QPointer<RunItem> runItem)
     layout->addWidget(toolBarWidget);
 
     auto* toolBarLayout = new QHBoxLayout(toolBarWidget);
+    toolBarLayout->setAlignment(Qt::AlignLeft);
     toolBarLayout->setContentsMargins(0, 0, 0, 0);
-
-    m_currentLocationButton->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
-    m_currentLocationButton->setPopupMode(QToolButton::MenuButtonPopup);
-    m_currentLocationButton->addAction(m_createShortcutAction);
-    connect(m_createShortcutAction, &QAction::triggered, this, &LibraryWindow::onCreateShortcut);
-    m_currentLocationButton->addAction(m_createFolderAction);
-    connect(m_createFolderAction, &QAction::triggered, this, &LibraryWindow::onCreateFolder);
-    m_currentLocationButton->addAction(m_openCurrentLocationAction);
-    connect(m_openCurrentLocationAction, &QAction::triggered, this, &LibraryWindow::onOpenCurrentLocation);
-    m_currentLocationButton->addAction(m_refreshAction);
-    connect(m_refreshAction, &QAction::triggered, this, &LibraryWindow::onRefresh);
-    toolBarLayout->addWidget(m_currentLocationButton);
-
-    toolBarLayout->addStretch();
 
     m_goBackButton->setDefaultAction(m_backAction);
     m_goBackButton->setAutoRaise(true);
@@ -110,33 +98,24 @@ LibraryWindow::LibraryWindow(QPointer<RunItem> runItem)
     connect(m_homeAction, &QAction::triggered, this, &LibraryWindow::onHome);
     toolBarLayout->addWidget(m_goHomeButton);
 
+    m_currentLocationButton->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
+    m_currentLocationButton->setPopupMode(QToolButton::InstantPopup);
+    m_currentLocationButton->addAction(m_createShortcutAction);
+    connect(m_createShortcutAction, &QAction::triggered, this, &LibraryWindow::onCreateShortcut);
+    m_currentLocationButton->addAction(m_createFolderAction);
+    connect(m_createFolderAction, &QAction::triggered, this, &LibraryWindow::onCreateFolder);
+    m_currentLocationButton->addAction(m_openCurrentLocationAction);
+    connect(m_openCurrentLocationAction, &QAction::triggered, this, &LibraryWindow::onOpenCurrentLocation);
+    m_currentLocationButton->addAction(m_refreshAction);
+    connect(m_refreshAction, &QAction::triggered, this, &LibraryWindow::onRefresh);
+    m_currentLocationButton->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred);
+    toolBarLayout->addWidget(m_currentLocationButton);
+
     auto* sortWidget = new QWidget(this);
     layout->addWidget(sortWidget);
 
     auto* sortLayout = new QHBoxLayout(sortWidget);
     sortLayout->setContentsMargins(0, 0, 0, 0);
-
-    m_searchLineEdit->setPlaceholderText(tr("Search by name"));
-    m_searchLineEdit->setClearButtonEnabled(true);
-    sortLayout->addWidget(m_searchLineEdit);
-
-    auto* debounce = new QTimer(this);
-    debounce->setSingleShot(true);
-    debounce->setInterval(150);
-
-    connect(m_searchLineEdit, &QLineEdit::textChanged, debounce, [debounce] {
-        debounce->start();
-    });
-
-    connect(debounce, &QTimer::timeout, this, [this] {
-        const QString text = m_searchLineEdit->text().trimmed();
-        if (text.isEmpty()) {
-            m_viewStack->setCurrentWidget(m_listView);
-            return;
-        }
-        m_searchModel->setFilter(text);
-        m_viewStack->setCurrentWidget(m_searchView);
-    });
 
     auto* viewOptionsMenu = new QMenu(this);
 
@@ -196,6 +175,28 @@ LibraryWindow::LibraryWindow(QPointer<RunItem> runItem)
     listViewButton->setToolButtonStyle(Qt::ToolButtonIconOnly);
     listViewButton->setPopupMode(QToolButton::MenuButtonPopup);
     sortLayout->addWidget(listViewButton, Qt::AlignRight);
+
+    m_searchLineEdit->setPlaceholderText(tr("Search by name"));
+    m_searchLineEdit->setClearButtonEnabled(true);
+    sortLayout->addWidget(m_searchLineEdit);
+
+    auto* debounce = new QTimer(this);
+    debounce->setSingleShot(true);
+    debounce->setInterval(150);
+
+    connect(m_searchLineEdit, &QLineEdit::textChanged, debounce, [debounce] {
+        debounce->start();
+    });
+
+    connect(debounce, &QTimer::timeout, this, [this] {
+        const QString text = m_searchLineEdit->text().trimmed();
+        if (text.isEmpty()) {
+            m_viewStack->setCurrentWidget(m_listView);
+            return;
+        }
+        m_searchModel->setFilter(text);
+        m_viewStack->setCurrentWidget(m_searchView);
+    });
 
     m_searchView->setModel(m_searchModel);
     m_searchView->setViewMode(QListView::ListMode);
@@ -266,14 +267,9 @@ LibraryWindow::LibraryWindow(QPointer<RunItem> runItem)
 
     bottomLayout->addStretch();
 
-    auto* appSettingsDialogButton = new QToolButton(this);
-    appSettingsDialogButton->setToolTip(tr("Application settings"));
-    appSettingsDialogButton->setIcon(QIcon::fromTheme("configure"));
-    bottomLayout->addWidget(appSettingsDialogButton);
-    connect(appSettingsDialogButton, &QToolButton::clicked, this, [this] {
-        auto* appSettingsDialog = new AppSettingsDialog(this);
-        appSettingsDialog->exec();
-    });
+    auto* versionLabel = new QLabel(tr("Version: %1").arg(APP_VERSION), this);
+    versionLabel->setEnabled(false);
+    bottomLayout->addWidget(versionLabel);
 
     auto* aboutAppDialogButton = new QToolButton(this);
     aboutAppDialogButton->setIcon(QIcon::fromTheme("help-about"));
@@ -283,9 +279,14 @@ LibraryWindow::LibraryWindow(QPointer<RunItem> runItem)
         aboutDialog->exec();
     });
 
-    auto* versionLabel = new QLabel(tr("Version: %1").arg(APP_VERSION), this);
-    versionLabel->setEnabled(false);
-    bottomLayout->addWidget(versionLabel);
+    auto* appSettingsDialogButton = new QToolButton(this);
+    appSettingsDialogButton->setToolTip(tr("Application settings"));
+    appSettingsDialogButton->setIcon(QIcon::fromTheme("configure"));
+    bottomLayout->addWidget(appSettingsDialogButton);
+    connect(appSettingsDialogButton, &QToolButton::clicked, this, [this] {
+        auto* appSettingsDialog = new AppSettingsDialog(this);
+        appSettingsDialog->exec();
+    });
 
     connect(RUN_MANAGER, &RunManager::processStarted, this, &LibraryWindow::onProcessStarted);
     connect(RUN_MANAGER, &RunManager::processFinished, this, &LibraryWindow::onProcessFinished);

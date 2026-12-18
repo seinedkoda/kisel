@@ -58,6 +58,7 @@ private:
     QToolButton* m_browseExePathButton;
     QComboBox* m_prefixTypeComboBox;
     QComboBox* m_prefixComboBox;
+    QToolButton* m_prefixSettingsButton;
     QAction* m_prefixSettingsAction;
     QAction* m_prefixComponentsAction;
     QAction* m_prefixOpenAction;

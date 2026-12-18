@@ -64,4 +64,10 @@ PrefixSettingsDialog::PrefixSettingsDialog(const Prefix& prefix, QWidget* parent
 
     pageListView->setCurrentRow(0);
     pageListView->setFixedWidth(pageListView->sizeHintForColumn(0) + 6);
+
+    // Make the window square
+    layout->activate();
+    QSize size = sizeHint();
+    int side = qMax(size.width(), size.height());
+    resize(side, side);
 }

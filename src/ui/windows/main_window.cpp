@@ -42,6 +42,8 @@ MainWindow::MainWindow(QPointer<RunItem> runItem)
     , m_browseExePathButton(new QToolButton(this))
     , m_prefixTypeComboBox(new QComboBox(this))
     , m_prefixComboBox(new QComboBox(this))
+    , m_prefixSettingsButton(new QToolButton(this))
+    , m_prefixSettingsAction(new QAction(QIcon::fromTheme("configure"), tr("Configure"), this))
     , m_prefixMenuButton(new QToolButton(this))
     , m_ctComboBox(new QComboBox(this))
     , m_ctListButton(new QToolButton(this))
@@ -111,7 +113,7 @@ MainWindow::MainWindow(QPointer<RunItem> runItem)
     environmentLayout->addWidget(prefixLabel, 0, 0);
 
     auto* prefixTypeWidget = new QWidget(this);
-    environmentLayout->addWidget(prefixTypeWidget, 1, 0);
+    environmentLayout->addWidget(prefixTypeWidget, 1, 0, 1, 3);
 
     auto* prefixTypeLayout = new QHBoxLayout(prefixTypeWidget);
     prefixTypeLayout->setContentsMargins(0, 0, 0, 0);
@@ -128,15 +130,16 @@ MainWindow::MainWindow(QPointer<RunItem> runItem)
     environmentLayout->addWidget(m_prefixComboBox, 2, 0);
     connect(m_prefixComboBox, &QComboBox::activated, this, &MainWindow::onPrefixActivated);
 
+    m_prefixSettingsButton->setDefaultAction(m_prefixSettingsAction);
+    environmentLayout->addWidget(m_prefixSettingsButton, 2, 1);
+    connect(m_prefixSettingsAction, &QAction::triggered, this, &MainWindow::onPrefixConfigureTriggered);
+
     m_prefixMenuButton->setToolTip(tr("Open prefix menu"));
     m_prefixMenuButton->setIcon(QIcon::fromTheme("open-menu-symbolic"));
     m_prefixMenuButton->setPopupMode(QToolButton::InstantPopup);
-    environmentLayout->addWidget(m_prefixMenuButton, 2, 1);
+    environmentLayout->addWidget(m_prefixMenuButton, 2, 2);
 
     auto* prefixMenu = new QMenu(m_prefixMenuButton);
-
-    m_prefixSettingsAction = prefixMenu->addAction(QIcon::fromTheme("configure"), tr("Configure"));
-    connect(m_prefixSettingsAction, &QAction::triggered, this, &MainWindow::onPrefixConfigureTriggered);
 
     m_prefixToolsMenu = prefixMenu->addMenu(QIcon::fromTheme("tools"), tr("Tools"));
 
@@ -165,43 +168,44 @@ MainWindow::MainWindow(QPointer<RunItem> runItem)
 
     m_prefixMenuButton->setMenu(prefixMenu);
 
-    environmentLayout->addWidget(new Line(this), 3, 0, 1, 2);
+    environmentLayout->addWidget(new Line(this), 3, 0, 1, 3);
 
     auto* ctLabel = new QLabel(tr("Compatibility tool"), this);
-    environmentLayout->addWidget(ctLabel, 4, 0);
+    environmentLayout->addWidget(ctLabel, 4, 0, 1, 3);
 
     m_ctComboBox->setModel(PROTON_MODEL);
     m_ctComboBox->setPlaceholderText(tr("Install a new one →"));
     m_ctComboBox->setCurrentIndex(-1);
-    environmentLayout->addWidget(m_ctComboBox, 5, 0);
+    environmentLayout->addWidget(m_ctComboBox, 5, 0, 1, 2);
     connect(PROTON_MODEL, &ProtonModel::rowsInserted, this, &MainWindow::onProtonInstalled);
     connect(m_ctComboBox, &QComboBox::activated, this, &MainWindow::onProtonActivated);
 
     m_ctListButton->setToolTip(tr("Open the Compatibility Tools window"));
     m_ctListButton->setIcon(QIcon::fromTheme("view-list-details"));
-    environmentLayout->addWidget(m_ctListButton, 5, 1);
+    environmentLayout->addWidget(m_ctListButton, 5, 2);
     connect(m_ctListButton, &QToolButton::clicked, this, &MainWindow::onProtonListClicked);
 
     auto* bottomWidget = new QWidget(this);
     layout->addWidget(bottomWidget);
 
     auto* bottomLayout = new QHBoxLayout(bottomWidget);
+    bottomLayout->setAlignment(Qt::AlignRight);
     bottomLayout->setContentsMargins(0, 0, 0, 0);
 
-    auto* appSettingsWindowButton = new QToolButton(this);
-    appSettingsWindowButton->setToolTip(tr("Application settings"));
-    appSettingsWindowButton->setIcon(QIcon::fromTheme("configure"));
-    bottomLayout->addWidget(appSettingsWindowButton);
-    connect(appSettingsWindowButton, &QToolButton::clicked, this, &MainWindow::onAppSettingsClicked);
+    auto* appVersionLabel = new QLabel(tr("Version: %1").arg(APP_VERSION), this);
+    appVersionLabel->setEnabled(false);
+    bottomLayout->addWidget(appVersionLabel);
 
     auto* aboutAppButton = new QToolButton(this);
     aboutAppButton->setIcon(QIcon::fromTheme("help-about"));
     bottomLayout->addWidget(aboutAppButton);
     connect(aboutAppButton, &QToolButton::clicked, this, &MainWindow::onAboutAppClicked);
 
-    auto* appVersionLabel = new QLabel(tr("Version: %1").arg(APP_VERSION), this);
-    appVersionLabel->setEnabled(false);
-    bottomLayout->addWidget(appVersionLabel);
+    auto* appSettingsWindowButton = new QToolButton(this);
+    appSettingsWindowButton->setToolTip(tr("Application settings"));
+    appSettingsWindowButton->setIcon(QIcon::fromTheme("configure"));
+    bottomLayout->addWidget(appSettingsWindowButton);
+    connect(appSettingsWindowButton, &QToolButton::clicked, this, &MainWindow::onAppSettingsClicked);
 
     connect(RUN_MANAGER, &RunManager::processStarted, this, &MainWindow::onProcessStarted);
     connect(RUN_MANAGER, &RunManager::processFinished, this, &MainWindow::onProcessFinished);
