@@ -31,11 +31,13 @@ private slots:
     void onCurrentChanged(const QModelIndex& current, const QModelIndex& previous);
     void onContextMenuRequested(const QPoint& pos);
     void onBrowseExePath();
+    void onExecutableChanged(const kisel::ExecutableFile& exeFile);
     void onRun();
     void onStop();
     void onProcessStarted(const QUuid& taskId, const QString& taskName, quint64 processId);
     void onProcessFinished(const QUuid& taskId);
     void onRunError(const QUuid& taskId, kisel::RunManager::RunError error, const QString& errorText);
+    void onSingleModeTriggered();
 
 private:
     void navigateTo(const QModelIndex& index, bool addToHistory = true);

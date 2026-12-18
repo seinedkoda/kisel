@@ -12,11 +12,11 @@
 #include "core/run/run_manager.hpp"
 
 namespace kisel {
-class MainWindow : public QMainWindow {
+class SingleModeWindow : public QMainWindow {
     Q_OBJECT
 
 public:
-    explicit MainWindow(QPointer<RunItem> runItem);
+    explicit SingleModeWindow(QPointer<RunItem> runItem);
 
 private slots:
     void onExecutableChanged(const kisel::ExecutableFile& exeFile);
@@ -39,6 +39,7 @@ private slots:
     void onProtonActivated(int index);
     void onProtonInstalled();
     static void onProtonListClicked();
+    void onLibraryModeTriggered();
     void onAppSettingsClicked();
     void onAboutAppClicked();
 

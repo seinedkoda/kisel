@@ -1,6 +1,6 @@
 target_sources(kisel PRIVATE
-    windows/main_window.cpp
-    windows/main_window.hpp
+    windows/single_mode_window.cpp
+    windows/single_mode_window.hpp
     windows/library_window.hpp
     windows/library_window.cpp
     dialogs/about/about_app_dialog.cpp

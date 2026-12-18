@@ -205,11 +205,6 @@
         <translation>Система</translation>
     </message>
     <message>
-        <location filename="../src/ui/pages/appsettings/app_general_settings_page.cpp" line="63"/>
-        <source>Library mode</source>
-        <translation>Режим библиотеки</translation>
-    </message>
-    <message>
         <location filename="../src/ui/pages/appsettings/app_general_settings_page.cpp" line="64"/>
         <source>Launch the application in library mode</source>
         <translation>Запускать приложение в режиме библиотеки</translation>
@@ -258,6 +253,11 @@ Priority:
         <location filename="../src/ui/pages/appsettings/app_general_settings_page.cpp" line="20"/>
         <source>Open log file</source>
         <translation>Открыть журнал запуска</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/pages/appsettings/app_general_settings_page.cpp" line="63"/>
+        <source>Launch in library mode</source>
+        <translation>Запускать в режиме библиотеки</translation>
     </message>
     <message>
         <location filename="../src/ui/pages/appsettings/app_general_settings_page.cpp" line="114"/>
@@ -521,474 +521,273 @@ Priority:
 <context>
     <name>kisel::LibraryWindow</name>
     <message>
-        <location filename="../src/ui/windows/library_window.cpp" line="38"/>
+        <location filename="../src/ui/windows/library_window.cpp" line="40"/>
         <source>Back</source>
         <translation>Назад</translation>
     </message>
     <message>
-        <location filename="../src/ui/windows/library_window.cpp" line="39"/>
+        <location filename="../src/ui/windows/library_window.cpp" line="41"/>
         <source>Forward</source>
         <translation>Вперёд</translation>
     </message>
     <message>
-        <location filename="../src/ui/windows/library_window.cpp" line="40"/>
+        <location filename="../src/ui/windows/library_window.cpp" line="42"/>
         <source>Up</source>
         <translation>Вверх</translation>
     </message>
     <message>
-        <location filename="../src/ui/windows/library_window.cpp" line="41"/>
+        <location filename="../src/ui/windows/library_window.cpp" line="43"/>
         <source>Home</source>
         <translation>Домой</translation>
     </message>
     <message>
-        <location filename="../src/ui/windows/library_window.cpp" line="43"/>
+        <location filename="../src/ui/windows/library_window.cpp" line="45"/>
         <source>Create shortcut</source>
         <translation>Создать ярлык</translation>
     </message>
     <message>
-        <location filename="../src/ui/windows/library_window.cpp" line="44"/>
+        <location filename="../src/ui/windows/library_window.cpp" line="46"/>
         <source>Create folder</source>
         <translation>Создать папку</translation>
     </message>
     <message>
-        <location filename="../src/ui/windows/library_window.cpp" line="45"/>
+        <location filename="../src/ui/windows/library_window.cpp" line="47"/>
         <source>Open</source>
         <translation>Открыть</translation>
     </message>
     <message>
-        <location filename="../src/ui/windows/library_window.cpp" line="52"/>
+        <location filename="../src/ui/windows/library_window.cpp" line="54"/>
         <source>Run</source>
         <translation>Запустить</translation>
     </message>
     <message>
-        <location filename="../src/ui/windows/library_window.cpp" line="59"/>
+        <location filename="../src/ui/windows/library_window.cpp" line="61"/>
         <source>Library</source>
         <translation>Библиотека</translation>
     </message>
     <message>
-        <location filename="../src/ui/windows/library_window.cpp" line="179"/>
+        <location filename="../src/ui/windows/library_window.cpp" line="178"/>
         <source>Search by name</source>
         <translation>Поиск по имени</translation>
     </message>
     <message>
-        <location filename="../src/ui/windows/library_window.cpp" line="125"/>
+        <location filename="../src/ui/windows/library_window.cpp" line="124"/>
         <source>List</source>
         <translation>Список</translation>
     </message>
     <message>
-        <location filename="../src/ui/windows/library_window.cpp" line="130"/>
+        <location filename="../src/ui/windows/library_window.cpp" line="129"/>
         <source>Icons</source>
         <translation>Значки</translation>
     </message>
     <message>
-        <location filename="../src/ui/windows/library_window.cpp" line="260"/>
+        <location filename="../src/ui/windows/library_window.cpp" line="262"/>
         <source>Select executable file</source>
         <translation>Выбрать исполняемый файл</translation>
     </message>
     <message>
-        <location filename="../src/ui/windows/library_window.cpp" line="54"/>
+        <location filename="../src/ui/windows/library_window.cpp" line="56"/>
         <source>Clear</source>
         <translation>Очистить</translation>
     </message>
     <message>
-        <location filename="../src/ui/windows/library_window.cpp" line="283"/>
+        <location filename="../src/ui/windows/library_window.cpp" line="292"/>
         <source>Application settings</source>
         <translation>Настройки приложения</translation>
     </message>
     <message>
-        <location filename="../src/ui/windows/library_window.cpp" line="270"/>
+        <location filename="../src/ui/windows/library_window.cpp" line="279"/>
         <source>Version: %1</source>
         <translation>Версия: %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/windows/library_window.cpp" line="403"/>
+        <location filename="../src/ui/windows/library_window.cpp" line="414"/>
         <source>Error</source>
         <translation>Ошибка</translation>
     </message>
     <message>
-        <location filename="../src/ui/windows/library_window.cpp" line="403"/>
+        <location filename="../src/ui/windows/library_window.cpp" line="414"/>
         <source>An unsuitable executable file has been selected</source>
         <translation>Выбран неподходящий исполняемый файл</translation>
     </message>
     <message>
-        <location filename="../src/ui/windows/library_window.cpp" line="410"/>
+        <location filename="../src/ui/windows/library_window.cpp" line="421"/>
         <source>New folder</source>
         <translation>Новая папка</translation>
     </message>
     <message>
-        <location filename="../src/ui/windows/library_window.cpp" line="410"/>
+        <location filename="../src/ui/windows/library_window.cpp" line="421"/>
         <source>Name:</source>
         <translation>Имя:</translation>
     </message>
     <message>
-        <location filename="../src/ui/windows/library_window.cpp" line="63"/>
+        <location filename="../src/ui/windows/library_window.cpp" line="573"/>
         <source>Select an item to launch</source>
         <translation>Выберите элемент для запуска</translation>
     </message>
     <message>
-        <location filename="../src/ui/windows/library_window.cpp" line="437"/>
+        <location filename="../src/ui/windows/library_window.cpp" line="272"/>
+        <source>Switch the window to single mode</source>
+        <translation>Переключить окно в одиночный режим</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/windows/library_window.cpp" line="448"/>
         <source>Shortcut selected: %1</source>
         <translation>Выбран ярлык: %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/windows/library_window.cpp" line="442"/>
+        <location filename="../src/ui/windows/library_window.cpp" line="453"/>
         <source>Folder selected: %1</source>
         <translation>Выбрана папка: %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/windows/library_window.cpp" line="463"/>
+        <location filename="../src/ui/windows/library_window.cpp" line="474"/>
         <source>Edit</source>
         <translation>Редактировать</translation>
     </message>
     <message>
-        <location filename="../src/ui/windows/library_window.cpp" line="488"/>
-        <location filename="../src/ui/windows/library_window.cpp" line="505"/>
+        <location filename="../src/ui/windows/library_window.cpp" line="499"/>
+        <location filename="../src/ui/windows/library_window.cpp" line="516"/>
         <source>Open </source>
         <translation>Открыть </translation>
     </message>
     <message>
-        <location filename="../src/ui/windows/library_window.cpp" line="495"/>
+        <location filename="../src/ui/windows/library_window.cpp" line="506"/>
         <source>Executable file</source>
         <translation>Исполняемый файл</translation>
     </message>
     <message>
-        <location filename="../src/ui/windows/library_window.cpp" line="490"/>
+        <location filename="../src/ui/windows/library_window.cpp" line="501"/>
         <source>Shortcut file</source>
         <translation>Файл ярлыка</translation>
     </message>
     <message>
-        <location filename="../src/ui/windows/library_window.cpp" line="46"/>
+        <location filename="../src/ui/windows/library_window.cpp" line="48"/>
         <source>Refresh</source>
         <translation>Обновить</translation>
     </message>
     <message>
-        <location filename="../src/ui/windows/library_window.cpp" line="472"/>
+        <location filename="../src/ui/windows/library_window.cpp" line="483"/>
         <source>Rename folder</source>
         <translation>Переименовать папку</translation>
     </message>
     <message>
-        <location filename="../src/ui/windows/library_window.cpp" line="472"/>
+        <location filename="../src/ui/windows/library_window.cpp" line="483"/>
         <source>New name:</source>
         <translation>Новое имя:</translation>
     </message>
     <message>
-        <location filename="../src/ui/windows/library_window.cpp" line="481"/>
+        <location filename="../src/ui/windows/library_window.cpp" line="492"/>
         <source>Configure</source>
         <translation>Настроить</translation>
     </message>
     <message>
-        <location filename="../src/ui/windows/library_window.cpp" line="500"/>
+        <location filename="../src/ui/windows/library_window.cpp" line="511"/>
         <source>Prefix folder</source>
         <translation>Папка префикса</translation>
     </message>
     <message>
-        <location filename="../src/ui/windows/library_window.cpp" line="514"/>
+        <location filename="../src/ui/windows/library_window.cpp" line="525"/>
         <source>Delete</source>
         <translation>Удалить</translation>
     </message>
     <message>
-        <location filename="../src/ui/windows/library_window.cpp" line="516"/>
+        <location filename="../src/ui/windows/library_window.cpp" line="527"/>
         <source>Confirm</source>
         <translation>Подтвердить</translation>
     </message>
     <message>
-        <location filename="../src/ui/windows/library_window.cpp" line="516"/>
+        <location filename="../src/ui/windows/library_window.cpp" line="527"/>
         <source>Delete selected item?</source>
         <translation>Удалить выбранный элемент?</translation>
     </message>
     <message>
-        <location filename="../src/ui/windows/library_window.cpp" line="552"/>
+        <location filename="../src/ui/windows/library_window.cpp" line="569"/>
+        <source>Run executable file: %1</source>
+        <translation>Запустить исполняемый файл: %1</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/windows/library_window.cpp" line="570"/>
         <source>Selected file: %1</source>
         <translation>Выбран файл: %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/windows/library_window.cpp" line="573"/>
+        <location filename="../src/ui/windows/library_window.cpp" line="572"/>
+        <source>Run executable file</source>
+        <translation>Запустить исполняемый файл</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/windows/library_window.cpp" line="596"/>
         <source>In progress: %1</source>
         <translation>В процессе: %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/windows/library_window.cpp" line="588"/>
+        <location filename="../src/ui/windows/library_window.cpp" line="611"/>
         <source>Process finished: %1</source>
         <translation>Процесс завершён: %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/windows/library_window.cpp" line="600"/>
+        <location filename="../src/ui/windows/library_window.cpp" line="623"/>
         <source>Running error</source>
         <translation>Ошибка запуска</translation>
     </message>
     <message>
-        <location filename="../src/ui/windows/library_window.cpp" line="603"/>
+        <location filename="../src/ui/windows/library_window.cpp" line="626"/>
         <source>The executable file is not valid</source>
         <translation>Не подходящий исполняемый файл</translation>
     </message>
     <message>
-        <location filename="../src/ui/windows/library_window.cpp" line="606"/>
+        <location filename="../src/ui/windows/library_window.cpp" line="629"/>
         <source>Failed to write prefix</source>
         <translation>Не удалось записать префикс</translation>
     </message>
     <message>
-        <location filename="../src/ui/windows/library_window.cpp" line="612"/>
+        <location filename="../src/ui/windows/library_window.cpp" line="635"/>
         <source>The main &quot;proton&quot; file was not found, open the window for managing compatibility tools?</source>
         <translation>Не найден основной файл &quot;proton&quot;, открыть окно для управления средствами совместимости?</translation>
     </message>
     <message>
-        <location filename="../src/ui/windows/library_window.cpp" line="621"/>
+        <location filename="../src/ui/windows/library_window.cpp" line="644"/>
         <source>&quot;umu-run&quot; not found</source>
         <translation>Не найден &quot;umu-run&quot;</translation>
     </message>
     <message>
-        <location filename="../src/ui/windows/library_window.cpp" line="624"/>
+        <location filename="../src/ui/windows/library_window.cpp" line="647"/>
         <source>&quot;winetricks&quot; not found. Please install this package and try again</source>
         <translation>&quot;winetricks&quot; не найден. Пожалуйста установить этот пакет и попробуйте снова</translation>
     </message>
     <message>
-        <location filename="../src/ui/windows/library_window.cpp" line="627"/>
+        <location filename="../src/ui/windows/library_window.cpp" line="650"/>
         <source>Failed to start process: %1</source>
         <translation>Не удалось запустить процесс: %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/windows/library_window.cpp" line="630"/>
+        <location filename="../src/ui/windows/library_window.cpp" line="653"/>
         <source>Process error: %1</source>
         <translation>Ошибка процесса: %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/windows/library_window.cpp" line="633"/>
+        <location filename="../src/ui/windows/library_window.cpp" line="656"/>
         <source>Process timeout: %1</source>
         <translation>Истекло время ожидания процесса: %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/windows/library_window.cpp" line="636"/>
+        <location filename="../src/ui/windows/library_window.cpp" line="659"/>
         <source>Process read error: %1</source>
         <translation>Ошибка чтения процесса: %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/windows/library_window.cpp" line="639"/>
+        <location filename="../src/ui/windows/library_window.cpp" line="662"/>
         <source>Process write error: %1</source>
         <translation>Ошибка записи процесса: %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/windows/library_window.cpp" line="642"/>
+        <location filename="../src/ui/windows/library_window.cpp" line="665"/>
         <source>Unknown error: %1</source>
         <translation>Неизвестная ошибка: %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/windows/library_window.cpp" line="53"/>
-        <source>Stop</source>
-        <translation>Остановить</translation>
-    </message>
-</context>
-<context>
-    <name>kisel::MainWindow</name>
-    <message>
-        <location filename="../src/ui/windows/main_window.cpp" line="37"/>
-        <location filename="../src/ui/windows/main_window.cpp" line="228"/>
-        <source>The program is not selected</source>
-        <translation>Программа не выбрана</translation>
-    </message>
-    <message>
-        <location filename="../src/ui/windows/main_window.cpp" line="100"/>
-        <source>Select executable file</source>
-        <translation>Выбрать исполняемый файл</translation>
-    </message>
-    <message>
-        <location filename="../src/ui/windows/main_window.cpp" line="112"/>
-        <source>Prefix</source>
-        <translation>Префикс</translation>
-    </message>
-    <message>
-        <location filename="../src/ui/windows/main_window.cpp" line="146"/>
-        <source>Install components</source>
-        <translation>Установить компоненты</translation>
-    </message>
-    <message>
-        <location filename="../src/ui/windows/main_window.cpp" line="158"/>
-        <source>Remove programs</source>
-        <translation>Удаление программ</translation>
-    </message>
-    <message>
-        <location filename="../src/ui/windows/main_window.cpp" line="137"/>
-        <source>Open prefix menu</source>
-        <translation>Открыть меню префикса</translation>
-    </message>
-    <message>
-        <location filename="../src/ui/windows/main_window.cpp" line="46"/>
-        <source>Configure</source>
-        <translation>Настроить</translation>
-    </message>
-    <message>
-        <location filename="../src/ui/windows/main_window.cpp" line="38"/>
-        <source>Run</source>
-        <translation>Запустить</translation>
-    </message>
-    <message>
-        <location filename="../src/ui/windows/main_window.cpp" line="144"/>
-        <source>Tools</source>
-        <translation>Инструменты</translation>
-    </message>
-    <message>
-        <location filename="../src/ui/windows/main_window.cpp" line="424"/>
-        <source>Opening error</source>
-        <translation>Ошибка открытия</translation>
-    </message>
-    <message>
-        <location filename="../src/ui/windows/main_window.cpp" line="425"/>
-        <source>&quot;winetricks&quot; not found! Please install this package to open this window</source>
-        <translation>&quot;winetricks&quot; не найден! Пожалуйста установите этот пакет для открытия этого окна</translation>
-    </message>
-    <message>
-        <location filename="../src/ui/windows/main_window.cpp" line="149"/>
-        <source>Wine settings</source>
-        <translation>Настройки Wine</translation>
-    </message>
-    <message>
-        <location filename="../src/ui/windows/main_window.cpp" line="152"/>
-        <source>Explorer</source>
-        <translation>Проводник</translation>
-    </message>
-    <message>
-        <location filename="../src/ui/windows/main_window.cpp" line="155"/>
-        <source>Registry</source>
-        <translation>Реестр</translation>
-    </message>
-    <message>
-        <location filename="../src/ui/windows/main_window.cpp" line="166"/>
-        <source>Manage</source>
-        <translation>Управление</translation>
-    </message>
-    <message>
-        <location filename="../src/ui/windows/main_window.cpp" line="173"/>
-        <source>Compatibility tool</source>
-        <translation>Средство совместимости</translation>
-    </message>
-    <message>
-        <location filename="../src/ui/windows/main_window.cpp" line="177"/>
-        <location filename="../src/ui/windows/main_window.cpp" line="282"/>
-        <source>Install a new one →</source>
-        <translation>Установите новый →</translation>
-    </message>
-    <message>
-        <location filename="../src/ui/windows/main_window.cpp" line="183"/>
-        <source>Open the Compatibility Tools window</source>
-        <translation>Открыть окно управления средствами совместимости</translation>
-    </message>
-    <message>
-        <location filename="../src/ui/windows/main_window.cpp" line="205"/>
-        <source>Application settings</source>
-        <translation>Настройки приложения</translation>
-    </message>
-    <message>
-        <location filename="../src/ui/windows/main_window.cpp" line="195"/>
-        <source>Version: %1</source>
-        <translation>Версия: %1</translation>
-    </message>
-    <message>
-        <location filename="../src/ui/windows/main_window.cpp" line="335"/>
-        <source>Running error</source>
-        <translation>Ошибка запуска</translation>
-    </message>
-    <message>
-        <location filename="../src/ui/windows/main_window.cpp" line="85"/>
-        <source>Clear</source>
-        <translation>Очистить</translation>
-    </message>
-    <message>
-        <location filename="../src/ui/windows/main_window.cpp" line="95"/>
-        <source>Create shortcut</source>
-        <translation>Создать ярлык</translation>
-    </message>
-    <message>
-        <location filename="../src/ui/windows/main_window.cpp" line="105"/>
-        <source>Environment</source>
-        <translation>Окружение</translation>
-    </message>
-    <message>
-        <location filename="../src/ui/windows/main_window.cpp" line="121"/>
-        <source>Type</source>
-        <translation>Тип</translation>
-    </message>
-    <message>
-        <location filename="../src/ui/windows/main_window.cpp" line="124"/>
-        <source>Shared</source>
-        <translation>Общий</translation>
-    </message>
-    <message>
-        <location filename="../src/ui/windows/main_window.cpp" line="124"/>
-        <source>Individual</source>
-        <translation>Индивидуальный</translation>
-    </message>
-    <message>
-        <location filename="../src/ui/windows/main_window.cpp" line="124"/>
-        <source>Portable</source>
-        <translation>Портативный</translation>
-    </message>
-    <message>
-        <location filename="../src/ui/windows/main_window.cpp" line="161"/>
-        <source>Open in files</source>
-        <translation>Открыть в файлах</translation>
-    </message>
-    <message>
-        <location filename="../src/ui/windows/main_window.cpp" line="250"/>
-        <location filename="../src/ui/windows/main_window.cpp" line="256"/>
-        <source>&lt;Select a program&gt;</source>
-        <translation>&lt;Выберите программу&gt;</translation>
-    </message>
-    <message>
-        <location filename="../src/ui/windows/main_window.cpp" line="347"/>
-        <source>The main &quot;proton&quot; file was not found, open the window for managing compatibility tools?</source>
-        <translation>Не найден основной файл &quot;proton&quot;, открыть окно для управления средствами совместимости?</translation>
-    </message>
-    <message>
-        <location filename="../src/ui/windows/main_window.cpp" line="338"/>
-        <source>The executable file is not valid</source>
-        <translation>Не подходящий исполняемый файл</translation>
-    </message>
-    <message>
-        <location filename="../src/ui/windows/main_window.cpp" line="341"/>
-        <source>Failed to write prefix</source>
-        <translation>Не удалось записать префикс</translation>
-    </message>
-    <message>
-        <location filename="../src/ui/windows/main_window.cpp" line="354"/>
-        <source>&quot;umu-run&quot; not found</source>
-        <translation>Не найден &quot;umu-run&quot;</translation>
-    </message>
-    <message>
-        <location filename="../src/ui/windows/main_window.cpp" line="357"/>
-        <source>&quot;winetricks&quot; not found. Please install this package and try again</source>
-        <translation>&quot;winetricks&quot; не найден. Пожалуйста установить этот пакет и попробуйте снова</translation>
-    </message>
-    <message>
-        <location filename="../src/ui/windows/main_window.cpp" line="360"/>
-        <source>Failed to start process: %1</source>
-        <translation>Не удалось запустить процесс: %1</translation>
-    </message>
-    <message>
-        <location filename="../src/ui/windows/main_window.cpp" line="363"/>
-        <source>Process error: %1</source>
-        <translation>Ошибка процесса: %1</translation>
-    </message>
-    <message>
-        <location filename="../src/ui/windows/main_window.cpp" line="366"/>
-        <source>Process timeout: %1</source>
-        <translation>Истекло время ожидания процесса: %1</translation>
-    </message>
-    <message>
-        <location filename="../src/ui/windows/main_window.cpp" line="369"/>
-        <source>Process read error: %1</source>
-        <translation>Ошибка чтения процесса: %1</translation>
-    </message>
-    <message>
-        <location filename="../src/ui/windows/main_window.cpp" line="372"/>
-        <source>Process write error: %1</source>
-        <translation>Ошибка записи процесса: %1</translation>
-    </message>
-    <message>
-        <location filename="../src/ui/windows/main_window.cpp" line="375"/>
-        <source>Unknown error: %1</source>
-        <translation>Неизвестная ошибка: %1</translation>
-    </message>
-    <message>
-        <location filename="../src/ui/windows/main_window.cpp" line="39"/>
+        <location filename="../src/ui/windows/library_window.cpp" line="55"/>
         <source>Stop</source>
         <translation>Остановить</translation>
     </message>
@@ -1824,6 +1623,227 @@ Priority:
         <location filename="../src/ui/lists/shortcuts_list_widget.cpp" line="181"/>
         <source>An unsuitable executable file has been selected</source>
         <translation>Выбран неподходящий исполняемый файл</translation>
+    </message>
+</context>
+<context>
+    <name>kisel::SingleModeWindow</name>
+    <message>
+        <location filename="../src/ui/windows/single_mode_window.cpp" line="38"/>
+        <location filename="../src/ui/windows/single_mode_window.cpp" line="235"/>
+        <source>The program is not selected</source>
+        <translation>Программа не выбрана</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/windows/single_mode_window.cpp" line="39"/>
+        <source>Run</source>
+        <translation>Запустить</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/windows/single_mode_window.cpp" line="40"/>
+        <source>Stop</source>
+        <translation>Остановить</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/windows/single_mode_window.cpp" line="47"/>
+        <source>Configure</source>
+        <translation>Настроить</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/windows/single_mode_window.cpp" line="86"/>
+        <source>Clear</source>
+        <translation>Очистить</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/windows/single_mode_window.cpp" line="96"/>
+        <source>Create shortcut</source>
+        <translation>Создать ярлык</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/windows/single_mode_window.cpp" line="101"/>
+        <source>Select executable file</source>
+        <translation>Выбрать исполняемый файл</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/windows/single_mode_window.cpp" line="106"/>
+        <source>Environment</source>
+        <translation>Окружение</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/windows/single_mode_window.cpp" line="113"/>
+        <source>Prefix</source>
+        <translation>Префикс</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/windows/single_mode_window.cpp" line="122"/>
+        <source>Type</source>
+        <translation>Тип</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/windows/single_mode_window.cpp" line="125"/>
+        <source>Shared</source>
+        <translation>Общий</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/windows/single_mode_window.cpp" line="125"/>
+        <source>Individual</source>
+        <translation>Индивидуальный</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/windows/single_mode_window.cpp" line="125"/>
+        <source>Portable</source>
+        <translation>Портативный</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/windows/single_mode_window.cpp" line="138"/>
+        <source>Open prefix menu</source>
+        <translation>Открыть меню префикса</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/windows/single_mode_window.cpp" line="145"/>
+        <source>Tools</source>
+        <translation>Инструменты</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/windows/single_mode_window.cpp" line="147"/>
+        <source>Install components</source>
+        <translation>Установить компоненты</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/windows/single_mode_window.cpp" line="150"/>
+        <source>Wine settings</source>
+        <translation>Настройки Wine</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/windows/single_mode_window.cpp" line="153"/>
+        <source>Explorer</source>
+        <translation>Проводник</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/windows/single_mode_window.cpp" line="156"/>
+        <source>Registry</source>
+        <translation>Реестр</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/windows/single_mode_window.cpp" line="159"/>
+        <source>Remove programs</source>
+        <translation>Удаление программ</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/windows/single_mode_window.cpp" line="162"/>
+        <source>Open in files</source>
+        <translation>Открыть в файлах</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/windows/single_mode_window.cpp" line="167"/>
+        <source>Manage</source>
+        <translation>Управление</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/windows/single_mode_window.cpp" line="174"/>
+        <source>Compatibility tool</source>
+        <translation>Средство совместимости</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/windows/single_mode_window.cpp" line="178"/>
+        <location filename="../src/ui/windows/single_mode_window.cpp" line="289"/>
+        <source>Install a new one →</source>
+        <translation>Установите новый →</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/windows/single_mode_window.cpp" line="184"/>
+        <source>Open the Compatibility Tools window</source>
+        <translation>Открыть окно управления средствами совместимости</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/windows/single_mode_window.cpp" line="196"/>
+        <source>Switch the window to library mode</source>
+        <translation>Переключить окно в режим библиотеки</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/windows/single_mode_window.cpp" line="202"/>
+        <source>Version: %1</source>
+        <translation>Версия: %1</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/windows/single_mode_window.cpp" line="212"/>
+        <source>Application settings</source>
+        <translation>Настройки приложения</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/windows/single_mode_window.cpp" line="257"/>
+        <location filename="../src/ui/windows/single_mode_window.cpp" line="263"/>
+        <source>&lt;Select a program&gt;</source>
+        <translation>&lt;Выберите программу&gt;</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/windows/single_mode_window.cpp" line="342"/>
+        <source>Running error</source>
+        <translation>Ошибка запуска</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/windows/single_mode_window.cpp" line="345"/>
+        <source>The executable file is not valid</source>
+        <translation>Не подходящий исполняемый файл</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/windows/single_mode_window.cpp" line="348"/>
+        <source>Failed to write prefix</source>
+        <translation>Не удалось записать префикс</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/windows/single_mode_window.cpp" line="354"/>
+        <source>The main &quot;proton&quot; file was not found, open the window for managing compatibility tools?</source>
+        <translation>Не найден основной файл &quot;proton&quot;, открыть окно для управления средствами совместимости?</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/windows/single_mode_window.cpp" line="361"/>
+        <source>&quot;umu-run&quot; not found</source>
+        <translation>Не найден &quot;umu-run&quot;</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/windows/single_mode_window.cpp" line="364"/>
+        <source>&quot;winetricks&quot; not found. Please install this package and try again</source>
+        <translation>&quot;winetricks&quot; не найден. Пожалуйста установить этот пакет и попробуйте снова</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/windows/single_mode_window.cpp" line="367"/>
+        <source>Failed to start process: %1</source>
+        <translation>Не удалось запустить процесс: %1</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/windows/single_mode_window.cpp" line="370"/>
+        <source>Process error: %1</source>
+        <translation>Ошибка процесса: %1</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/windows/single_mode_window.cpp" line="373"/>
+        <source>Process timeout: %1</source>
+        <translation>Истекло время ожидания процесса: %1</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/windows/single_mode_window.cpp" line="376"/>
+        <source>Process read error: %1</source>
+        <translation>Ошибка чтения процесса: %1</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/windows/single_mode_window.cpp" line="379"/>
+        <source>Process write error: %1</source>
+        <translation>Ошибка записи процесса: %1</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/windows/single_mode_window.cpp" line="382"/>
+        <source>Unknown error: %1</source>
+        <translation>Неизвестная ошибка: %1</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/windows/single_mode_window.cpp" line="431"/>
+        <source>Opening error</source>
+        <translation>Ошибка открытия</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/windows/single_mode_window.cpp" line="432"/>
+        <source>&quot;winetricks&quot; not found! Please install this package to open this window</source>
+        <translation>&quot;winetricks&quot; не найден! Пожалуйста установите этот пакет для открытия этого окна</translation>
     </message>
 </context>
 <context>

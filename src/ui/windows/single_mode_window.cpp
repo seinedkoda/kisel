@@ -1,4 +1,4 @@
-#include "main_window.hpp"
+#include "single_mode_window.hpp"
 
 #include <QDesktopServices>
 #include <QFileInfo>
@@ -23,11 +23,12 @@
 #include "ui/lists/prefix_list_widget.hpp"
 #include "ui/lists/proton_list_widget.hpp"
 #include "ui/primitives/line.hpp"
+#include "ui/windows/library_window.hpp"
 
 using namespace Qt::StringLiterals;
 using namespace kisel;
 
-MainWindow::MainWindow(QPointer<RunItem> runItem)
+SingleModeWindow::SingleModeWindow(QPointer<RunItem> runItem)
     : QMainWindow(nullptr)
     , m_runItem(std::move(runItem))
     , m_exeIconSize(64, 64)
@@ -77,13 +78,13 @@ MainWindow::MainWindow(QPointer<RunItem> runItem)
     runActionsLayout->setAlignment(Qt::AlignLeft);
     runActionsLayout->setContentsMargins(0, 0, 0, 0);
 
-    connect(m_runAction, &QAction::triggered, this, &MainWindow::onRunTriggered);
-    connect(m_stopAction, &QAction::triggered, this, &MainWindow::onStopTriggered);
+    connect(m_runAction, &QAction::triggered, this, &SingleModeWindow::onRunTriggered);
+    connect(m_stopAction, &QAction::triggered, this, &SingleModeWindow::onStopTriggered);
 
     auto* exeMenu = new QMenu(this);
 
     auto* clearExePathAction = exeMenu->addAction(QIcon::fromTheme("edit-clear"), tr("Clear"));
-    connect(clearExePathAction, &QAction::triggered, this, &MainWindow::onClearExePathTriggered);
+    connect(clearExePathAction, &QAction::triggered, this, &SingleModeWindow::onClearExePathTriggered);
 
     m_runStopButton->setDefaultAction(m_runAction);
     m_runStopButton->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
@@ -95,12 +96,12 @@ MainWindow::MainWindow(QPointer<RunItem> runItem)
     m_createShortcutButton->setToolTip(tr("Create shortcut"));
     m_createShortcutButton->setDisabled(true);
     runActionsLayout->addWidget(m_createShortcutButton);
-    connect(m_createShortcutButton, &QToolButton::clicked, this, &MainWindow::onCreateShortcutClicked);
+    connect(m_createShortcutButton, &QToolButton::clicked, this, &SingleModeWindow::onCreateShortcutClicked);
 
     m_browseExePathButton->setToolTip(tr("Select executable file"));
     m_browseExePathButton->setIcon(QIcon::fromTheme("document-open"));
     runActionsLayout->addWidget(m_browseExePathButton);
-    connect(m_browseExePathButton, &QToolButton::clicked, this, &MainWindow::onBrowseExePath);
+    connect(m_browseExePathButton, &QToolButton::clicked, this, &SingleModeWindow::onBrowseExePath);
 
     auto* environmentGroupBox = new QGroupBox(tr("Environment"), this);
     environmentGroupBox->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
@@ -124,15 +125,15 @@ MainWindow::MainWindow(QPointer<RunItem> runItem)
     m_prefixTypeComboBox->addItems({ tr("Shared"), tr("Individual"), tr("Portable") });
     m_prefixTypeComboBox->setCurrentIndex(APP_SETTINGS->getDefaultPrefixType());
     prefixTypeLayout->addWidget(m_prefixTypeComboBox, 1);
-    connect(m_prefixTypeComboBox, &QComboBox::activated, this, &MainWindow::onPrefixTypeActivated);
+    connect(m_prefixTypeComboBox, &QComboBox::activated, this, &SingleModeWindow::onPrefixTypeActivated);
 
     m_prefixComboBox->setModel(PREFIX_MODEL);
     environmentLayout->addWidget(m_prefixComboBox, 2, 0);
-    connect(m_prefixComboBox, &QComboBox::activated, this, &MainWindow::onPrefixActivated);
+    connect(m_prefixComboBox, &QComboBox::activated, this, &SingleModeWindow::onPrefixActivated);
 
     m_prefixSettingsButton->setDefaultAction(m_prefixSettingsAction);
     environmentLayout->addWidget(m_prefixSettingsButton, 2, 1);
-    connect(m_prefixSettingsAction, &QAction::triggered, this, &MainWindow::onPrefixConfigureTriggered);
+    connect(m_prefixSettingsAction, &QAction::triggered, this, &SingleModeWindow::onPrefixConfigureTriggered);
 
     m_prefixMenuButton->setToolTip(tr("Open prefix menu"));
     m_prefixMenuButton->setIcon(QIcon::fromTheme("open-menu-symbolic"));
@@ -144,7 +145,7 @@ MainWindow::MainWindow(QPointer<RunItem> runItem)
     m_prefixToolsMenu = prefixMenu->addMenu(QIcon::fromTheme("tools"), tr("Tools"));
 
     m_prefixComponentsAction = m_prefixToolsMenu->addAction(QIcon::fromTheme("plugins"), tr("Install components"));
-    connect(m_prefixComponentsAction, &QAction::triggered, this, &MainWindow::onPrefixComponentsTriggered);
+    connect(m_prefixComponentsAction, &QAction::triggered, this, &SingleModeWindow::onPrefixComponentsTriggered);
 
     auto* winecfgAction = m_prefixToolsMenu->addAction(QIcon::fromTheme("wine-symbolic"), tr("Wine settings"));
     connect(winecfgAction, &QAction::triggered, this, [this] { RUN_MANAGER->startWineCfg(m_runItem->prefixPath()); });
@@ -164,7 +165,7 @@ MainWindow::MainWindow(QPointer<RunItem> runItem)
     prefixMenu->addSeparator();
 
     auto* openPrefixListAction = prefixMenu->addAction(QIcon::fromTheme("view-list-text"), tr("Manage"));
-    connect(openPrefixListAction, &QAction::triggered, this, &MainWindow::onPrefixListTriggered);
+    connect(openPrefixListAction, &QAction::triggered, this, &SingleModeWindow::onPrefixListTriggered);
 
     m_prefixMenuButton->setMenu(prefixMenu);
 
@@ -177,21 +178,27 @@ MainWindow::MainWindow(QPointer<RunItem> runItem)
     m_ctComboBox->setPlaceholderText(tr("Install a new one →"));
     m_ctComboBox->setCurrentIndex(-1);
     environmentLayout->addWidget(m_ctComboBox, 5, 0, 1, 2);
-    connect(PROTON_MODEL, &ProtonModel::rowsInserted, this, &MainWindow::onProtonInstalled);
-    connect(m_ctComboBox, &QComboBox::activated, this, &MainWindow::onProtonActivated);
+    connect(PROTON_MODEL, &ProtonModel::rowsInserted, this, &SingleModeWindow::onProtonInstalled);
+    connect(m_ctComboBox, &QComboBox::activated, this, &SingleModeWindow::onProtonActivated);
 
     m_ctListButton->setToolTip(tr("Open the Compatibility Tools window"));
     m_ctListButton->setIcon(QIcon::fromTheme("view-list-details"));
     environmentLayout->addWidget(m_ctListButton, 5, 2);
-    connect(m_ctListButton, &QToolButton::clicked, this, &MainWindow::onProtonListClicked);
+    connect(m_ctListButton, &QToolButton::clicked, this, &SingleModeWindow::onProtonListClicked);
 
     auto* bottomWidget = new QWidget(this);
     layout->addWidget(bottomWidget);
 
     auto* bottomLayout = new QHBoxLayout(bottomWidget);
-    bottomLayout->setAlignment(Qt::AlignRight);
     bottomLayout->setContentsMargins(0, 0, 0, 0);
 
+    auto* libraryButton = new QToolButton(this);
+    libraryButton->setToolTip(tr("Switch the window to library mode"));
+    libraryButton->setIcon(QIcon::fromTheme("widget-alternatives"));
+    bottomLayout->addWidget(libraryButton);
+    connect(libraryButton, &QToolButton::clicked, this, &SingleModeWindow::onLibraryModeTriggered);
+
+    bottomLayout->addStretch();
     auto* appVersionLabel = new QLabel(tr("Version: %1").arg(APP_VERSION), this);
     appVersionLabel->setEnabled(false);
     bottomLayout->addWidget(appVersionLabel);
@@ -199,26 +206,26 @@ MainWindow::MainWindow(QPointer<RunItem> runItem)
     auto* aboutAppButton = new QToolButton(this);
     aboutAppButton->setIcon(QIcon::fromTheme("help-about"));
     bottomLayout->addWidget(aboutAppButton);
-    connect(aboutAppButton, &QToolButton::clicked, this, &MainWindow::onAboutAppClicked);
+    connect(aboutAppButton, &QToolButton::clicked, this, &SingleModeWindow::onAboutAppClicked);
 
     auto* appSettingsWindowButton = new QToolButton(this);
     appSettingsWindowButton->setToolTip(tr("Application settings"));
     appSettingsWindowButton->setIcon(QIcon::fromTheme("configure"));
     bottomLayout->addWidget(appSettingsWindowButton);
-    connect(appSettingsWindowButton, &QToolButton::clicked, this, &MainWindow::onAppSettingsClicked);
+    connect(appSettingsWindowButton, &QToolButton::clicked, this, &SingleModeWindow::onAppSettingsClicked);
 
-    connect(RUN_MANAGER, &RunManager::processStarted, this, &MainWindow::onProcessStarted);
-    connect(RUN_MANAGER, &RunManager::processFinished, this, &MainWindow::onProcessFinished);
-    connect(RUN_MANAGER, &RunManager::runError, this, &MainWindow::onRunError);
+    connect(RUN_MANAGER, &RunManager::processStarted, this, &SingleModeWindow::onProcessStarted);
+    connect(RUN_MANAGER, &RunManager::processFinished, this, &SingleModeWindow::onProcessFinished);
+    connect(RUN_MANAGER, &RunManager::runError, this, &SingleModeWindow::onRunError);
 
-    connect(m_runItem, &RunItem::executableChanged, this, &MainWindow::onExecutableChanged);
-    connect(m_runItem, &RunItem::prefixChanged, this, &MainWindow::onPrefixChanged);
-    connect(m_runItem, &RunItem::protonChanged, this, &MainWindow::onProtonChanged);
+    connect(m_runItem, &RunItem::executableChanged, this, &SingleModeWindow::onExecutableChanged);
+    connect(m_runItem, &RunItem::prefixChanged, this, &SingleModeWindow::onPrefixChanged);
+    connect(m_runItem, &RunItem::protonChanged, this, &SingleModeWindow::onProtonChanged);
 
     onExecutableChanged(m_runItem->exeFile());
 }
 
-void MainWindow::onExecutableChanged(const kisel::ExecutableFile& exeFile)
+void SingleModeWindow::onExecutableChanged(const kisel::ExecutableFile& exeFile)
 {
     bool isValid = exeFile.isValid();
 
@@ -238,7 +245,7 @@ void MainWindow::onExecutableChanged(const kisel::ExecutableFile& exeFile)
     m_runItem->setPreferredPrefix();
 }
 
-void MainWindow::onPrefixChanged(const Prefix& prefix)
+void SingleModeWindow::onPrefixChanged(const Prefix& prefix)
 {
     const QString prefixName = prefix.name();
     bool prefixIsValid = m_runItem->prefixIsValid();
@@ -271,7 +278,7 @@ void MainWindow::onPrefixChanged(const Prefix& prefix)
     onPrefixPlatformChanged();
 }
 
-void MainWindow::onPrefixPlatformChanged()
+void SingleModeWindow::onPrefixPlatformChanged()
 {
     if (m_runItem->platformType() == PrefixSettings::Wine) {
         const QString winePath = m_runItem->prefixSettings()->getWinePath();
@@ -287,23 +294,23 @@ void MainWindow::onPrefixPlatformChanged()
     }
 }
 
-void MainWindow::onProtonChanged(const Proton& proton)
+void SingleModeWindow::onProtonChanged(const Proton& proton)
 {
     int index = PROTON_MODEL->indexOfPath(proton.path());
     m_ctComboBox->setCurrentIndex(index);
 }
 
-void MainWindow::onRunTriggered()
+void SingleModeWindow::onRunTriggered()
 {
     m_taskId = RUN_MANAGER->startExe(*m_runItem);
 }
 
-void MainWindow::onStopTriggered()
+void SingleModeWindow::onStopTriggered()
 {
     RUN_MANAGER->stop(m_taskId);
 }
 
-void MainWindow::onProcessStarted(const QUuid& taskId, const QString& taskName, quint64 processId)
+void SingleModeWindow::onProcessStarted(const QUuid& taskId, const QString& taskName, quint64 processId)
 {
     if (m_taskId != taskId) {
         return;
@@ -316,7 +323,7 @@ void MainWindow::onProcessStarted(const QUuid& taskId, const QString& taskName, 
     }
 }
 
-void MainWindow::onProcessFinished(const QUuid& taskId)
+void SingleModeWindow::onProcessFinished(const QUuid& taskId)
 {
     if (m_taskId != taskId) {
         return;
@@ -326,7 +333,7 @@ void MainWindow::onProcessFinished(const QUuid& taskId)
     show();
 }
 
-void MainWindow::onRunError(const QUuid& taskId, kisel::RunManager::RunError error, const QString& errorText)
+void SingleModeWindow::onRunError(const QUuid& taskId, kisel::RunManager::RunError error, const QString& errorText)
 {
     if (m_taskId != taskId) {
         return;
@@ -377,7 +384,7 @@ void MainWindow::onRunError(const QUuid& taskId, kisel::RunManager::RunError err
     }
 }
 
-void MainWindow::onBrowseExePath()
+void SingleModeWindow::onBrowseExePath()
 {
     QFileInfo exeFileInfo = ExecutableFile::getExecutableFileInfo(this, m_lastExeSearchPath);
     if (exeFileInfo.exists()) {
@@ -386,12 +393,12 @@ void MainWindow::onBrowseExePath()
     }
 }
 
-void MainWindow::onClearExePathTriggered()
+void SingleModeWindow::onClearExePathTriggered()
 {
     m_runItem->setExecutablePath(QString());
 }
 
-void MainWindow::onCreateShortcutClicked()
+void SingleModeWindow::onCreateShortcutClicked()
 {
     auto* createShortcutsDialog = new CreateShortcutsDialog(*m_runItem, this);
     if (createShortcutsDialog->exec() == QDialog::Accepted) {
@@ -401,24 +408,24 @@ void MainWindow::onCreateShortcutClicked()
     createShortcutsDialog->deleteLater();
 }
 
-void MainWindow::onPrefixTypeActivated(int index)
+void SingleModeWindow::onPrefixTypeActivated(int index)
 {
     m_runItem->setPrefixByType(static_cast<Prefix::StorageType>(index));
 }
 
-void MainWindow::onPrefixActivated(int index)
+void SingleModeWindow::onPrefixActivated(int index)
 {
     m_runItem->setPrefixPath(PREFIX_MODEL->pathAtRow(index));
 }
 
-void MainWindow::onPrefixConfigureTriggered()
+void SingleModeWindow::onPrefixConfigureTriggered()
 {
     auto* prefixSettingsDialog = new PrefixSettingsDialog(m_runItem->prefix(), this);
     prefixSettingsDialog->exec();
     onPrefixPlatformChanged();
 }
 
-void MainWindow::onPrefixComponentsTriggered()
+void SingleModeWindow::onPrefixComponentsTriggered()
 {
     if (APP_SETTINGS->winetricksPath().isEmpty()) {
         QMessageBox::critical(this, tr("Opening error"),
@@ -430,18 +437,18 @@ void MainWindow::onPrefixComponentsTriggered()
     prefixComponentsDialog->exec();
 }
 
-void MainWindow::onPrefixListTriggered()
+void SingleModeWindow::onPrefixListTriggered()
 {
     auto* prefixListWidget = new PrefixListWidget();
     prefixListWidget->show();
 }
 
-void MainWindow::onProtonActivated(int index)
+void SingleModeWindow::onProtonActivated(int index)
 {
     m_runItem->setProtonPath(PROTON_MODEL->pathAtRow(index));
 }
 
-void MainWindow::onProtonInstalled()
+void SingleModeWindow::onProtonInstalled()
 {
     // Assign after installing the first compatibility tool
     if (m_ctComboBox->currentIndex() == -1 && PROTON_MODEL->rowCount() > 0) {
@@ -449,21 +456,28 @@ void MainWindow::onProtonInstalled()
     }
 }
 
-void MainWindow::onProtonListClicked()
+void SingleModeWindow::onProtonListClicked()
 {
     auto* protonListWidget = new ProtonListWidget();
     protonListWidget->resize(400, protonListWidget->height());
     protonListWidget->show();
 }
 
-void MainWindow::onAppSettingsClicked()
+void SingleModeWindow::onLibraryModeTriggered()
+{
+    auto* libraryWindow = new LibraryWindow(m_runItem);
+    libraryWindow->show();
+    close();
+}
+
+void SingleModeWindow::onAppSettingsClicked()
 {
     auto* appSettingsWindow = new AppSettingsDialog(this);
     appSettingsWindow->exec();
     onPrefixPlatformChanged();
 }
 
-void MainWindow::onAboutAppClicked()
+void SingleModeWindow::onAboutAppClicked()
 {
     auto* aboutAppDialog = new AboutAppDialog(this);
     aboutAppDialog->exec();

@@ -7,7 +7,7 @@
 #include "core/settings/app_settings.hpp"
 #include "ui/tray/tray_icon.hpp"
 #include "ui/windows/library_window.hpp"
-#include "ui/windows/main_window.hpp"
+#include "ui/windows/single_mode_window.hpp"
 
 int main(int argc, char* argv[])
 {
@@ -44,7 +44,7 @@ int main(int argc, char* argv[])
         auto* libraryWindow = new kisel::LibraryWindow(runItem);
         libraryWindow->show();
     } else {
-        auto* mainWindow = new kisel::MainWindow(runItem);
+        auto* mainWindow = new kisel::SingleModeWindow(runItem);
         mainWindow->show();
     }
 

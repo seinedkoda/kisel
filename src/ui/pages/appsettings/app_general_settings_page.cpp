@@ -60,7 +60,7 @@ AppSettingsGeneralPage::AppSettingsGeneralPage(QWidget* parent)
     });
     layout->addWidget(iconThemeTypeComboBox);
 
-    auto* libraryModeCheckBox = new QCheckBox(tr("Library mode"), this);
+    auto* libraryModeCheckBox = new QCheckBox(tr("Launch in library mode"), this);
     libraryModeCheckBox->setToolTip(tr("Launch the application in library mode"));
     libraryModeCheckBox->setChecked(APP_SETTINGS->getLibraryModeEnabled());
     connect(libraryModeCheckBox, &QCheckBox::clicked, this, [](bool checked) {

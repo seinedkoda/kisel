@@ -22,6 +22,8 @@
 #include "ui/dialogs/shortcuts/create_shortcuts_dialog.hpp"
 #include "ui/dialogs/shortcuts/edit_shortcut_dialog.hpp"
 #include "ui/lists/proton_list_widget.hpp"
+#include "ui/primitives/line.hpp"
+#include "ui/windows/single_mode_window.hpp"
 
 using namespace Qt::StringLiterals;
 using namespace kisel;
@@ -57,10 +59,7 @@ LibraryWindow::LibraryWindow(QPointer<RunItem> runItem)
     , m_itemDelegate(new LibraryItemDelegate(m_listView))
 {
     setWindowTitle(tr("Library"));
-    setWindowIcon(AppSettings::defaultPixIcon());
     setAttribute(Qt::WA_DeleteOnClose);
-
-    statusBar()->showMessage(tr("Select an item to launch"));
 
     auto* centralWidget = new QWidget(this);
     setCentralWidget(centralWidget);
@@ -127,7 +126,7 @@ LibraryWindow::LibraryWindow(QPointer<RunItem> runItem)
     listModeAction->setActionGroup(modeGroup);
     listModeAction->setData(QListView::ListMode);
 
-    auto* iconModeAction = viewOptionsMenu->addAction(QIcon::fromTheme("view-list-icons"), tr("Icons"));
+    auto* iconModeAction = viewOptionsMenu->addAction(QIcon::fromTheme("view-grid"), tr("Icons"));
     iconModeAction->setCheckable(true);
     iconModeAction->setActionGroup(modeGroup);
     iconModeAction->setData(QListView::IconMode);
@@ -257,13 +256,23 @@ LibraryWindow::LibraryWindow(QPointer<RunItem> runItem)
         m_runAction->setDisabled(true);
     });
 
+    connect(m_runAction, &QAction::triggered, this, &LibraryWindow::onRun);
+    connect(m_stopAction, &QAction::triggered, this, &LibraryWindow::onStop);
+
     m_browseExePathButton->setToolTip(tr("Select executable file"));
     m_browseExePathButton->setIcon(QIcon::fromTheme("document-open"));
     bottomLayout->addWidget(m_browseExePathButton);
     connect(m_browseExePathButton, &QToolButton::clicked, this, &LibraryWindow::onBrowseExePath);
 
-    connect(m_runAction, &QAction::triggered, this, &LibraryWindow::onRun);
-    connect(m_stopAction, &QAction::triggered, this, &LibraryWindow::onStop);
+    connect(m_runItem, &RunItem::executableChanged, this, &LibraryWindow::onExecutableChanged);
+
+    bottomLayout->addWidget(new Line(this, true));
+
+    auto* singleModeButton = new QToolButton(this);
+    singleModeButton->setToolTip(tr("Switch the window to single mode"));
+    singleModeButton->setIcon(QIcon::fromTheme("widget-alternatives"));
+    bottomLayout->addWidget(singleModeButton);
+    connect(singleModeButton, &QToolButton::clicked, this, &LibraryWindow::onSingleModeTriggered);
 
     bottomLayout->addStretch();
 
@@ -293,6 +302,8 @@ LibraryWindow::LibraryWindow(QPointer<RunItem> runItem)
     connect(RUN_MANAGER, &RunManager::runError, this, &LibraryWindow::onRunError);
 
     navigateTo(SHORTCUT_MODEL->libraryIndex(), false);
+
+    onExecutableChanged(m_runItem->exeFile());
 }
 
 void LibraryWindow::navigateTo(const QModelIndex& index, bool addToHistory)
@@ -548,9 +559,21 @@ void LibraryWindow::onBrowseExePath()
         m_runItem->setExecutablePath(exeFileInfo.absoluteFilePath());
         m_runItem->setPreferredPrefix(); // Auto-select prefix for executable
         m_runItem->setPreferredProton();
-        m_runAction->setEnabled(true);
-        statusBar()->showMessage(tr("Selected file: %1").arg(exeFileInfo.fileName()));
     }
+}
+
+void LibraryWindow::onExecutableChanged(const kisel::ExecutableFile& exeFile)
+{
+    bool isValid = exeFile.isValid();
+    if (isValid) {
+        m_runAction->setToolTip(tr("Run executable file: %1").arg(exeFile.name()));
+        statusBar()->showMessage(tr("Selected file: %1").arg(exeFile.name()));
+    } else {
+        m_runAction->setToolTip(tr("Run executable file"));
+        statusBar()->showMessage(tr("Select an item to launch"));
+    }
+
+    m_runAction->setEnabled(exeFile.isValid());
 }
 
 void LibraryWindow::onRun()
@@ -642,4 +665,11 @@ void LibraryWindow::onRunError(const QUuid& taskId, kisel::RunManager::RunError 
         QMessageBox::critical(this, errorTitle, tr("Unknown error: %1").arg(errorText));
         break;
     }
+}
+
+void LibraryWindow::onSingleModeTriggered()
+{
+    auto* singleModeWindow = new SingleModeWindow(m_runItem);
+    singleModeWindow->show();
+    close();
 }
