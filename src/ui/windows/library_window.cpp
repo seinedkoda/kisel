@@ -126,7 +126,7 @@ LibraryWindow::LibraryWindow(QPointer<RunItem> runItem)
     listModeAction->setActionGroup(modeGroup);
     listModeAction->setData(QListView::ListMode);
 
-    auto* iconModeAction = viewOptionsMenu->addAction(QIcon::fromTheme("view-grid"), tr("Icons"));
+    auto* iconModeAction = viewOptionsMenu->addAction(QIcon::fromTheme("view-list-icons"), tr("Icons"));
     iconModeAction->setCheckable(true);
     iconModeAction->setActionGroup(modeGroup);
     iconModeAction->setData(QListView::IconMode);
