@@ -1275,83 +1275,83 @@ Priority:
         <translation>Создать новый префикс</translation>
     </message>
     <message>
-        <location filename="../src/ui/widgets/prefix_widget.cpp" line="64"/>
+        <location filename="../src/ui/widgets/prefix_widget.cpp" line="59"/>
         <source>Configure</source>
         <translation>Настроить</translation>
     </message>
     <message>
-        <location filename="../src/ui/widgets/prefix_widget.cpp" line="69"/>
+        <location filename="../src/ui/widgets/prefix_widget.cpp" line="64"/>
         <source>Open prefix menu</source>
         <translation>Открыть меню префикса</translation>
     </message>
     <message>
-        <location filename="../src/ui/widgets/prefix_widget.cpp" line="76"/>
+        <location filename="../src/ui/widgets/prefix_widget.cpp" line="71"/>
         <source>Rename</source>
         <translation>Переименовать</translation>
     </message>
     <message>
-        <location filename="../src/ui/widgets/prefix_widget.cpp" line="184"/>
+        <location filename="../src/ui/widgets/prefix_widget.cpp" line="187"/>
         <source>Rename prefix</source>
         <translation>Переименовать префикс</translation>
     </message>
     <message>
-        <location filename="../src/ui/widgets/prefix_widget.cpp" line="184"/>
+        <location filename="../src/ui/widgets/prefix_widget.cpp" line="187"/>
         <source>New name:</source>
         <translation>Новое имя:</translation>
     </message>
     <message>
-        <location filename="../src/ui/widgets/prefix_widget.cpp" line="79"/>
+        <location filename="../src/ui/widgets/prefix_widget.cpp" line="74"/>
         <source>Tools</source>
         <translation>Инструменты</translation>
     </message>
     <message>
-        <location filename="../src/ui/widgets/prefix_widget.cpp" line="81"/>
+        <location filename="../src/ui/widgets/prefix_widget.cpp" line="76"/>
         <source>Install components</source>
         <translation>Установить компоненты</translation>
     </message>
     <message>
-        <location filename="../src/ui/widgets/prefix_widget.cpp" line="84"/>
+        <location filename="../src/ui/widgets/prefix_widget.cpp" line="79"/>
         <source>Wine settings</source>
         <translation>Настройки Wine</translation>
     </message>
     <message>
-        <location filename="../src/ui/widgets/prefix_widget.cpp" line="87"/>
+        <location filename="../src/ui/widgets/prefix_widget.cpp" line="82"/>
         <source>Explorer</source>
         <translation>Проводник</translation>
     </message>
     <message>
-        <location filename="../src/ui/widgets/prefix_widget.cpp" line="90"/>
+        <location filename="../src/ui/widgets/prefix_widget.cpp" line="85"/>
         <source>Registry</source>
         <translation>Реестр</translation>
     </message>
     <message>
-        <location filename="../src/ui/widgets/prefix_widget.cpp" line="93"/>
+        <location filename="../src/ui/widgets/prefix_widget.cpp" line="88"/>
         <source>Remove programs</source>
         <translation>Удаление программ</translation>
     </message>
     <message>
-        <location filename="../src/ui/widgets/prefix_widget.cpp" line="96"/>
+        <location filename="../src/ui/widgets/prefix_widget.cpp" line="91"/>
         <source>Open in files</source>
         <translation>Открыть в файлах</translation>
     </message>
     <message>
-        <location filename="../src/ui/widgets/prefix_widget.cpp" line="101"/>
+        <location filename="../src/ui/widgets/prefix_widget.cpp" line="96"/>
         <source>Manage</source>
         <translation>Управление</translation>
     </message>
     <message>
-        <location filename="../src/ui/widgets/prefix_widget.cpp" line="119"/>
-        <location filename="../src/ui/widgets/prefix_widget.cpp" line="129"/>
+        <location filename="../src/ui/widgets/prefix_widget.cpp" line="123"/>
+        <location filename="../src/ui/widgets/prefix_widget.cpp" line="133"/>
         <source>&lt;Select a program&gt;</source>
         <translation>&lt;Выберите программу&gt;</translation>
     </message>
     <message>
-        <location filename="../src/ui/widgets/prefix_widget.cpp" line="198"/>
+        <location filename="../src/ui/widgets/prefix_widget.cpp" line="201"/>
         <source>Opening error</source>
         <translation>Ошибка открытия</translation>
     </message>
     <message>
-        <location filename="../src/ui/widgets/prefix_widget.cpp" line="199"/>
+        <location filename="../src/ui/widgets/prefix_widget.cpp" line="202"/>
         <source>&quot;winetricks&quot; not found! Please install this package to open this window</source>
         <translation>&quot;winetricks&quot; не найден! Пожалуйста установите этот пакет для открытия этого окна</translation>
     </message>

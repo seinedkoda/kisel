@@ -54,11 +54,6 @@ PrefixWidget::PrefixWidget(RunItem* runItem, QWidget* parent)
 
     m_prefixComboBox->setModel(PREFIX_MODEL);
     rowLayout->addWidget(m_prefixComboBox);
-    connect(m_prefixComboBox, &QComboBox::currentIndexChanged, this, [this](int index) {
-        if (index != -1) {
-            m_runItem->setPrefixPath(PREFIX_MODEL->pathAtRow(index));
-        }
-    });
 
     m_prefixSettingsButton->setIcon(QIcon::fromTheme("configure"));
     m_prefixSettingsButton->setToolTip(tr("Configure"));
@@ -102,6 +97,14 @@ PrefixWidget::PrefixWidget(RunItem* runItem, QWidget* parent)
     connect(openPrefixListAction, &QAction::triggered, this, &PrefixWidget::onPrefixListTriggered);
 
     prefixMenuButton->setMenu(menu);
+
+    onPrefixChanged(m_runItem->prefix());
+
+    connect(m_prefixComboBox, &QComboBox::currentIndexChanged, this, [this](int index) {
+        if (index != -1) {
+            m_runItem->setPrefixPath(PREFIX_MODEL->pathAtRow(index));
+        }
+    });
 }
 
 void PrefixWidget::onPrefixChanged(const Prefix& prefix)
@@ -116,9 +119,9 @@ void PrefixWidget::onPrefixChanged(const Prefix& prefix)
         m_prefixTypeComboBox->setCurrentIndex(Prefix::StorageType::Individual);
         m_createPrefixButton->hide();
         m_createPrefixSeparator->hide();
+        m_prefixComboBox->setCurrentIndex(-1);
         QString placeholderText = exeIsValid ? prefixName : tr("<Select a program>");
         m_prefixComboBox->setPlaceholderText(placeholderText);
-        m_prefixComboBox->setCurrentIndex(-1);
         m_prefixComboBox->setDisabled(true);
         break;
     }
@@ -126,9 +129,9 @@ void PrefixWidget::onPrefixChanged(const Prefix& prefix)
         m_prefixTypeComboBox->setCurrentIndex(Prefix::StorageType::Portable);
         m_createPrefixButton->hide();
         m_createPrefixSeparator->hide();
+        m_prefixComboBox->setCurrentIndex(-1);
         QString placeholderText = exeIsValid ? AppSettings::PortablePrefixName : tr("<Select a program>");
         m_prefixComboBox->setPlaceholderText(placeholderText);
-        m_prefixComboBox->setCurrentIndex(-1);
         m_prefixComboBox->setDisabled(true);
         break;
     }
@@ -136,8 +139,8 @@ void PrefixWidget::onPrefixChanged(const Prefix& prefix)
         m_prefixTypeComboBox->setCurrentIndex(Prefix::StorageType::Shared);
         m_createPrefixButton->show();
         m_createPrefixSeparator->show();
-        m_prefixComboBox->setPlaceholderText(QString());
         m_prefixComboBox->setCurrentText(prefixName);
+        m_prefixComboBox->setPlaceholderText(QString());
         m_prefixComboBox->setEnabled(true);
     }
 

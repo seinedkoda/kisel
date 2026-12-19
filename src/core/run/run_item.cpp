@@ -51,28 +51,30 @@ bool RunItem::exeIsValid() const
 
 void RunItem::setPreferredPrefix()
 {
-    // 1. Check the individual prefix
-    const QString individualPrefixName = m_exeFile.id();
-    const QString individualPrefixPath = PREFIX_MODEL->prefixPath(individualPrefixName);
-    if (m_exeFile.isValid() && QFileInfo::exists(individualPrefixPath)) {
-        setPrefixPath(individualPrefixPath);
-        return;
-    }
-
-    // 2. Check the portable prefix
-    QString portablePrefixPath = m_exeFile.dir().absoluteFilePath(AppSettings::PortablePrefixName);
-    if (QFileInfo::exists(portablePrefixPath)) {
-        setPrefixPath(portablePrefixPath);
-        return;
-    }
-
-    // 3. If the executable file is inside the prefix, then prefer it
-    const QString executablePath = m_exeFile.path();
-    for (const auto& prefix : PREFIX_MODEL->list()) {
-        QString prefixPath = prefix.path();
-        if (executablePath.startsWith(prefixPath)) {
-            setPrefixPath(prefixPath);
+    if (m_exeFile.isValid()) {
+        // 1. Check the individual prefix
+        const QString individualPrefixName = m_exeFile.id();
+        const QString individualPrefixPath = PREFIX_MODEL->prefixPath(individualPrefixName);
+        if (QFileInfo::exists(individualPrefixPath)) {
+            setPrefixPath(individualPrefixPath);
             return;
+        }
+
+        // 2. Check the portable prefix
+        QString portablePrefixPath = m_exeFile.dir().absoluteFilePath(AppSettings::PortablePrefixName);
+        if (QFileInfo::exists(portablePrefixPath)) {
+            setPrefixPath(portablePrefixPath);
+            return;
+        }
+
+        // 3. If the executable file is inside the prefix, then prefer it
+        const QString executablePath = m_exeFile.path();
+        for (const auto& prefix : PREFIX_MODEL->list()) {
+            QString prefixPath = prefix.path();
+            if (executablePath.startsWith(prefixPath)) {
+                setPrefixPath(prefixPath);
+                return;
+            }
         }
     }
 
