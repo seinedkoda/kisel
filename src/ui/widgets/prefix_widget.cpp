@@ -48,7 +48,7 @@ PrefixWidget::PrefixWidget(RunItem* runItem, QWidget* parent)
     auto* rowLayout = new QHBoxLayout(rowWidget);
     rowLayout->setContentsMargins(0, 0, 0, 0);
 
-    m_createPrefixButton->setIcon(QIcon::fromTheme("list-add.svg"));
+    m_createPrefixButton->setIcon(QIcon::fromTheme("list-add"));
     m_createPrefixButton->setToolTip(tr("Create a new prefix"));
     rowLayout->addWidget(m_createPrefixButton);
     connect(m_createPrefixButton, &QToolButton::clicked, this, &PrefixWidget::onCreatePrefixClicked);

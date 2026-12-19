@@ -44,10 +44,10 @@ AppSettingsGeneralPage::AppSettingsGeneralPage(QWidget* parent)
     if (styles.contains(savedStyle)) {
         styleComboBox->setCurrentText(savedStyle);
     }
+    layout->addWidget(styleComboBox);
     connect(styleComboBox, &QComboBox::currentTextChanged, this, [](const QString& styleName) {
         APP_SETTINGS->setStyleName(styleName);
     });
-    layout->addWidget(styleComboBox);
 
     auto* iconThemeTypeLabel = new QLabel(tr("Icon theme"), this);
     layout->addWidget(iconThemeTypeLabel);
