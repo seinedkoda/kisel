@@ -40,10 +40,7 @@ QString Prefix::settingsPath() const
 
 bool Prefix::isValid() const
 {
-    if (m_dir.path().isEmpty()) {
-        return false;
-    }
-    return m_dir.exists();
+    return !m_dir.path().isEmpty() && m_dir.exists("pfx.lock"_L1);
 }
 
 bool Prefix::makeMinimalFiles() const

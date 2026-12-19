@@ -68,7 +68,7 @@ void AppSettings::upgradeOldData()
     if (settings()->contains("individualPrefix"_L1)) {
         qInfo() << "\"individualPrefix\" upgrade";
         bool individualPrefix = settings()->value("individualPrefix"_L1).toBool();
-        setDefaultPrefixType(individualPrefix ? Prefix::StorageType::Individual : Prefix::StorageType::Shared);
+        setDefaultPrefixType(individualPrefix ? AppSettings::PrefixType::Individual : AppSettings::PrefixType::Shared);
         settings()->remove("individualPrefix"_L1);
     }
 }

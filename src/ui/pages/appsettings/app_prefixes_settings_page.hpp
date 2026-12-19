@@ -16,11 +16,14 @@ public:
 private slots:
     void onPrefixesDirSelectClicked();
     void onPrefixesDirResetClicked();
+    void onBrowsePrefixPath();
 
 private:
     AppSettings* m_settings;
     QLineEdit* m_sharedPrefixesDirLineEdit;
     QToolButton* m_sharedPrefixesDirSelectButton;
     QToolButton* m_sharedPrefixesDirResetButton;
+    QToolButton* m_browsePrefixPathButton;
+    QLineEdit* m_customPrefixEdit;
 };
 }

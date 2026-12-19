@@ -5,12 +5,6 @@
 namespace kisel {
 class Prefix {
 public:
-    enum StorageType {
-        Shared = 0,
-        Individual = 1,
-        Portable = 2,
-    };
-
     explicit Prefix(const QString& path = "");
 
     void setPath(const QString& path);

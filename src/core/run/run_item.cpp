@@ -79,13 +79,13 @@ void RunItem::setPreferredPrefix()
     }
 
     // 4. Default prefix from settings
-    setPrefixByType(static_cast<Prefix::StorageType>(APP_SETTINGS->getDefaultPrefixType()));
+    setPrefixByType(static_cast<AppSettings::PrefixType>(APP_SETTINGS->getDefaultPrefixType()));
 }
 
-void RunItem::setPrefixByType(kisel::Prefix::StorageType type)
+void RunItem::setPrefixByType(kisel::AppSettings::PrefixType type)
 {
     switch (type) {
-    case Prefix::Individual: {
+    case AppSettings::PrefixType::Individual: {
         if (m_exeFile.isValid()) {
             setPrefixPath(PREFIX_MODEL->prefixPath(m_exeFile.id()));
         } else {
@@ -93,8 +93,11 @@ void RunItem::setPrefixByType(kisel::Prefix::StorageType type)
         }
         break;
     }
-    case Prefix::Portable:
+    case AppSettings::PrefixType::Portable:
         setPrefixPath(m_exeFile.dir().absoluteFilePath(AppSettings::PortablePrefixName));
+        break;
+    case AppSettings::PrefixType::Custom:
+        setPrefixPath(APP_SETTINGS->getCustomPrefixPath());
         break;
     default:
         setPrefixPath(PREFIX_MODEL->defaultPrefixPath());
@@ -121,17 +124,20 @@ QString RunItem::prefixPath() const
     return m_prefix.path();
 }
 
-Prefix::StorageType RunItem::prefixType() const
+AppSettings::PrefixType RunItem::prefixType() const
 {
     const QString prefixName = m_prefix.name();
 
-    if (prefixName == m_exeFile.id()) {
-        return Prefix::StorageType::Individual;
+    if (m_exeFile.isValid() && prefixName == m_exeFile.id()) {
+        return AppSettings::PrefixType::Individual;
     }
     if (prefixName == AppSettings::PortablePrefixName) {
-        return Prefix::StorageType::Portable;
+        return AppSettings::PrefixType::Portable;
     }
-    return Prefix::StorageType::Shared;
+    if (PREFIX_MODEL->containsName(prefixName)) {
+        return AppSettings::PrefixType::Shared;
+    }
+    return AppSettings::PrefixType::Custom;
 }
 
 PrefixSettings* RunItem::prefixSettings() const

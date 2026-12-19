@@ -74,59 +74,79 @@
 <context>
     <name>kisel::AppPrefixesSettingsPage</name>
     <message>
-        <location filename="../src/ui/pages/appsettings/app_prefixes_settings_page.cpp" line="29"/>
+        <location filename="../src/ui/pages/appsettings/app_prefixes_settings_page.cpp" line="32"/>
         <source>General</source>
         <translation>Основное</translation>
     </message>
     <message>
-        <location filename="../src/ui/pages/appsettings/app_prefixes_settings_page.cpp" line="34"/>
+        <location filename="../src/ui/pages/appsettings/app_prefixes_settings_page.cpp" line="37"/>
         <source>Default prefix type</source>
         <translation>Тип префикса по умолчанию</translation>
     </message>
     <message>
-        <location filename="../src/ui/pages/appsettings/app_prefixes_settings_page.cpp" line="38"/>
+        <location filename="../src/ui/pages/appsettings/app_prefixes_settings_page.cpp" line="41"/>
         <source>Shared</source>
         <translation>Общий</translation>
     </message>
     <message>
-        <location filename="../src/ui/pages/appsettings/app_prefixes_settings_page.cpp" line="38"/>
+        <location filename="../src/ui/pages/appsettings/app_prefixes_settings_page.cpp" line="41"/>
         <source>Individual</source>
         <translation>Индивидуальный</translation>
     </message>
     <message>
-        <location filename="../src/ui/pages/appsettings/app_prefixes_settings_page.cpp" line="38"/>
+        <location filename="../src/ui/pages/appsettings/app_prefixes_settings_page.cpp" line="41"/>
         <source>Portable</source>
         <translation>Портативный</translation>
     </message>
     <message>
-        <location filename="../src/ui/pages/appsettings/app_prefixes_settings_page.cpp" line="46"/>
+        <location filename="../src/ui/pages/appsettings/app_prefixes_settings_page.cpp" line="41"/>
+        <source>Custom</source>
+        <translation>Свой</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/pages/appsettings/app_prefixes_settings_page.cpp" line="54"/>
+        <source>Select path to prefix</source>
+        <translation>Выбрать путь до префикса</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/pages/appsettings/app_prefixes_settings_page.cpp" line="59"/>
+        <source>Path to the prefix</source>
+        <translation>Путь до префикса</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/pages/appsettings/app_prefixes_settings_page.cpp" line="73"/>
         <source>Directory for shared prefixes</source>
         <translation>Расположение общих префиксов</translation>
     </message>
     <message>
-        <location filename="../src/ui/pages/appsettings/app_prefixes_settings_page.cpp" line="60"/>
+        <location filename="../src/ui/pages/appsettings/app_prefixes_settings_page.cpp" line="87"/>
         <source>Select a new path for prefixes</source>
         <translation>Выбрать новый путь для префиксов</translation>
     </message>
     <message>
-        <location filename="../src/ui/pages/appsettings/app_prefixes_settings_page.cpp" line="65"/>
+        <location filename="../src/ui/pages/appsettings/app_prefixes_settings_page.cpp" line="92"/>
         <source>Restore the original path to prefixes</source>
         <translation>Восстановить оригинальный путь для префиксов</translation>
     </message>
     <message>
-        <location filename="../src/ui/pages/appsettings/app_prefixes_settings_page.cpp" line="70"/>
+        <location filename="../src/ui/pages/appsettings/app_prefixes_settings_page.cpp" line="97"/>
         <source>Default shared prefix</source>
         <translation>Общий префикс по умолчанию</translation>
     </message>
     <message>
-        <location filename="../src/ui/pages/appsettings/app_prefixes_settings_page.cpp" line="82"/>
+        <location filename="../src/ui/pages/appsettings/app_prefixes_settings_page.cpp" line="109"/>
         <source>Prefixes</source>
         <translation>Префиксы</translation>
     </message>
     <message>
-        <location filename="../src/ui/pages/appsettings/app_prefixes_settings_page.cpp" line="89"/>
+        <location filename="../src/ui/pages/appsettings/app_prefixes_settings_page.cpp" line="116"/>
         <source>Select directory</source>
         <translation>Выберите директорию</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/pages/appsettings/app_prefixes_settings_page.cpp" line="139"/>
+        <source>Select prefix directory</source>
+        <translation>Выбрать директорию префикса</translation>
     </message>
 </context>
 <context>
@@ -1250,108 +1270,128 @@ Priority:
 <context>
     <name>kisel::PrefixWidget</name>
     <message>
-        <location filename="../src/ui/widgets/prefix_widget.cpp" line="33"/>
+        <location filename="../src/ui/widgets/prefix_widget.cpp" line="36"/>
         <source>Prefix</source>
         <translation>Префикс</translation>
     </message>
     <message>
-        <location filename="../src/ui/widgets/prefix_widget.cpp" line="36"/>
+        <location filename="../src/ui/widgets/prefix_widget.cpp" line="39"/>
         <source>Shared</source>
         <translation>Общий</translation>
     </message>
     <message>
-        <location filename="../src/ui/widgets/prefix_widget.cpp" line="36"/>
+        <location filename="../src/ui/widgets/prefix_widget.cpp" line="39"/>
         <source>Individual</source>
         <translation>Индивидуальный</translation>
     </message>
     <message>
-        <location filename="../src/ui/widgets/prefix_widget.cpp" line="36"/>
+        <location filename="../src/ui/widgets/prefix_widget.cpp" line="39"/>
         <source>Portable</source>
         <translation>Портативный</translation>
     </message>
     <message>
-        <location filename="../src/ui/widgets/prefix_widget.cpp" line="49"/>
+        <location filename="../src/ui/widgets/prefix_widget.cpp" line="52"/>
         <source>Create a new prefix</source>
         <translation>Создать новый префикс</translation>
     </message>
     <message>
-        <location filename="../src/ui/widgets/prefix_widget.cpp" line="59"/>
+        <location filename="../src/ui/widgets/prefix_widget.cpp" line="62"/>
+        <source>Select path to prefix</source>
+        <translation>Выбрать путь до префикса</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/widgets/prefix_widget.cpp" line="72"/>
         <source>Configure</source>
         <translation>Настроить</translation>
     </message>
     <message>
-        <location filename="../src/ui/widgets/prefix_widget.cpp" line="64"/>
+        <location filename="../src/ui/widgets/prefix_widget.cpp" line="77"/>
         <source>Open prefix menu</source>
         <translation>Открыть меню префикса</translation>
     </message>
     <message>
-        <location filename="../src/ui/widgets/prefix_widget.cpp" line="71"/>
+        <location filename="../src/ui/widgets/prefix_widget.cpp" line="84"/>
         <source>Rename</source>
         <translation>Переименовать</translation>
     </message>
     <message>
-        <location filename="../src/ui/widgets/prefix_widget.cpp" line="187"/>
+        <location filename="../src/ui/widgets/prefix_widget.cpp" line="201"/>
         <source>Rename prefix</source>
         <translation>Переименовать префикс</translation>
     </message>
     <message>
-        <location filename="../src/ui/widgets/prefix_widget.cpp" line="187"/>
+        <location filename="../src/ui/widgets/prefix_widget.cpp" line="201"/>
         <source>New name:</source>
         <translation>Новое имя:</translation>
     </message>
     <message>
-        <location filename="../src/ui/widgets/prefix_widget.cpp" line="74"/>
+        <location filename="../src/ui/widgets/prefix_widget.cpp" line="234"/>
+        <source>Select prefix directory</source>
+        <translation>Выбрать директорию префикса</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/widgets/prefix_widget.cpp" line="87"/>
         <source>Tools</source>
         <translation>Инструменты</translation>
     </message>
     <message>
-        <location filename="../src/ui/widgets/prefix_widget.cpp" line="76"/>
+        <location filename="../src/ui/widgets/prefix_widget.cpp" line="39"/>
+        <source>Custom</source>
+        <translation>Свой</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/widgets/prefix_widget.cpp" line="89"/>
         <source>Install components</source>
         <translation>Установить компоненты</translation>
     </message>
     <message>
-        <location filename="../src/ui/widgets/prefix_widget.cpp" line="79"/>
+        <location filename="../src/ui/widgets/prefix_widget.cpp" line="92"/>
         <source>Wine settings</source>
         <translation>Настройки Wine</translation>
     </message>
     <message>
-        <location filename="../src/ui/widgets/prefix_widget.cpp" line="82"/>
+        <location filename="../src/ui/widgets/prefix_widget.cpp" line="95"/>
         <source>Explorer</source>
         <translation>Проводник</translation>
     </message>
     <message>
-        <location filename="../src/ui/widgets/prefix_widget.cpp" line="85"/>
+        <location filename="../src/ui/widgets/prefix_widget.cpp" line="98"/>
         <source>Registry</source>
         <translation>Реестр</translation>
     </message>
     <message>
-        <location filename="../src/ui/widgets/prefix_widget.cpp" line="88"/>
+        <location filename="../src/ui/widgets/prefix_widget.cpp" line="101"/>
         <source>Remove programs</source>
         <translation>Удаление программ</translation>
     </message>
     <message>
-        <location filename="../src/ui/widgets/prefix_widget.cpp" line="91"/>
+        <location filename="../src/ui/widgets/prefix_widget.cpp" line="104"/>
         <source>Open in files</source>
         <translation>Открыть в файлах</translation>
     </message>
     <message>
-        <location filename="../src/ui/widgets/prefix_widget.cpp" line="96"/>
+        <location filename="../src/ui/widgets/prefix_widget.cpp" line="109"/>
         <source>Manage</source>
         <translation>Управление</translation>
     </message>
     <message>
-        <location filename="../src/ui/widgets/prefix_widget.cpp" line="123"/>
-        <location filename="../src/ui/widgets/prefix_widget.cpp" line="133"/>
+        <location filename="../src/ui/widgets/prefix_widget.cpp" line="66"/>
+        <source>Path to the prefix</source>
+        <translation>Путь до префикса</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/widgets/prefix_widget.cpp" line="135"/>
+        <location filename="../src/ui/widgets/prefix_widget.cpp" line="141"/>
         <source>&lt;Select a program&gt;</source>
         <translation>&lt;Выберите программу&gt;</translation>
     </message>
     <message>
-        <location filename="../src/ui/widgets/prefix_widget.cpp" line="201"/>
+        <location filename="../src/ui/widgets/prefix_widget.cpp" line="215"/>
         <source>Opening error</source>
         <translation>Ошибка открытия</translation>
     </message>
     <message>
-        <location filename="../src/ui/widgets/prefix_widget.cpp" line="202"/>
+        <location filename="../src/ui/widgets/prefix_widget.cpp" line="216"/>
         <source>&quot;winetricks&quot; not found! Please install this package to open this window</source>
         <translation>&quot;winetricks&quot; не найден! Пожалуйста установите этот пакет для открытия этого окна</translation>
     </message>

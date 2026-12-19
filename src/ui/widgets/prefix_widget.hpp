@@ -23,6 +23,7 @@ private slots:
     void onPrefixRenameTriggered();
     void onPrefixComponentsTriggered();
     void onPrefixListTriggered();
+    void onBrowsePrefixPath();
 
 private:
     RunItem* m_runItem;
@@ -32,6 +33,8 @@ private:
     Line* m_createPrefixSeparator;
     QToolButton* m_prefixSettingsButton;
     QComboBox* m_prefixComboBox;
+    QLineEdit* m_customPrefixPathEdit;
+    QToolButton* m_browsePrefixPathButton;
     QAction* m_prefixRenameAction;
     QMenu* m_prefixToolsMenu;
     QAction* m_prefixOpenAction;

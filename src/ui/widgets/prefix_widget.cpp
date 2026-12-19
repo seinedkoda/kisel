@@ -1,6 +1,7 @@
 #include "prefix_widget.hpp"
 
 #include <QDesktopServices>
+#include <QFileDialog>
 #include <QHBoxLayout>
 #include <QInputDialog>
 #include <QLabel>
@@ -24,6 +25,8 @@ PrefixWidget::PrefixWidget(RunItem* runItem, QWidget* parent)
     , m_createPrefixSeparator(new Line(this, true))
     , m_prefixSettingsButton(new QToolButton(this))
     , m_prefixComboBox(new QComboBox(this))
+    , m_customPrefixPathEdit(new QLineEdit(this))
+    , m_browsePrefixPathButton(new QToolButton(this))
 {
     connect(m_runItem, &RunItem::prefixChanged, this, &PrefixWidget::onPrefixChanged);
 
@@ -33,10 +36,10 @@ PrefixWidget::PrefixWidget(RunItem* runItem, QWidget* parent)
     auto* prefixLabel = new QLabel(tr("Prefix"), this);
     layout->addWidget(prefixLabel);
 
-    m_prefixTypeComboBox->addItems({ tr("Shared"), tr("Individual"), tr("Portable") });
+    m_prefixTypeComboBox->addItems({ tr("Shared"), tr("Individual"), tr("Portable"), tr("Custom") });
     layout->addWidget(m_prefixTypeComboBox);
     connect(m_prefixTypeComboBox, &QComboBox::activated, this, [this](int indexType) {
-        m_runItem->setPrefixByType(static_cast<Prefix::StorageType>(indexType));
+        m_runItem->setPrefixByType(static_cast<AppSettings::PrefixType>(indexType));
     });
 
     auto* rowWidget = new QWidget(this);
@@ -54,6 +57,16 @@ PrefixWidget::PrefixWidget(RunItem* runItem, QWidget* parent)
 
     m_prefixComboBox->setModel(PREFIX_MODEL);
     rowLayout->addWidget(m_prefixComboBox);
+
+    m_browsePrefixPathButton->setIcon(QIcon::fromTheme("document-open"));
+    m_browsePrefixPathButton->setToolTip(tr("Select path to prefix"));
+    rowLayout->addWidget(m_browsePrefixPathButton);
+    connect(m_browsePrefixPathButton, &QToolButton::clicked, this, &PrefixWidget::onBrowsePrefixPath);
+
+    m_customPrefixPathEdit->setPlaceholderText(tr("Path to the prefix"));
+    m_customPrefixPathEdit->setText(APP_SETTINGS->getCustomPrefixPath());
+    m_customPrefixPathEdit->setDisabled(true);
+    rowLayout->addWidget(m_customPrefixPathEdit);
 
     m_prefixSettingsButton->setIcon(QIcon::fromTheme("configure"));
     m_prefixSettingsButton->setToolTip(tr("Configure"));
@@ -101,7 +114,7 @@ PrefixWidget::PrefixWidget(RunItem* runItem, QWidget* parent)
     onPrefixChanged(m_runItem->prefix());
 
     connect(m_prefixComboBox, &QComboBox::currentIndexChanged, this, [this](int index) {
-        if (index != -1) {
+        if (index != -1 && m_prefixTypeComboBox->currentIndex() != AppSettings::PrefixType::Custom) {
             m_runItem->setPrefixPath(PREFIX_MODEL->pathAtRow(index));
         }
     });
@@ -112,38 +125,39 @@ void PrefixWidget::onPrefixChanged(const Prefix& prefix)
     const QString prefixName = prefix.name();
     bool prefixIsValid = m_runItem->prefixIsValid();
     bool exeIsValid = m_runItem->exeIsValid();
-    Prefix::StorageType prefixType = m_runItem->prefixType();
+    AppSettings::PrefixType prefixType = m_runItem->prefixType();
+    bool isCustomPrefix = (prefixType == AppSettings::PrefixType::Custom);
+    bool isSharedPrefix = (prefixType == AppSettings::PrefixType::Shared);
 
     switch (prefixType) {
-    case Prefix::StorageType::Individual: {
-        m_prefixTypeComboBox->setCurrentIndex(Prefix::StorageType::Individual);
-        m_createPrefixButton->hide();
-        m_createPrefixSeparator->hide();
+    case AppSettings::PrefixType::Individual: {
         m_prefixComboBox->setCurrentIndex(-1);
         QString placeholderText = exeIsValid ? prefixName : tr("<Select a program>");
         m_prefixComboBox->setPlaceholderText(placeholderText);
-        m_prefixComboBox->setDisabled(true);
         break;
     }
-    case Prefix::StorageType::Portable: {
-        m_prefixTypeComboBox->setCurrentIndex(Prefix::StorageType::Portable);
-        m_createPrefixButton->hide();
-        m_createPrefixSeparator->hide();
+    case AppSettings::PrefixType::Portable: {
         m_prefixComboBox->setCurrentIndex(-1);
         QString placeholderText = exeIsValid ? AppSettings::PortablePrefixName : tr("<Select a program>");
         m_prefixComboBox->setPlaceholderText(placeholderText);
-        m_prefixComboBox->setDisabled(true);
+        break;
+    }
+    case AppSettings::PrefixType::Custom: {
+        m_customPrefixPathEdit->setText(APP_SETTINGS->getCustomPrefixPath());
         break;
     }
     default:
-        m_prefixTypeComboBox->setCurrentIndex(Prefix::StorageType::Shared);
-        m_createPrefixButton->show();
-        m_createPrefixSeparator->show();
         m_prefixComboBox->setCurrentText(prefixName);
         m_prefixComboBox->setPlaceholderText(QString());
-        m_prefixComboBox->setEnabled(true);
     }
 
+    m_prefixTypeComboBox->setCurrentIndex(prefixType);
+    m_prefixComboBox->setEnabled(isSharedPrefix);
+    m_prefixComboBox->setHidden(isCustomPrefix);
+    m_createPrefixButton->setVisible(isSharedPrefix);
+    m_createPrefixSeparator->setVisible(isSharedPrefix);
+    m_browsePrefixPathButton->setVisible(isCustomPrefix);
+    m_customPrefixPathEdit->setVisible(isCustomPrefix);
     m_prefixSettingsButton->setEnabled(prefixIsValid);
     m_prefixRenameAction->setEnabled(prefixIsValid);
     m_prefixToolsMenu->setEnabled(prefixIsValid);
@@ -211,4 +225,17 @@ void PrefixWidget::onPrefixListTriggered()
 {
     auto* prefixListDialog = new PrefixListDialog(this);
     prefixListDialog->exec();
+}
+
+void PrefixWidget::onBrowsePrefixPath()
+{
+    const QString prefixPath = QFileDialog::getExistingDirectory(
+        this,
+        tr("Select prefix directory"),
+        QDir::homePath(),
+        QFileDialog::ShowDirsOnly);
+    if (!prefixPath.isEmpty()) {
+        m_runItem->setPrefixPath(prefixPath);
+        m_customPrefixPathEdit->setText(prefixPath);
+    }
 }

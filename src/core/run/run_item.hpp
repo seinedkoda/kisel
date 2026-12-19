@@ -25,7 +25,7 @@ public:
     void setPrefixPath(const QString& path);
     [[nodiscard]] const Prefix& prefix() const;
     [[nodiscard]] QString prefixPath() const;
-    [[nodiscard]] Prefix::StorageType prefixType() const;
+    [[nodiscard]] AppSettings::PrefixType prefixType() const;
     [[nodiscard]] PrefixSettings* prefixSettings() const;
     [[nodiscard]] bool prefixIsValid() const;
     void setPreferredProton();
@@ -41,7 +41,7 @@ signals:
     void protonChanged(const kisel::Proton& prefix);
 
 public slots:
-    void setPrefixByType(kisel::Prefix::StorageType type);
+    void setPrefixByType(kisel::AppSettings::PrefixType type);
 
 private:
     ExecutableFile m_exeFile;

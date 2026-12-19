@@ -60,9 +60,16 @@ public:
     // 2 - Kisel-Papirus-Dark
     SETTING(int, IconThemeType, "iconThemeType", 0)
 
+    enum PrefixType {
+        Shared = 0,
+        Individual = 1,
+        Portable = 2,
+        Custom = 3,
+    };
+    SETTING(int, DefaultPrefixType, "prefixType", PrefixType::Shared)
     SETTING(QString, PrefixesPath, "prefixesDir", appPrefixesDir().path())
-    SETTING(int, DefaultPrefixType, "prefixType", Prefix::StorageType::Shared)
     SETTING(QString, DefaultSharedPrefixName, "defaultPrefixName", AppDefaultSharedPrefixName)
+    SETTING(QString, CustomPrefixPath, "customPrefixPath", QString())
     SETTING(bool, LibraryModeEnabled, "libraryMode", false);
     SETTING(bool, InstantRunEnabled, "instantRun", false)
     SETTING(bool, HideAfterRun, "hideAfterRun", true)
