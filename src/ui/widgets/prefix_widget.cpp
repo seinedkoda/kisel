@@ -159,7 +159,7 @@ void PrefixWidget::onPrefixChanged(const Prefix& prefix)
     m_browsePrefixPathButton->setVisible(isCustomPrefix);
     m_customPrefixPathEdit->setVisible(isCustomPrefix);
     m_prefixSettingsButton->setEnabled(prefixIsValid);
-    m_prefixRenameAction->setEnabled(prefixIsValid);
+    m_prefixRenameAction->setEnabled(isSharedPrefix);
     m_prefixToolsMenu->setEnabled(prefixIsValid);
     m_prefixOpenAction->setEnabled(prefixIsValid);
 
