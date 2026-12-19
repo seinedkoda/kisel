@@ -1,7 +1,7 @@
 #include "prefix_list_widget.hpp"
 
 #include <QDesktopServices>
-#include <QLabel>
+#include <QInputDialog>
 #include <QMenu>
 #include <QMessageBox>
 #include <QPushButton>
@@ -9,7 +9,7 @@
 
 #include "core/appsystem/app_system.hpp"
 #include "core/settings/app_settings.hpp"
-#include "ui/dialogs/prefixes/new_prefix_dialog.hpp"
+#include "ui/dialogs/prefixes/create_prefix_dialog.hpp"
 #include "ui/dialogs/prefixes/prefix_components_dialog.hpp"
 #include "ui/dialogs/settings/prefix_settings_dialog.hpp"
 
@@ -19,27 +19,20 @@ PrefixListWidget::PrefixListWidget(QWidget* parent)
     : QWidget(parent)
     , m_prefixListView(new QListView(this))
 {
-    setWindowTitle(tr("Prefixes"));
-    setAttribute(Qt::WA_DeleteOnClose);
-
     auto* layout = new QVBoxLayout(this);
-
-    if (parent == nullptr) {
-        auto* listLabel = new QLabel(tr("<h3>Prefixes</h3>"), this);
-        layout->addWidget(listLabel);
-    }
 
     m_prefixListView->setModel(PREFIX_MODEL);
     m_prefixListView->setContextMenuPolicy(Qt::CustomContextMenu);
     connect(m_prefixListView, &QListView::customContextMenuRequested, this, &PrefixListWidget::onContextMenuRequested);
     layout->addWidget(m_prefixListView);
 
-    auto* addNewButton = new QPushButton(QIcon::fromTheme("list-add"), tr("Add new"), this);
-    connect(addNewButton, &QPushButton::clicked, this, [this] {
-        auto* dialog = new NewPrefixDialog(this);
+    auto* createPrefixButton = new QPushButton(QIcon::fromTheme("list-add"), tr("Create new"), this);
+    connect(createPrefixButton, &QPushButton::clicked, this, [this] {
+        auto* dialog = new CreatePrefixDialog(this);
         dialog->exec();
+        dialog->deleteLater();
     });
-    layout->addWidget(addNewButton);
+    layout->addWidget(createPrefixButton);
 }
 
 void PrefixListWidget::onContextMenuRequested(const QPoint& pos)
@@ -54,6 +47,18 @@ void PrefixListWidget::onContextMenuRequested(const QPoint& pos)
     const QString prefixPath = prefix->path();
 
     QMenu menu(this);
+
+    QAction* renameAction = menu.addAction(QIcon::fromTheme("edit"), tr("Rename"));
+    connect(renameAction, &QAction::triggered, this, [this, prefix, index] {
+        bool ok = false;
+        QString newName = QInputDialog::getText(this,
+            tr("Rename prefix"), tr("New name:"),
+            QLineEdit::Normal,
+            prefix->name(), &ok);
+        if (ok) {
+            PREFIX_MODEL->renamePrefix(index, newName);
+        }
+    });
 
     QAction* settingsAction = menu.addAction(QIcon::fromTheme("configure"), tr("Configure"));
     connect(settingsAction, &QAction::triggered, this, [this, prefix] {

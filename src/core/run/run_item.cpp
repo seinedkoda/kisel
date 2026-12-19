@@ -101,10 +101,12 @@ void RunItem::setPrefixByType(kisel::Prefix::StorageType type)
 
 void RunItem::setPrefixPath(const QString& path)
 {
-    m_prefix.setPath(path);
-    m_prefixSettings->deleteLater();
-    m_prefixSettings = new PrefixSettings(m_prefix.settingsPath(), this);
-    emit prefixChanged(m_prefix);
+    if (m_prefix.path() != path) {
+        m_prefix.setPath(path);
+        m_prefixSettings->deleteLater();
+        m_prefixSettings = new PrefixSettings(m_prefix.settingsPath(), this);
+        emit prefixChanged(m_prefix);
+    }
 }
 
 const Prefix& RunItem::prefix() const

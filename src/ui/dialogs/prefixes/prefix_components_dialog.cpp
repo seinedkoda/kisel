@@ -24,7 +24,6 @@ PrefixComponentsDialog::PrefixComponentsDialog(const QString& prefixPath, QWidge
 {
     setWindowTitle(tr("Prefix components"));
     setAttribute(Qt::WA_DeleteOnClose);
-    setWindowModality(Qt::ApplicationModal);
 
     auto* layout = new QVBoxLayout(this);
 

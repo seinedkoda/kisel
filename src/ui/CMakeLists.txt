@@ -7,8 +7,8 @@ target_sources(kisel PRIVATE
     dialogs/about/about_app_dialog.hpp
     dialogs/compatibilitytools/new_proton_dialog.cpp
     dialogs/compatibilitytools/new_proton_dialog.hpp
-    dialogs/prefixes/new_prefix_dialog.cpp
-    dialogs/prefixes/new_prefix_dialog.hpp
+    dialogs/prefixes/create_prefix_dialog.cpp
+    dialogs/prefixes/create_prefix_dialog.hpp
     dialogs/prefixes/prefix_components_dialog.cpp
     dialogs/prefixes/prefix_components_dialog.hpp
     dialogs/settings/app_settings_dialog.cpp

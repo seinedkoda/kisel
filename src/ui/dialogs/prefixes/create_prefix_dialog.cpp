@@ -1,22 +1,20 @@
-#include "new_prefix_dialog.hpp"
+#include "create_prefix_dialog.hpp"
 
+#include <QDialogButtonBox>
 #include <QLabel>
 #include <QPushButton>
 #include <QVBoxLayout>
-#include <QDialogButtonBox>
 
 #include "core/appsystem/app_system.hpp"
 
 using namespace kisel;
 
-NewPrefixDialog::NewPrefixDialog(QWidget* parent)
+CreatePrefixDialog::CreatePrefixDialog(QWidget* parent)
     : QDialog(parent)
     , m_nameInput(new QLineEdit(this))
     , m_saveButton(new QPushButton(QIcon::fromTheme("document-save"), tr("Save"), this))
 {
     setWindowTitle(tr("Add new prefix"));
-    setAttribute(Qt::WA_DeleteOnClose);
-    setWindowModality(Qt::ApplicationModal);
     setMinimumWidth(400);
 
     auto* layout = new QVBoxLayout(this);
@@ -30,7 +28,7 @@ NewPrefixDialog::NewPrefixDialog(QWidget* parent)
     m_saveButton->setEnabled(false);
 
     auto* closeButton = new QPushButton(QIcon::fromTheme("window-close"), tr("Close"), this);
-    connect(closeButton, &QPushButton::clicked, this, &NewPrefixDialog::close);
+    connect(closeButton, &QPushButton::clicked, this, &CreatePrefixDialog::close);
 
     auto* buttonBox = new QDialogButtonBox(Qt::Horizontal);
     buttonBox->addButton(m_saveButton, QDialogButtonBox::AcceptRole);
@@ -42,11 +40,15 @@ NewPrefixDialog::NewPrefixDialog(QWidget* parent)
     });
 
     connect(m_saveButton, &QPushButton::clicked, this, [this] {
-        Prefix& prefix = PREFIX_MODEL->createFromName(m_nameInput->text());
-        prefix.makeMinimalFiles();
-        close();
+        m_createdPrefix = PREFIX_MODEL->createFromName(m_nameInput->text());
+        accept();
     });
 
     adjustSize();
     setFixedSize(size());
+}
+
+Prefix* CreatePrefixDialog::createdPrefix()
+{
+    return m_createdPrefix;
 }

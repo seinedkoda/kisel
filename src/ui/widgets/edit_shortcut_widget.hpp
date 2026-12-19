@@ -2,7 +2,6 @@
 
 #include <QComboBox>
 #include <QLineEdit>
-#include <QWidget>
 
 #include "core/run/run_item.hpp"
 #include "core/shortcuts/shortcut.hpp"
@@ -17,7 +16,6 @@ public:
     void apply();
 
 private slots:
-    void onPrefixChanged(const kisel::Prefix& prefix);
     void onExeIconSizeTriggered(QAction* action);
     void onCustomIconTriggered();
     void onDefaultIconTriggered();
@@ -38,7 +36,5 @@ private:
     QSize m_currentIconSize;
     QMenu* m_iconMenu;
     QComboBox* m_categoryComboBox;
-    QComboBox* m_prefixTypeComboBox;
-    QComboBox* m_prefixComboBox;
 };
 }

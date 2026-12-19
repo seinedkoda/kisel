@@ -22,7 +22,7 @@ void SharedPrefixModel::reload()
     const QStringList dirNameList = m_prefixesDir.entryList(QDir::Dirs | QDir::NoDotAndDotDot | QDir::Readable);
 
     for (const QString& dirName : dirNameList) {
-        createFromName(dirName);
+        addFromName(dirName);
     }
 
     if (m_prefixes.empty()) {
@@ -37,15 +37,58 @@ bool SharedPrefixModel::containsName(QStringView name)
     return std::ranges::any_of(m_prefixes, [&name](const QString& prefixName) { return prefixName == name; }, &Prefix::name);
 }
 
-Prefix& SharedPrefixModel::createFromName(const QString& prefixName)
+void SharedPrefixModel::addFromName(const QString& prefixName)
 {
     Prefix prefix(prefixPath(prefixName));
 
     int insertPos = rowCount();
     beginInsertRows(QModelIndex(), insertPos, insertPos);
+    m_prefixes.insert(m_prefixes.begin() + insertPos, std::move(prefix));
+    endInsertRows();
+}
+
+Prefix* SharedPrefixModel::createFromName(const QString& prefixName)
+{
+    Prefix prefix(prefixPath(prefixName));
+    if (!prefix.makeMinimalFiles()) {
+        return nullptr;
+    }
+
+    int insertPos = rowCount();
+    beginInsertRows(QModelIndex(), insertPos, insertPos);
     auto prefixIt = m_prefixes.insert(m_prefixes.begin() + insertPos, std::move(prefix));
     endInsertRows();
-    return *prefixIt;
+    return &*prefixIt;
+}
+
+QString SharedPrefixModel::renamePrefix(const QModelIndex& index, const QString& newName)
+{
+    const QString trimmed = newName.trimmed();
+    if (!isValidPrefixName(newName)) {
+        return { };
+    }
+
+    Prefix* prefix = prefixAtRow(index.row());
+
+    const QString newPath = QFileInfo(prefix->path()).dir().filePath(trimmed);
+    if (!QDir().rename(prefix->path(), newPath)) {
+        return { };
+    }
+
+    prefix->setPath(newPath);
+
+    emit dataChanged(index, index, { Qt::DisplayRole });
+    return newPath;
+}
+
+QModelIndex SharedPrefixModel::indexOf(const Prefix& prefix) const
+{
+    auto it = std::ranges::find(m_prefixes, prefix.path(), &Prefix::path);
+    if (it == m_prefixes.end()) {
+        return { };
+    }
+    int row = static_cast<int>(std::distance(m_prefixes.begin(), it));
+    return createIndex(row, 0);
 }
 
 QString SharedPrefixModel::pathAtRow(int row) const

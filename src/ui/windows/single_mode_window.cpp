@@ -9,20 +9,17 @@
 #include <QMessageBox>
 #include <QSizePolicy>
 #include <QVBoxLayout>
-#include <utility>
 
 #include "core/appsystem/app_system.hpp"
 #include "core/compatibilitytools/proton_model.hpp"
 #include "core/run/run_manager.hpp"
 #include "core/settings/app_settings.hpp"
 #include "ui/dialogs/about/about_app_dialog.hpp"
-#include "ui/dialogs/prefixes/prefix_components_dialog.hpp"
 #include "ui/dialogs/settings/app_settings_dialog.hpp"
-#include "ui/dialogs/settings/prefix_settings_dialog.hpp"
 #include "ui/dialogs/shortcuts/create_shortcuts_dialog.hpp"
-#include "ui/lists/prefix_list_widget.hpp"
 #include "ui/lists/proton_list_widget.hpp"
 #include "ui/primitives/line.hpp"
+#include "ui/widgets/prefix_widget.hpp"
 #include "ui/windows/library_window.hpp"
 
 using namespace Qt::StringLiterals;
@@ -41,11 +38,6 @@ SingleModeWindow::SingleModeWindow(QPointer<RunItem> runItem)
     , m_runStopButton(new QToolButton(this))
     , m_createShortcutButton(new QToolButton(this))
     , m_browseExePathButton(new QToolButton(this))
-    , m_prefixTypeComboBox(new QComboBox(this))
-    , m_prefixComboBox(new QComboBox(this))
-    , m_prefixSettingsButton(new QToolButton(this))
-    , m_prefixSettingsAction(new QAction(QIcon::fromTheme("configure"), tr("Configure"), this))
-    , m_prefixMenuButton(new QToolButton(this))
     , m_ctComboBox(new QComboBox(this))
     , m_ctListButton(new QToolButton(this))
 {
@@ -107,83 +99,34 @@ SingleModeWindow::SingleModeWindow(QPointer<RunItem> runItem)
     environmentGroupBox->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
     layout->addWidget(environmentGroupBox);
 
-    auto* environmentLayout = new QGridLayout(environmentGroupBox);
+    auto* environmentLayout = new QVBoxLayout(environmentGroupBox);
     environmentLayout->setAlignment(Qt::AlignTop);
 
-    auto* prefixLabel = new QLabel(tr("Prefix"), this);
-    environmentLayout->addWidget(prefixLabel, 0, 0);
+    auto* prefixWidget = new PrefixWidget(m_runItem, this);
+    environmentLayout->addWidget(prefixWidget);
+    connect(prefixWidget, &PrefixWidget::prefixPlatformChanged, this, &SingleModeWindow::onPrefixPlatformChanged);
 
-    auto* prefixTypeWidget = new QWidget(this);
-    environmentLayout->addWidget(prefixTypeWidget, 1, 0, 1, 3);
-
-    auto* prefixTypeLayout = new QHBoxLayout(prefixTypeWidget);
-    prefixTypeLayout->setContentsMargins(0, 0, 0, 0);
-
-    auto* prefixTypeLabel = new QLabel(tr("Type"), this);
-    prefixTypeLayout->addWidget(prefixTypeLabel);
-
-    m_prefixTypeComboBox->addItems({ tr("Shared"), tr("Individual"), tr("Portable") });
-    m_prefixTypeComboBox->setCurrentIndex(APP_SETTINGS->getDefaultPrefixType());
-    prefixTypeLayout->addWidget(m_prefixTypeComboBox, 1);
-    connect(m_prefixTypeComboBox, &QComboBox::activated, this, &SingleModeWindow::onPrefixTypeActivated);
-
-    m_prefixComboBox->setModel(PREFIX_MODEL);
-    environmentLayout->addWidget(m_prefixComboBox, 2, 0);
-    connect(m_prefixComboBox, &QComboBox::activated, this, &SingleModeWindow::onPrefixActivated);
-
-    m_prefixSettingsButton->setDefaultAction(m_prefixSettingsAction);
-    environmentLayout->addWidget(m_prefixSettingsButton, 2, 1);
-    connect(m_prefixSettingsAction, &QAction::triggered, this, &SingleModeWindow::onPrefixConfigureTriggered);
-
-    m_prefixMenuButton->setToolTip(tr("Open prefix menu"));
-    m_prefixMenuButton->setIcon(QIcon::fromTheme("open-menu-symbolic"));
-    m_prefixMenuButton->setPopupMode(QToolButton::InstantPopup);
-    environmentLayout->addWidget(m_prefixMenuButton, 2, 2);
-
-    auto* prefixMenu = new QMenu(m_prefixMenuButton);
-
-    m_prefixToolsMenu = prefixMenu->addMenu(QIcon::fromTheme("tools"), tr("Tools"));
-
-    m_prefixComponentsAction = m_prefixToolsMenu->addAction(QIcon::fromTheme("plugins"), tr("Install components"));
-    connect(m_prefixComponentsAction, &QAction::triggered, this, &SingleModeWindow::onPrefixComponentsTriggered);
-
-    auto* winecfgAction = m_prefixToolsMenu->addAction(QIcon::fromTheme("wine-symbolic"), tr("Wine settings"));
-    connect(winecfgAction, &QAction::triggered, this, [this] { RUN_MANAGER->startWineCfg(m_runItem->prefixPath()); });
-
-    auto* explorerAction = m_prefixToolsMenu->addAction(QIcon::fromTheme("document-open-folder"), tr("Explorer"));
-    connect(explorerAction, &QAction::triggered, this, [this] { RUN_MANAGER->startExplorer(m_runItem->prefixPath()); });
-
-    auto* regeditAction = m_prefixToolsMenu->addAction(QIcon::fromTheme("view-list-text"), tr("Registry"));
-    connect(regeditAction, &QAction::triggered, this, [this] { RUN_MANAGER->startRegedit(m_runItem->prefixPath()); });
-
-    auto* uninstallerAction = m_prefixToolsMenu->addAction(QIcon::fromTheme("entry-delete"), tr("Remove programs"));
-    connect(uninstallerAction, &QAction::triggered, this, [this] { RUN_MANAGER->startUninstaller(m_runItem->prefixPath()); });
-
-    m_prefixOpenAction = prefixMenu->addAction(QIcon::fromTheme("document-open-folder"), tr("Open in files"));
-    connect(m_prefixOpenAction, &QAction::triggered, this, [this] { QDesktopServices::openUrl(QUrl::fromLocalFile(m_runItem->prefixPath())); });
-
-    prefixMenu->addSeparator();
-
-    auto* openPrefixListAction = prefixMenu->addAction(QIcon::fromTheme("view-list-text"), tr("Manage"));
-    connect(openPrefixListAction, &QAction::triggered, this, &SingleModeWindow::onPrefixListTriggered);
-
-    m_prefixMenuButton->setMenu(prefixMenu);
-
-    environmentLayout->addWidget(new Line(this), 3, 0, 1, 3);
+    environmentLayout->addWidget(new Line(this));
 
     auto* ctLabel = new QLabel(tr("Compatibility tool"), this);
-    environmentLayout->addWidget(ctLabel, 4, 0, 1, 3);
+    environmentLayout->addWidget(ctLabel);
+
+    auto* ctWidget = new QWidget(this);
+    environmentLayout->addWidget(ctWidget);
+
+    auto* ctLayout = new QHBoxLayout(ctWidget);
+    ctLayout->setContentsMargins(0, 0, 0, 0);
 
     m_ctComboBox->setModel(PROTON_MODEL);
     m_ctComboBox->setPlaceholderText(tr("Install a new one →"));
     m_ctComboBox->setCurrentIndex(-1);
-    environmentLayout->addWidget(m_ctComboBox, 5, 0, 1, 2);
+    ctLayout->addWidget(m_ctComboBox);
     connect(PROTON_MODEL, &ProtonModel::rowsInserted, this, &SingleModeWindow::onProtonInstalled);
     connect(m_ctComboBox, &QComboBox::activated, this, &SingleModeWindow::onProtonActivated);
 
     m_ctListButton->setToolTip(tr("Open the Compatibility Tools window"));
     m_ctListButton->setIcon(QIcon::fromTheme("view-list-details"));
-    environmentLayout->addWidget(m_ctListButton, 5, 2);
+    ctLayout->addWidget(m_ctListButton);
     connect(m_ctListButton, &QToolButton::clicked, this, &SingleModeWindow::onProtonListClicked);
 
     auto* bottomWidget = new QWidget(this);
@@ -219,10 +162,10 @@ SingleModeWindow::SingleModeWindow(QPointer<RunItem> runItem)
     connect(RUN_MANAGER, &RunManager::runError, this, &SingleModeWindow::onRunError);
 
     connect(m_runItem, &RunItem::executableChanged, this, &SingleModeWindow::onExecutableChanged);
-    connect(m_runItem, &RunItem::prefixChanged, this, &SingleModeWindow::onPrefixChanged);
     connect(m_runItem, &RunItem::protonChanged, this, &SingleModeWindow::onProtonChanged);
 
     onExecutableChanged(m_runItem->exeFile());
+    onPrefixPlatformChanged(m_runItem->platformType());
 }
 
 void SingleModeWindow::onExecutableChanged(const kisel::ExecutableFile& exeFile)
@@ -245,44 +188,20 @@ void SingleModeWindow::onExecutableChanged(const kisel::ExecutableFile& exeFile)
     m_runItem->setPreferredPrefix();
 }
 
-void SingleModeWindow::onPrefixChanged(const Prefix& prefix)
+void SingleModeWindow::onPrefixPlatformChanged(kisel::PrefixSettings::Platform platform)
 {
-    const QString prefixName = prefix.name();
-    bool prefixIsValid = m_runItem->prefixIsValid();
-    bool exeIsValid = m_runItem->exeIsValid();
-    Prefix::StorageType type = m_runItem->prefixType();
+    if (platform == PrefixSettings::Wine) {
+        QString winePath = m_runItem->prefixSettings()->getWinePath();
+        if (winePath.isEmpty()) {
+            winePath = AppSettings::systemWinePath();
+        }
 
-    if (type == Prefix::StorageType::Individual) {
-        m_prefixTypeComboBox->setCurrentIndex(Prefix::StorageType::Individual);
-        QString placeholderText = exeIsValid ? prefixName : tr("<Select a program>");
-        m_prefixComboBox->setPlaceholderText(placeholderText);
-        m_prefixComboBox->setCurrentIndex(-1);
-        m_prefixComboBox->setDisabled(true);
-    } else if (type == Prefix::StorageType::Portable) {
-        m_prefixTypeComboBox->setCurrentIndex(Prefix::StorageType::Portable);
-        QString placeholderText = exeIsValid ? AppSettings::PortablePrefixName : tr("<Select a program>");
-        m_prefixComboBox->setPlaceholderText(placeholderText);
-        m_prefixComboBox->setCurrentIndex(-1);
-        m_prefixComboBox->setDisabled(true);
-    } else {
-        m_prefixTypeComboBox->setCurrentIndex(Prefix::StorageType::Shared);
-        m_prefixComboBox->setPlaceholderText(QString());
-        m_prefixComboBox->setCurrentText(prefixName);
-        m_prefixComboBox->setEnabled(true);
-    }
+        if (winePath.isEmpty()) {
+            m_ctComboBox->setPlaceholderText(tr("Wine not found!"));
+        } else {
+            m_ctComboBox->setPlaceholderText(QStringLiteral("Wine (%1)").arg(winePath));
+        }
 
-    m_prefixSettingsAction->setEnabled(prefixIsValid);
-    m_prefixToolsMenu->setEnabled(prefixIsValid);
-    m_prefixOpenAction->setEnabled(prefixIsValid);
-
-    onPrefixPlatformChanged();
-}
-
-void SingleModeWindow::onPrefixPlatformChanged()
-{
-    if (m_runItem->platformType() == PrefixSettings::Wine) {
-        const QString winePath = m_runItem->prefixSettings()->getWinePath();
-        m_ctComboBox->setPlaceholderText(QStringLiteral("Wine (%1)").arg(winePath.isEmpty() ? AppSettings::systemWinePath() : winePath));
         m_ctComboBox->setCurrentIndex(-1);
         m_ctComboBox->setDisabled(true);
     } else {
@@ -408,41 +327,6 @@ void SingleModeWindow::onCreateShortcutClicked()
     createShortcutsDialog->deleteLater();
 }
 
-void SingleModeWindow::onPrefixTypeActivated(int index)
-{
-    m_runItem->setPrefixByType(static_cast<Prefix::StorageType>(index));
-}
-
-void SingleModeWindow::onPrefixActivated(int index)
-{
-    m_runItem->setPrefixPath(PREFIX_MODEL->pathAtRow(index));
-}
-
-void SingleModeWindow::onPrefixConfigureTriggered()
-{
-    auto* prefixSettingsDialog = new PrefixSettingsDialog(m_runItem->prefix(), this);
-    prefixSettingsDialog->exec();
-    onPrefixPlatformChanged();
-}
-
-void SingleModeWindow::onPrefixComponentsTriggered()
-{
-    if (APP_SETTINGS->winetricksPath().isEmpty()) {
-        QMessageBox::critical(this, tr("Opening error"),
-            tr("\"winetricks\" not found! Please install this package to open this window"));
-        return;
-    }
-
-    auto* prefixComponentsDialog = new PrefixComponentsDialog(m_runItem->prefixPath(), this);
-    prefixComponentsDialog->exec();
-}
-
-void SingleModeWindow::onPrefixListTriggered()
-{
-    auto* prefixListWidget = new PrefixListWidget();
-    prefixListWidget->show();
-}
-
 void SingleModeWindow::onProtonActivated(int index)
 {
     m_runItem->setProtonPath(PROTON_MODEL->pathAtRow(index));
@@ -472,9 +356,15 @@ void SingleModeWindow::onLibraryModeTriggered()
 
 void SingleModeWindow::onAppSettingsClicked()
 {
+    auto oldPlatform = m_runItem->platformType();
+
     auto* appSettingsWindow = new AppSettingsDialog(this);
     appSettingsWindow->exec();
-    onPrefixPlatformChanged();
+
+    auto newPlatform = m_runItem->platformType();
+    if (oldPlatform != newPlatform) {
+        onPrefixPlatformChanged(newPlatform);
+    }
 }
 
 void SingleModeWindow::onAboutAppClicked()

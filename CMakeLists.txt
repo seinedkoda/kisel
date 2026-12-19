@@ -18,6 +18,8 @@ qt_standard_project_setup(I18N_TRANSLATED_LANGUAGES en ru)
 
 qt_add_executable(kisel
     src/main.cpp
+    src/ui/widgets/prefix_widget.hpp src/ui/widgets/prefix_widget.cpp
+    src/ui/dialogs/prefixes/prefix_list_dialog.hpp src/ui/dialogs/prefixes/prefix_list_dialog.cpp
 )
 
 target_include_directories(kisel

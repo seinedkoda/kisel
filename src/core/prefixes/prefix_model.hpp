@@ -17,7 +17,9 @@ public:
 
     void reload();
     bool containsName(QStringView name);
-    Prefix& createFromName(const QString& prefixName);
+    Prefix* createFromName(const QString& prefixName);
+    QString renamePrefix(const QModelIndex& index, const QString& newName);
+    [[nodiscard]] QModelIndex indexOf(const Prefix& prefix) const;
     [[nodiscard]] QString pathAtRow(int row) const;
     [[nodiscard]] QString prefixPath(const QString& name) const;
     [[nodiscard]] QString defaultPrefixPath() const;
@@ -26,6 +28,8 @@ public:
     bool isValidPrefixName(QStringView name);
 
 private:
+    void addFromName(const QString& prefixName);
+
     std::vector<Prefix> m_prefixes;
     QDir m_prefixesDir;
 };

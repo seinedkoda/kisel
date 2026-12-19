@@ -7,8 +7,8 @@
 #include <QToolButton>
 #include <QVBoxLayout>
 
-#include "core/appsystem/app_system.hpp"
 #include "ui/primitives/line.hpp"
+#include "ui/widgets/prefix_widget.hpp"
 
 using namespace Qt::StringLiterals;
 using namespace kisel;
@@ -23,11 +23,8 @@ EditShortcutWidget::EditShortcutWidget(Shortcut* shortcut, QWidget* parent)
     , m_fixedIconSize(64, 64)
     , m_iconMenu(new QMenu(this))
     , m_categoryComboBox(new QComboBox(this))
-    , m_prefixTypeComboBox(new QComboBox(this))
-    , m_prefixComboBox(new QComboBox(this))
 {
     m_runItem->setExecutablePath(m_shortcut->exeFilePath());
-    connect(m_runItem, &RunItem::prefixChanged, this, &EditShortcutWidget::onPrefixChanged);
 
     setupUi();
 
@@ -73,7 +70,7 @@ void EditShortcutWidget::setupUi()
 
     appearanceLayout->addWidget(m_iconToolButton);
     m_iconToolButton->setIconSize(QSize(64, 64));
-    m_iconToolButton->setPopupMode(QToolButton::MenuButtonPopup);
+    m_iconToolButton->setPopupMode(QToolButton::InstantPopup);
     m_iconToolButton->setMenu(m_iconMenu);
 
     // First come icons of various sizes from the executable file
@@ -141,21 +138,8 @@ void EditShortcutWidget::setupUi()
 
     layout->addWidget(new Line(this));
 
-    auto* prefixLabel = new QLabel(tr("Prefix"), this);
-    layout->addWidget(prefixLabel);
-
-    layout->addWidget(m_prefixTypeComboBox);
-    m_prefixTypeComboBox->addItems({ tr("Shared"), tr("Individual"), tr("Portable") });
-    connect(m_prefixTypeComboBox, &QComboBox::currentIndexChanged, this, [this](int indexType) {
-        m_runItem->setPrefixByType(static_cast<Prefix::StorageType>(indexType));
-    });
-
-    layout->addWidget(m_prefixComboBox);
-    m_prefixComboBox->setModel(PREFIX_MODEL);
-    connect(m_prefixComboBox, &QComboBox::activated, this, [this](int index) {
-        QString prefixPath = PREFIX_MODEL->pathAtRow(index);
-        m_runItem->setPrefixPath(prefixPath);
-    });
+    auto* prefixWidget = new PrefixWidget(m_runItem, this);
+    layout->addWidget(prefixWidget);
 }
 
 void EditShortcutWidget::updateIconSizes(const QIcon& icon)
@@ -168,32 +152,6 @@ void EditShortcutWidget::updateIconSizes(const QIcon& icon)
 
     if (!m_iconSizes.isEmpty()) {
         m_currentIconSize = m_iconSizes.first();
-    }
-}
-
-void EditShortcutWidget::onPrefixChanged(const Prefix& prefix)
-{
-    const QString prefixName = prefix.name();
-    Prefix::StorageType type = m_runItem->prefixType();
-
-    switch (type) {
-    case Prefix::StorageType::Individual:
-        m_prefixTypeComboBox->setCurrentIndex(Prefix::StorageType::Individual);
-        m_prefixComboBox->setPlaceholderText(prefixName);
-        m_prefixComboBox->setCurrentIndex(-1);
-        m_prefixComboBox->setDisabled(true);
-        break;
-    case Prefix::StorageType::Portable:
-        m_prefixTypeComboBox->setCurrentIndex(Prefix::StorageType::Portable);
-        m_prefixComboBox->setPlaceholderText(AppSettings::PortablePrefixName);
-        m_prefixComboBox->setCurrentIndex(-1);
-        m_prefixComboBox->setDisabled(true);
-        break;
-    default:
-        m_prefixTypeComboBox->setCurrentIndex(Prefix::StorageType::Shared);
-        m_prefixComboBox->setPlaceholderText(QString());
-        m_prefixComboBox->setCurrentText(prefixName);
-        m_prefixComboBox->setEnabled(true);
     }
 }
 
