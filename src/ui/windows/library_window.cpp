@@ -141,6 +141,7 @@ LibraryWindow::LibraryWindow(QPointer<RunItem> runItem)
         } else {
             listModeAction->trigger();
         }
+        APP_SETTINGS->setLibraryViewMode(m_listView->viewMode());
     });
 
     viewOptionsMenu->addSeparator();
@@ -164,7 +165,9 @@ LibraryWindow::LibraryWindow(QPointer<RunItem> runItem)
     size64Action->setData(64);
 
     connect(sizeGroup, &QActionGroup::triggered, this, [this](QAction* action) {
-        applyViewOptions(m_listView->viewMode(), action->data().toInt());
+        int iconExtent = action->data().toInt();
+        applyViewOptions(m_listView->viewMode(), iconExtent);
+        APP_SETTINGS->setLibraryIconSize(iconExtent);
     });
 
     auto* listViewButton = new QToolButton(this);
@@ -217,20 +220,17 @@ LibraryWindow::LibraryWindow(QPointer<RunItem> runItem)
     connect(m_listView, &QListView::customContextMenuRequested, this, &LibraryWindow::onContextMenuRequested);
     connect(m_listView->selectionModel(), &QItemSelectionModel::currentChanged, this, &LibraryWindow::onCurrentChanged);
     connect(m_listView, &QListView::activated, this, [this](const QModelIndex& index) {
-        if (m_listView->model()->rowCount(index) > 0) {
-            navigateTo(index);
-        } else {
+        auto* node = SHORTCUT_MODEL->node(index);
+        if (node->type() == ShortcutNode::Type::Shortcut) {
             onRun();
+        } else {
+            navigateTo(index);
         }
     });
 
     m_viewStack->addWidget(m_listView);
     m_viewStack->addWidget(m_searchView);
     layout->addWidget(m_viewStack);
-
-    // Default view mode
-    size32Action->trigger();
-    listModeAction->trigger();
 
     auto* bottomWidget = new QWidget(this);
     layout->addWidget(bottomWidget);
@@ -300,6 +300,8 @@ LibraryWindow::LibraryWindow(QPointer<RunItem> runItem)
     connect(RUN_MANAGER, &RunManager::processStarted, this, &LibraryWindow::onProcessStarted);
     connect(RUN_MANAGER, &RunManager::processFinished, this, &LibraryWindow::onProcessFinished);
     connect(RUN_MANAGER, &RunManager::runError, this, &LibraryWindow::onRunError);
+
+    applyViewOptions(static_cast<QListView::ViewMode>(APP_SETTINGS->getLibraryViewMode()), APP_SETTINGS->getLibraryIconSize());
 
     navigateTo(SHORTCUT_MODEL->libraryIndex(), false);
 

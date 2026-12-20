@@ -5,7 +5,6 @@
 #include <QTranslator>
 #include <QVersionNumber>
 
-#include "core/prefixes/prefix.hpp"
 #include "core/settings/base_settings.hpp"
 
 namespace kisel {
@@ -70,7 +69,9 @@ public:
     SETTING(QString, PrefixesPath, "prefixesDir", appPrefixesDir().path())
     SETTING(QString, DefaultSharedPrefixName, "defaultPrefixName", AppDefaultSharedPrefixName)
     SETTING(QString, CustomPrefixPath, "customPrefixPath", QString())
-    SETTING(bool, LibraryModeEnabled, "libraryMode", false);
+    SETTING(bool, LibraryModeEnabled, "libraryMode", false)
+    SETTING(int, LibraryViewMode, "libraryViewMode", 0)
+    SETTING(int, LibraryIconSize, "libraryIconSize", 32)
     SETTING(bool, InstantRunEnabled, "instantRun", false)
     SETTING(bool, HideAfterRun, "hideAfterRun", true)
     SETTING(bool, UseSystemUMU, "useSystemUmu", false)
