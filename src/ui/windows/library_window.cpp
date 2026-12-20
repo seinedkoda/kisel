@@ -643,6 +643,9 @@ void LibraryWindow::onRunError(const QUuid& taskId, kisel::RunManager::RunError 
     case RunManager::RunError::UmuNotFound:
         QMessageBox::critical(this, errorTitle, tr("\"umu-run\" not found"));
         break;
+    case RunManager::RunError::WineNotFound:
+        QMessageBox::critical(this, errorTitle, tr("\"wine\" not found"));
+        break;
     case RunManager::RunError::WinetricksNotFound:
         QMessageBox::critical(this, errorTitle, tr("\"winetricks\" not found. Please install this package and try again"));
         break;

@@ -79,7 +79,7 @@ QUuid RunManager::startExe(const RunItem& runItem)
 
 void RunManager::showError(const QUuid& taskId, kisel::RunManager::RunError error, const QString& errorText)
 {
-    qCritical().nospace() << "Run error[" << error << "]: " << errorText;
+    qCritical().nospace() << "Run error, code " << error << ". Error text: " << errorText;
 
     // Process asynchronously after receiving the taskId
     QTimer::singleShot(0, this, [this, taskId, error, errorText] {

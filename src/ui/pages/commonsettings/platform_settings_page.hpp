@@ -19,6 +19,7 @@ private slots:
 
 private:
     static const QStringList& storeList();
+    static bool hasHostSpawnPermission();
 
     BaseSettings* m_settings;
     bool m_isGlobalSettings;

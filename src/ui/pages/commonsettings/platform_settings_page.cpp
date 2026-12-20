@@ -7,6 +7,7 @@
 #include <QFileDialog>
 #include <QGuiApplication>
 #include <QLabel>
+#include <QProcess>
 #include <QToolButton>
 #include <QVBoxLayout>
 
@@ -46,7 +47,7 @@ PlatformSettingsPage::PlatformSettingsPage(BaseSettings* settings, QWidget* pare
     platformComboBox->setCurrentIndex(m_settings->getPlatformType());
     platformLayout->addWidget(platformComboBox);
     connect(platformComboBox, &QComboBox::activated, this, [this](int index) {
-        m_settings->setPlatformType(static_cast<BaseSettings::Platform>(index));
+        m_settings->setPlatformType(index);
         m_steamFlatpakWarningLabel->setVisible(index == BaseSettings::Steam && APP_SETTINGS->isFlatpak());
         m_tabWidget->setCurrentIndex(index);
     });
@@ -55,8 +56,8 @@ PlatformSettingsPage::PlatformSettingsPage(BaseSettings* settings, QWidget* pare
     QPalette steamFlatpakWarningPalette = m_steamFlatpakWarningLabel->palette();
     steamFlatpakWarningPalette.setColor(QPalette::WindowText, Qt::yellow);
     m_steamFlatpakWarningLabel->setPalette(steamFlatpakWarningPalette);
-    m_steamFlatpakWarningLabel->setVisible(APP_SETTINGS->isFlatpak());
     layout->addWidget(m_steamFlatpakWarningLabel);
+    m_steamFlatpakWarningLabel->setVisible(platformComboBox->currentIndex() == BaseSettings::Steam && APP_SETTINGS->isFlatpak());
 
     layout->addWidget(new Line(this));
 
@@ -192,30 +193,32 @@ PlatformSettingsPage::PlatformSettingsPage(BaseSettings* settings, QWidget* pare
             m_settings->setDisableProtonSandbox(checked);
         });
 
-        auto* flatpakPermissionLabel = new QLabel(tr("Permission is required, run the command below once:"), this);
-        flatpakPermissionLabel->setWordWrap(true);
-        flatpakPermissionLabel->setPalette(dangerPalette);
-        steamLayout->addWidget(flatpakPermissionLabel);
+        if (!hasHostSpawnPermission()) {
+            auto* flatpakPermissionLabel = new QLabel(tr("Permission is required, run the command below once:"), this);
+            flatpakPermissionLabel->setWordWrap(true);
+            flatpakPermissionLabel->setPalette(dangerPalette);
+            steamLayout->addWidget(flatpakPermissionLabel);
 
-        auto* flatpakPermissionWidget = new QWidget(this);
-        steamLayout->addWidget(flatpakPermissionWidget);
+            auto* flatpakPermissionWidget = new QWidget(this);
+            steamLayout->addWidget(flatpakPermissionWidget);
 
-        auto* flatpakPermissionLayout = new QHBoxLayout(flatpakPermissionWidget);
-        flatpakPermissionLayout->setContentsMargins(0, 0, 0, 0);
+            auto* flatpakPermissionLayout = new QHBoxLayout(flatpakPermissionWidget);
+            flatpakPermissionLayout->setContentsMargins(0, 0, 0, 0);
 
-        auto* flatpakPermissionTextLine = new QLineEdit("flatpak override --user --talk-name=org.freedesktop.Flatpak io.github.seinedkoda.kisel"_L1, this);
-        flatpakPermissionTextLine->setCursorPosition(0);
-        flatpakPermissionTextLine->setReadOnly(true);
-        flatpakPermissionTextLine->setPalette(dangerPalette);
-        flatpakPermissionLayout->addWidget(flatpakPermissionTextLine);
+            auto* flatpakPermissionTextLine = new QLineEdit("flatpak override --user --talk-name=org.freedesktop.Flatpak io.github.seinedkoda.kisel"_L1, this);
+            flatpakPermissionTextLine->setCursorPosition(0);
+            flatpakPermissionTextLine->setReadOnly(true);
+            flatpakPermissionTextLine->setPalette(dangerPalette);
+            flatpakPermissionLayout->addWidget(flatpakPermissionTextLine);
 
-        auto* commandCopyButton = new QToolButton(this);
-        commandCopyButton->setIcon(QIcon::fromTheme("edit-copy"));
-        commandCopyButton->setToolTip(tr("Copy command"));
-        connect(commandCopyButton, &QToolButton::clicked, this, [flatpakPermissionTextLine] {
-            QGuiApplication::clipboard()->setText(flatpakPermissionTextLine->text());
-        });
-        flatpakPermissionLayout->addWidget(commandCopyButton);
+            auto* commandCopyButton = new QToolButton(this);
+            commandCopyButton->setIcon(QIcon::fromTheme("edit-copy"));
+            commandCopyButton->setToolTip(tr("Copy command"));
+            connect(commandCopyButton, &QToolButton::clicked, this, [flatpakPermissionTextLine] {
+                QGuiApplication::clipboard()->setText(flatpakPermissionTextLine->text());
+            });
+            flatpakPermissionLayout->addWidget(commandCopyButton);
+        }
     }
 
     auto* wineWidget = new QWidget(this);
@@ -288,4 +291,17 @@ const QStringList& PlatformSettingsPage::storeList()
     };
 
     return list;
+}
+
+bool PlatformSettingsPage::hasHostSpawnPermission()
+{
+    QProcess process;
+    process.start("flatpak-spawn"_L1, { "--host"_L1, "true"_L1 });
+
+    if (!process.waitForFinished(3000)) {
+        process.kill();
+        return false;
+    }
+
+    return process.exitCode() == 0 && process.exitStatus() == QProcess::NormalExit;
 }
