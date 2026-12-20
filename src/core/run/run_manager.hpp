@@ -72,7 +72,11 @@ private:
         PrefixSettings* prefixSettings);
     bool setupProton(const QUuid& taskId, const Proton& proton, PrefixSettings* prefixSettings);
     static QProcessEnvironment buildCommonEnv(const Prefix& prefix, const PrefixSettings* prefixSettings);
-    static void setupUmuEnv(QProcessEnvironment& env, const PrefixSettings* prefixSettings, const Proton& proton);
+    static void setupUmuEnv(
+        QProcessEnvironment& env,
+        const PrefixSettings* prefixSettings,
+        const Proton& proton,
+        const QString& gameId);
     static void setupProtonEnv(
         QProcessEnvironment& env,
         const ExecutableFile& exeFile,

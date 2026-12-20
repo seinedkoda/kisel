@@ -124,7 +124,17 @@ QStringList RunManager::buildUmuCommand(
         return { };
     }
 
-    setupUmuEnv(env, prefixSettings, proton);
+    QString gameId = prefixSettings->getGameId();
+    if (gameId.isEmpty()) {
+        const QString steamAppId = exeFile.getSteamAppIdFromFile();
+        if (steamAppId.isEmpty()) {
+            gameId = QStringLiteral("umu-%1").arg(exeFile.cleanName());
+        } else {
+            gameId = QStringLiteral("umu-%1").arg(steamAppId);
+        }
+    }
+
+    setupUmuEnv(env, prefixSettings, proton, gameId);
 
     QStringList commandParts { umuPath };
 
@@ -237,10 +247,14 @@ QProcessEnvironment RunManager::buildCommonEnv(const Prefix& prefix, const Prefi
     return env;
 }
 
-void RunManager::setupUmuEnv(QProcessEnvironment& env, const PrefixSettings* prefixSettings, const Proton& proton)
+void RunManager::setupUmuEnv(
+    QProcessEnvironment& env,
+    const PrefixSettings* prefixSettings,
+    const Proton& proton,
+    const QString& gameId)
 {
+    env.insert("GAMEID"_L1, gameId);
     env.insert("PROTONPATH"_L1, proton.path());
-    env.insert("GAMEID"_L1, prefixSettings->getGameId());
     env.insert("STORE"_L1, prefixSettings->getStore());
     env.insert("UMU_RUNTIME_UPDATE"_L1, APP_SETTINGS->getRuntimeAutoUpdate() ? Y : N);
     env.insert("UMU_USE_STEAM"_L1, prefixSettings->getSteamEnvEnabled() ? Y : N);
@@ -270,16 +284,15 @@ void RunManager::setupProtonEnv(
 
         // The LD_PRELOAD does nothing if the vulkan layer is not enabled with this
         env.insert("ENABLE_VK_LAYER_VALVE_steam_overlay_1"_L1, "1"_L1);
+    }
 
-        // Steam overlay requires a non empty value on SteamGameId
-        // If steam_appid.txt exists use it otherwise 480 (Spacewar)
-        QFileInfo exeFileInfo(exeFile.path());
-        QFile steamAppId(exeFileInfo.dir().filePath("steam_appid.txt"_L1));
-        if (steamAppId.open(QIODevice::ReadOnly)) {
-            env.insert("SteamGameId"_L1, steamAppId.readAll().trimmed());
-        } else {
-            env.insert("SteamGameId"_L1, "480"_L1);
-        }
+    // Steam overlay requires a non empty value on SteamGameId
+    // If steam_appid.txt exists use it otherwise 480 (Spacewar)
+    QString steamAppId = exeFile.getSteamAppIdFromFile();
+    if (steamAppId.isEmpty()) {
+        env.insert("SteamGameId"_L1, "480"_L1);
+    } else {
+        env.insert("SteamGameId"_L1, steamAppId);
     }
 
     if (prefixSettings->getOnlineFixEnabled()) {
@@ -478,7 +491,7 @@ QUuid RunManager::startWinetricks(const QString& prefixPath, const QStringList& 
             return { };
         }
 
-        setupUmuEnv(env, prefixSettings, proton);
+        setupUmuEnv(env, prefixSettings, proton, prefixSettings->getGameId());
 
         // Don't use pure winetricks!
         runnerCommandParts << umuPath << "winetricks"_L1 << args;

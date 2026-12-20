@@ -22,12 +22,12 @@
 <context>
     <name>executablefile</name>
     <message>
-        <location filename="../src/core/executablefile/executable_file.cpp" line="221"/>
+        <location filename="../src/core/executablefile/executable_file.cpp" line="229"/>
         <source>Select the executable file</source>
         <translation>Выберите исполняемый файл</translation>
     </message>
     <message>
-        <location filename="../src/core/executablefile/executable_file.cpp" line="223"/>
+        <location filename="../src/core/executablefile/executable_file.cpp" line="231"/>
         <source>Executable files (*.exe *.msi *.bat);;All files (*.*)</source>
         <translation>Исполняемыеф файлы (*.exe *.msi *.bat);;Все файлы (*.*)</translation>
     </message>
@@ -433,107 +433,107 @@ Priority:
 <context>
     <name>kisel::EditShortcutWidget</name>
     <message>
-        <location filename="../src/ui/widgets/edit_shortcut_widget.cpp" line="89"/>
+        <location filename="../src/ui/widgets/edit_shortcut_widget.cpp" line="90"/>
         <source>Custom...</source>
         <translation>Своё...</translation>
     </message>
     <message>
-        <location filename="../src/ui/widgets/edit_shortcut_widget.cpp" line="92"/>
+        <location filename="../src/ui/widgets/edit_shortcut_widget.cpp" line="93"/>
         <source>Default icon</source>
         <translation>Значок по умолчанию</translation>
     </message>
     <message>
-        <location filename="../src/ui/widgets/edit_shortcut_widget.cpp" line="113"/>
+        <location filename="../src/ui/widgets/edit_shortcut_widget.cpp" line="114"/>
         <source>Shortcut name</source>
         <translation>Имя ярлыка</translation>
     </message>
     <message>
-        <location filename="../src/ui/widgets/edit_shortcut_widget.cpp" line="125"/>
+        <location filename="../src/ui/widgets/edit_shortcut_widget.cpp" line="126"/>
         <source>Category</source>
         <translation>Категория</translation>
     </message>
     <message>
-        <location filename="../src/ui/widgets/edit_shortcut_widget.cpp" line="169"/>
+        <location filename="../src/ui/widgets/edit_shortcut_widget.cpp" line="170"/>
         <source>Select an icon file</source>
         <translation>Выбрать значок из файла</translation>
     </message>
     <message>
-        <location filename="../src/ui/widgets/edit_shortcut_widget.cpp" line="171"/>
+        <location filename="../src/ui/widgets/edit_shortcut_widget.cpp" line="172"/>
         <source>Icon files (*.png *.ico *.svg *.xpm *.jpg *.jpeg);;All files (*)</source>
         <translation>Файлы значков (*.png *.ico *.svg *.xpm *.jpg *.jpeg);;Все файлы (*)</translation>
     </message>
     <message>
-        <location filename="../src/ui/widgets/edit_shortcut_widget.cpp" line="191"/>
+        <location filename="../src/ui/widgets/edit_shortcut_widget.cpp" line="192"/>
         <source>Other</source>
         <translation>Прочее</translation>
     </message>
     <message>
-        <location filename="../src/ui/widgets/edit_shortcut_widget.cpp" line="192"/>
+        <location filename="../src/ui/widgets/edit_shortcut_widget.cpp" line="193"/>
         <source>AudioVideo</source>
         <translation>Мультимедиа</translation>
     </message>
     <message>
-        <location filename="../src/ui/widgets/edit_shortcut_widget.cpp" line="193"/>
+        <location filename="../src/ui/widgets/edit_shortcut_widget.cpp" line="194"/>
         <source>Audio</source>
         <translation>Аудио</translation>
     </message>
     <message>
-        <location filename="../src/ui/widgets/edit_shortcut_widget.cpp" line="194"/>
+        <location filename="../src/ui/widgets/edit_shortcut_widget.cpp" line="195"/>
         <source>Video</source>
         <translation>Видео</translation>
     </message>
     <message>
-        <location filename="../src/ui/widgets/edit_shortcut_widget.cpp" line="195"/>
+        <location filename="../src/ui/widgets/edit_shortcut_widget.cpp" line="196"/>
         <source>Development</source>
         <translation>Разработка</translation>
     </message>
     <message>
-        <location filename="../src/ui/widgets/edit_shortcut_widget.cpp" line="196"/>
+        <location filename="../src/ui/widgets/edit_shortcut_widget.cpp" line="197"/>
         <source>Education</source>
         <translation>Образование</translation>
     </message>
     <message>
-        <location filename="../src/ui/widgets/edit_shortcut_widget.cpp" line="197"/>
+        <location filename="../src/ui/widgets/edit_shortcut_widget.cpp" line="198"/>
         <source>HealthFitness</source>
         <translation>Здоровье</translation>
     </message>
     <message>
-        <location filename="../src/ui/widgets/edit_shortcut_widget.cpp" line="198"/>
+        <location filename="../src/ui/widgets/edit_shortcut_widget.cpp" line="199"/>
         <source>Game</source>
         <translation>Игры</translation>
     </message>
     <message>
-        <location filename="../src/ui/widgets/edit_shortcut_widget.cpp" line="199"/>
+        <location filename="../src/ui/widgets/edit_shortcut_widget.cpp" line="200"/>
         <source>Graphics</source>
         <translation>Графика</translation>
     </message>
     <message>
-        <location filename="../src/ui/widgets/edit_shortcut_widget.cpp" line="200"/>
+        <location filename="../src/ui/widgets/edit_shortcut_widget.cpp" line="201"/>
         <source>Network</source>
         <translation>Интернет</translation>
     </message>
     <message>
-        <location filename="../src/ui/widgets/edit_shortcut_widget.cpp" line="201"/>
+        <location filename="../src/ui/widgets/edit_shortcut_widget.cpp" line="202"/>
         <source>Office</source>
         <translation>Офис</translation>
     </message>
     <message>
-        <location filename="../src/ui/widgets/edit_shortcut_widget.cpp" line="202"/>
+        <location filename="../src/ui/widgets/edit_shortcut_widget.cpp" line="203"/>
         <source>Science</source>
         <translation>Наука</translation>
     </message>
     <message>
-        <location filename="../src/ui/widgets/edit_shortcut_widget.cpp" line="203"/>
+        <location filename="../src/ui/widgets/edit_shortcut_widget.cpp" line="204"/>
         <source>Settings</source>
         <translation>Настройки</translation>
     </message>
     <message>
-        <location filename="../src/ui/widgets/edit_shortcut_widget.cpp" line="204"/>
+        <location filename="../src/ui/widgets/edit_shortcut_widget.cpp" line="205"/>
         <source>System</source>
         <translation>Система</translation>
     </message>
     <message>
-        <location filename="../src/ui/widgets/edit_shortcut_widget.cpp" line="205"/>
+        <location filename="../src/ui/widgets/edit_shortcut_widget.cpp" line="206"/>
         <source>Utility</source>
         <translation>Служебные</translation>
     </message>
@@ -782,7 +782,7 @@ Priority:
     <message>
         <location filename="../src/ui/windows/library_window.cpp" line="649"/>
         <source>&quot;wine&quot; not found</source>
-        <translation type="unfinished"></translation>
+        <translation>&quot;wine&quot; не найден</translation>
     </message>
     <message>
         <location filename="../src/ui/windows/library_window.cpp" line="652"/>
@@ -1529,17 +1529,17 @@ Priority:
 <context>
     <name>kisel::RunManager</name>
     <message>
-        <location filename="../src/core/run/run_manager.cpp" line="432"/>
+        <location filename="../src/core/run/run_manager.cpp" line="445"/>
         <source>Updating the component list</source>
         <translation>Обновление списка компонентов</translation>
     </message>
     <message>
-        <location filename="../src/core/run/run_manager.cpp" line="437"/>
+        <location filename="../src/core/run/run_manager.cpp" line="450"/>
         <source>Updating the list of installed components</source>
         <translation>Обновление списка установленных компонентов</translation>
     </message>
     <message>
-        <location filename="../src/core/run/run_manager.cpp" line="442"/>
+        <location filename="../src/core/run/run_manager.cpp" line="455"/>
         <source>Installing components</source>
         <translation>Установка компонентов</translation>
     </message>
@@ -1879,7 +1879,7 @@ Priority:
     <message>
         <location filename="../src/ui/windows/single_mode_window.cpp" line="283"/>
         <source>&quot;wine&quot; not found</source>
-        <translation type="unfinished"></translation>
+        <translation>&quot;wine&quot; не найден</translation>
     </message>
     <message>
         <location filename="../src/ui/windows/single_mode_window.cpp" line="286"/>

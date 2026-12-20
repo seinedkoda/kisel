@@ -3,6 +3,8 @@
 #include <QFileInfo>
 #include <QIcon>
 
+#include "core/settings/prefix_settings.hpp"
+
 namespace kisel {
 class Shortcut {
 public:
@@ -24,6 +26,7 @@ public:
     [[nodiscard]] QString iconPath() const;
     [[nodiscard]] const QIcon& icon() const;
     bool save();
+    void setWmClass(PrefixSettings* prefixSettings);
 
 private:
     bool parseExecValue(QStringView value);
@@ -35,6 +38,7 @@ private:
     QString m_exeFilePath;
     QString m_category;
     QString m_iconPath;
+    QString m_wmClass;
     QIcon m_icon;
 };
 }

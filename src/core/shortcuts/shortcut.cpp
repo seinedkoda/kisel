@@ -4,6 +4,7 @@
 #include <QSaveFile>
 #include <QStandardPaths>
 
+#include "core/executablefile/executable_file.hpp"
 #include "core/settings/app_settings.hpp"
 
 using namespace Qt::StringLiterals;
@@ -86,6 +87,8 @@ bool Shortcut::parseData()
             m_category = value.section(';', 0, 0);
         } else if (key == "Icon"_L1) {
             setIconPath(value);
+        } else if (key == "StartupWMClass"_L1) {
+            m_wmClass = value;
         }
     }
 
@@ -231,8 +234,9 @@ bool Shortcut::save()
         "Icon=%3\n"
         "Categories=%4;\n"
         "StartupNotify=true\n"
-        "Terminal=false\n")
-                       .arg(m_name, exec, m_iconPath, m_category);
+        "Terminal=false\n"
+        "StartupWMClass=%5\n")
+                       .arg(m_name, exec, m_iconPath, m_category, m_wmClass);
 
     QTextStream out(&file);
     out << data;
@@ -247,4 +251,38 @@ bool Shortcut::save()
     }
 
     return true;
+}
+
+void Shortcut::setWmClass(PrefixSettings* prefixSettings)
+{
+    auto platform = static_cast<PrefixSettings::Platform>(prefixSettings->getPlatformType());
+    const ExecutableFile exeFile(m_exeFilePath, false);
+    if (platform == PrefixSettings::Platform::Wine) {
+        m_wmClass = exeFile.name().toLower();
+    } else if (platform == PrefixSettings::Platform::Steam) {
+        const QString steamAppId = exeFile.getSteamAppIdFromFile();
+        if (steamAppId.isEmpty()) {
+            m_wmClass = "steam_app_480"_L1;
+        } else {
+            m_wmClass = QStringLiteral("steam_app_%1").arg(steamAppId);
+        }
+    } else {
+        const QString gameId = prefixSettings->getGameId();
+        if (gameId.isEmpty()) {
+            const QString steamAppId = exeFile.getSteamAppIdFromFile();
+            if (steamAppId.isEmpty()) {
+                m_wmClass = QStringLiteral("steam_app_%1").arg(exeFile.cleanName());
+            } else {
+                m_wmClass = QStringLiteral("steam_app_%1").arg(steamAppId);
+            }
+        } else {
+            const QString prefix = "umu-"_L1;
+            if (!gameId.startsWith(prefix)) {
+                m_wmClass.clear(); // invalid umu-id
+            }
+
+            const QString appId = gameId.mid(prefix.size());
+            m_wmClass = QStringLiteral("steam_app_%1").arg(appId);
+        }
+    }
 }

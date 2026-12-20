@@ -53,6 +53,7 @@ void EditShortcutWidget::apply()
     m_shortcut->setName(name);
     m_shortcut->setCategory(m_categoryComboBox->currentData().toString());
     m_shortcut->setPrefixPath(m_runItem->prefixPath());
+    m_shortcut->setWmClass(m_runItem->prefixSettings());
 }
 
 void EditShortcutWidget::setupUi()

@@ -121,7 +121,7 @@ PlatformSettingsPage::PlatformSettingsPage(BaseSettings* settings, QWidget* pare
         umuLayout->addWidget(gameIdLabel);
 
         auto* gameIdEdit = new QLineEdit(this);
-        gameIdEdit->setPlaceholderText("umu-default");
+        gameIdEdit->setPlaceholderText("umu-<ID>");
         gameIdEdit->setToolTip(tr("Determines the umu-id from the umu databases for games requiring fixes"));
         gameIdEdit->setText(m_settings->getGameId());
         umuLayout->addWidget(gameIdEdit);

@@ -12,26 +12,38 @@
 using namespace Qt::StringLiterals;
 using namespace kisel;
 
-ExecutableFile::ExecutableFile(const QString& path)
+ExecutableFile::ExecutableFile(const QString& path, bool loadIcon)
 {
-    setPath(path);
+    setPath(path, loadIcon);
 }
 
-void ExecutableFile::setPath(const QString& newPath)
+void ExecutableFile::setPath(const QString& newPath, bool updateIcon)
 {
     m_fileInfo.setFile(newPath);
-    m_id = idFromPath(newPath);
-    loadIcon();
+    updateId();
+    if (updateIcon) {
+        loadIcon();
+    }
 }
 
-QString ExecutableFile::idFromPath(const QString& path)
+void ExecutableFile::updateId()
 {
-    QFileInfo fileInfo(path);
-    if (!fileInfo.exists()) {
-        return { };
+    if (!m_fileInfo.exists()) {
+        m_id.clear();
     }
 
-    QString cleanName = fileInfo.baseName().toLower();
+    const QString name = cleanName();
+
+    // Generate an 8-character MD5 hash of the canonical path to the .exe (for uniqueness)
+    QByteArray hashBytes = QCryptographicHash::hash(m_fileInfo.canonicalFilePath().toUtf8(), QCryptographicHash::Md5).toHex();
+    QString pathHash = QString::fromUtf8(hashBytes.left(8));
+
+    m_id = QStringLiteral("%1-%2").arg(name, pathHash);
+}
+
+QString ExecutableFile::cleanName() const
+{
+    QString cleanName = m_fileInfo.baseName().toLower();
 
     // Replace any special characters and spaces with a hyphen
     static const QRegularExpression nonAlphaNum("[^a-z0-9-]+"_L1);
@@ -44,11 +56,7 @@ QString ExecutableFile::idFromPath(const QString& path)
     static QRegularExpression hangHyphen("^-+|-+$"_L1);
     cleanName.remove(hangHyphen);
 
-    // Generate an 8-character MD5 hash of the canonical path to the .exe (for uniqueness)
-    QByteArray hashBytes = QCryptographicHash::hash(fileInfo.canonicalFilePath().toUtf8(), QCryptographicHash::Md5).toHex();
-    QString pathHash = QString::fromUtf8(hashBytes.left(8));
-
-    return QStringLiteral("%1-%2").arg(cleanName, pathHash);
+    return cleanName;
 }
 
 QString ExecutableFile::id() const
@@ -221,4 +229,13 @@ QFileInfo ExecutableFile::getExecutableFileInfo(QWidget* parent, const QString& 
         QCoreApplication::translate("executablefile", "Select the executable file"),
         dirPath,
         QCoreApplication::translate("executablefile", "Executable files (*.exe *.msi *.bat);;All files (*.*)")));
+}
+
+QString ExecutableFile::getSteamAppIdFromFile() const
+{
+    QFile steamAppIdFile(m_fileInfo.dir().filePath("steam_appid.txt"_L1));
+    if (steamAppIdFile.open(QIODevice::ReadOnly)) {
+        return steamAppIdFile.readLine().trimmed();
+    }
+    return { };
 }
