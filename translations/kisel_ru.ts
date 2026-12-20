@@ -205,37 +205,37 @@
 <context>
     <name>kisel::AppSettingsGeneralPage</name>
     <message>
-        <location filename="../src/ui/pages/appsettings/app_general_settings_page.cpp" line="26"/>
+        <location filename="../src/ui/pages/appsettings/app_general_settings_page.cpp" line="27"/>
         <source>Language</source>
         <translation>Язык</translation>
     </message>
     <message>
-        <location filename="../src/ui/pages/appsettings/app_general_settings_page.cpp" line="37"/>
+        <location filename="../src/ui/pages/appsettings/app_general_settings_page.cpp" line="38"/>
         <source>Style</source>
         <translation>Стиль</translation>
     </message>
     <message>
-        <location filename="../src/ui/pages/appsettings/app_general_settings_page.cpp" line="52"/>
+        <location filename="../src/ui/pages/appsettings/app_general_settings_page.cpp" line="47"/>
         <source>Icon theme</source>
         <translation>Тема значков</translation>
     </message>
     <message>
-        <location filename="../src/ui/pages/appsettings/app_general_settings_page.cpp" line="56"/>
+        <location filename="../src/ui/pages/appsettings/app_general_settings_page.cpp" line="51"/>
         <source>System</source>
         <translation>Система</translation>
     </message>
     <message>
-        <location filename="../src/ui/pages/appsettings/app_general_settings_page.cpp" line="64"/>
+        <location filename="../src/ui/pages/appsettings/app_general_settings_page.cpp" line="59"/>
         <source>Launch the application in library mode</source>
         <translation>Запускать приложение в режиме библиотеки</translation>
     </message>
     <message>
-        <location filename="../src/ui/pages/appsettings/app_general_settings_page.cpp" line="71"/>
+        <location filename="../src/ui/pages/appsettings/app_general_settings_page.cpp" line="66"/>
         <source>Instant run</source>
         <translation>Мгновенный запуск</translation>
     </message>
     <message>
-        <location filename="../src/ui/pages/appsettings/app_general_settings_page.cpp" line="72"/>
+        <location filename="../src/ui/pages/appsettings/app_general_settings_page.cpp" line="67"/>
         <source>Instantly run an executable file in the preferred prefix if a path is specified at startup
 Priority:
 1. Existing individual prefix
@@ -250,22 +250,22 @@ Priority:
 3. Тип префикса по умолчанию из настроек</translation>
     </message>
     <message>
-        <location filename="../src/ui/pages/appsettings/app_general_settings_page.cpp" line="84"/>
+        <location filename="../src/ui/pages/appsettings/app_general_settings_page.cpp" line="79"/>
         <source>Hide after run</source>
         <translation>Спрятать после запуска</translation>
     </message>
     <message>
-        <location filename="../src/ui/pages/appsettings/app_general_settings_page.cpp" line="93"/>
+        <location filename="../src/ui/pages/appsettings/app_general_settings_page.cpp" line="88"/>
         <source>Logging</source>
         <translation>Логирование</translation>
     </message>
     <message>
-        <location filename="../src/ui/pages/appsettings/app_general_settings_page.cpp" line="120"/>
+        <location filename="../src/ui/pages/appsettings/app_general_settings_page.cpp" line="115"/>
         <source>Delete log file</source>
         <translation>Удалить файл журнала</translation>
     </message>
     <message>
-        <location filename="../src/ui/pages/appsettings/app_general_settings_page.cpp" line="125"/>
+        <location filename="../src/ui/pages/appsettings/app_general_settings_page.cpp" line="120"/>
         <source>Failed to delete the file</source>
         <translation>Не удалось удалить файл</translation>
     </message>
@@ -275,17 +275,17 @@ Priority:
         <translation>Открыть журнал запуска</translation>
     </message>
     <message>
-        <location filename="../src/ui/pages/appsettings/app_general_settings_page.cpp" line="63"/>
+        <location filename="../src/ui/pages/appsettings/app_general_settings_page.cpp" line="58"/>
         <source>Launch in library mode</source>
         <translation>Запускать в режиме библиотеки</translation>
     </message>
     <message>
-        <location filename="../src/ui/pages/appsettings/app_general_settings_page.cpp" line="114"/>
+        <location filename="../src/ui/pages/appsettings/app_general_settings_page.cpp" line="109"/>
         <source>Unable to open</source>
         <translation>Невозможно открыть</translation>
     </message>
     <message>
-        <location filename="../src/ui/pages/appsettings/app_general_settings_page.cpp" line="114"/>
+        <location filename="../src/ui/pages/appsettings/app_general_settings_page.cpp" line="109"/>
         <source>The log file does not exist</source>
         <translation>Файла журнала запуска не существует</translation>
     </message>

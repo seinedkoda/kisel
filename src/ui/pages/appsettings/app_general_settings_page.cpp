@@ -19,6 +19,7 @@ AppSettingsGeneralPage::AppSettingsGeneralPage(QWidget* parent)
     , m_logFilePath(APP_SETTINGS->logFilePath())
     , m_openLogFileButton(new QPushButton(QIcon::fromTheme("document-open-recent"), tr("Open log file"), this))
     , m_deleteLogFileButton(new QToolButton(this))
+    , m_styleComboBox(new QComboBox(this))
 {
     auto* layout = new QVBoxLayout(this);
     layout->setAlignment(Qt::AlignTop);
@@ -37,15 +38,9 @@ AppSettingsGeneralPage::AppSettingsGeneralPage(QWidget* parent)
     auto* styleLabel = new QLabel(tr("Style"), this);
     layout->addWidget(styleLabel);
 
-    auto* styleComboBox = new QComboBox(this);
-    static QStringList styles = QStyleFactory::keys();
-    styleComboBox->addItems(styles);
-    const QString savedStyle = APP_SETTINGS->styleName();
-    if (styles.contains(savedStyle)) {
-        styleComboBox->setCurrentText(savedStyle);
-    }
-    layout->addWidget(styleComboBox);
-    connect(styleComboBox, &QComboBox::currentTextChanged, this, [](const QString& styleName) {
+    setupStyleItems();
+    layout->addWidget(m_styleComboBox);
+    connect(m_styleComboBox, &QComboBox::textActivated, this, [](const QString& styleName) {
         APP_SETTINGS->setStyleName(styleName);
     });
 
@@ -127,4 +122,17 @@ AppSettingsGeneralPage::AppSettingsGeneralPage(QWidget* parent)
             m_deleteLogFileButton->setDisabled(true);
         }
     });
+}
+
+void AppSettingsGeneralPage::setupStyleItems()
+{
+    const QStringList styles = QStyleFactory::keys();
+    m_styleComboBox->addItems(styles);
+
+    const QString styleName = APP_SETTINGS->styleName();
+
+    int row = static_cast<int>(styles.indexOf(styleName, 0, Qt::CaseInsensitive));
+    if (row >= 0) {
+        m_styleComboBox->setCurrentIndex(row);
+    }
 }
