@@ -35,38 +35,38 @@
 <context>
     <name>kisel::AboutAppDialog</name>
     <message>
-        <location filename="../src/ui/dialogs/about/about_app_dialog.cpp" line="17"/>
+        <location filename="../src/ui/dialogs/about/about_app_dialog.cpp" line="18"/>
         <source>About the program</source>
         <translation>О программе</translation>
     </message>
     <message>
-        <location filename="../src/ui/dialogs/about/about_app_dialog.cpp" line="38"/>
+        <location filename="../src/ui/dialogs/about/about_app_dialog.cpp" line="39"/>
         <source>&lt;b&gt;Kisel %1 %2 ©%3&lt;/b&gt;</source>
         <translation>&lt;b&gt;Кисель %1 %2 ©%3&lt;/b&gt;</translation>
     </message>
     <message>
-        <location filename="../src/ui/dialogs/about/about_app_dialog.cpp" line="41"/>
+        <location filename="../src/ui/dialogs/about/about_app_dialog.cpp" line="42"/>
         <source>&lt;i&gt;Efficient launch of Windows programs&lt;/i&gt;</source>
         <translation>&lt;i&gt;Эффективный запуск Windows программ&lt;/i&gt;</translation>
     </message>
     <message>
-        <location filename="../src/ui/dialogs/about/about_app_dialog.cpp" line="44"/>
+        <location filename="../src/ui/dialogs/about/about_app_dialog.cpp" line="45"/>
         <source>&lt;a href=&apos;%1&apos;&gt;Source code (%2)&lt;/a&gt;</source>
         <translation>&lt;a href=&apos;%1&apos;&gt;Исходный код (%2)&lt;/a&gt;</translation>
     </message>
     <message>
-        <location filename="../src/ui/dialogs/about/about_app_dialog.cpp" line="58"/>
+        <location filename="../src/ui/dialogs/about/about_app_dialog.cpp" line="57"/>
         <source>No</source>
         <translation>Нет</translation>
     </message>
     <message>
-        <location filename="../src/ui/dialogs/about/about_app_dialog.cpp" line="60"/>
-        <source>&lt;dl&gt;&lt;dt&gt;&lt;b&gt;System Information:&lt;/b&gt;&lt;/dt&gt;&lt;dd&gt;OS: &lt;i&gt;%1&lt;/i&gt;&lt;/dd&gt;&lt;dd&gt;Supported Vulkan API: &lt;i&gt;%2&lt;/i&gt;&lt;/dd&gt;&lt;dt&gt;&lt;b&gt;Components:&lt;/b&gt;&lt;/dt&gt;&lt;dd&gt;umu-run (&lt;i&gt;%3&lt;/i&gt;)&lt;/dd&gt;&lt;dd&gt;winetricks (&lt;i&gt;%4&lt;/i&gt;)&lt;/dd&gt;&lt;dd&gt;mangohud (&lt;i&gt;%5&lt;/i&gt;)&lt;/dd&gt;&lt;dd&gt;obs-vkcapture (&lt;i&gt;%6&lt;/i&gt;)&lt;/dd&gt;&lt;dd&gt;gamescope (&lt;i&gt;%7&lt;/i&gt;)&lt;/dd&gt;&lt;/dl&gt;</source>
-        <translation>&lt;dl&gt;&lt;dt&gt;&lt;b&gt;Системная информация:&lt;/b&gt;&lt;/dt&gt;&lt;dd&gt;OS: &lt;i&gt;%1&lt;/i&gt;&lt;/dd&gt;&lt;dd&gt;Поддерживаемый Vulkan API: &lt;i&gt;%2&lt;/i&gt;&lt;/dd&gt;&lt;dt&gt;&lt;b&gt;Компоненты:&lt;/b&gt;&lt;/dt&gt;&lt;dd&gt;umu-run (&lt;i&gt;%3&lt;/i&gt;)&lt;/dd&gt;&lt;dd&gt;winetricks (&lt;i&gt;%4&lt;/i&gt;)&lt;/dd&gt;&lt;dd&gt;mangohud (&lt;i&gt;%5&lt;/i&gt;)&lt;/dd&gt;&lt;dd&gt;obs-vkcapture (&lt;i&gt;%6&lt;/i&gt;)&lt;/dd&gt;&lt;dd&gt;gamescope (&lt;i&gt;%7&lt;/i&gt;)&lt;/dd&gt;&lt;/dl&gt;</translation>
+        <location filename="../src/ui/dialogs/about/about_app_dialog.cpp" line="59"/>
+        <source>&lt;dl&gt;&lt;dt&gt;&lt;b&gt;System Information:&lt;/b&gt;&lt;/dt&gt;&lt;dd&gt;OS: &lt;i&gt;%1&lt;/i&gt;&lt;/dd&gt;&lt;dd&gt;Supported Vulkan API: &lt;i&gt;%2&lt;/i&gt;&lt;/dd&gt;&lt;dt&gt;&lt;b&gt;Components:&lt;/b&gt;&lt;/dt&gt;&lt;dd&gt;umu-run (&lt;i&gt;%3&lt;/i&gt;)&lt;/dd&gt;&lt;dd&gt;wine (&lt;i&gt;%4&lt;/i&gt;)&lt;/dd&gt;&lt;dd&gt;winetricks (&lt;i&gt;%5&lt;/i&gt;)&lt;/dd&gt;&lt;dd&gt;mangohud (&lt;i&gt;%6&lt;/i&gt;)&lt;/dd&gt;&lt;dd&gt;obs-vkcapture (&lt;i&gt;%7&lt;/i&gt;)&lt;/dd&gt;&lt;dd&gt;gamescope (&lt;i&gt;%8&lt;/i&gt;)&lt;/dd&gt;&lt;/dl&gt;</source>
+        <translation>&lt;dl&gt;&lt;dt&gt;&lt;b&gt;Системная информация:&lt;/b&gt;&lt;/dt&gt;&lt;dd&gt;ОС: &lt;i&gt;%1&lt;/i&gt;&lt;/dd&gt;&lt;dd&gt;Поддерживаемый Vulkan API: &lt;i&gt;%2&lt;/i&gt;&lt;/dd&gt;&lt;dt&gt;&lt;b&gt;Компоненты:&lt;/b&gt;&lt;/dt&gt;&lt;dd&gt;umu-run (&lt;i&gt;%3&lt;/i&gt;)&lt;/dd&gt;&lt;dd&gt;wine (&lt;i&gt;%4&lt;/i&gt;)&lt;/dd&gt;&lt;dd&gt;winetricks (&lt;i&gt;%5&lt;/i&gt;)&lt;/dd&gt;&lt;dd&gt;mangohud (&lt;i&gt;%6&lt;/i&gt;)&lt;/dd&gt;&lt;dd&gt;obs-vkcapture (&lt;i&gt;%7&lt;/i&gt;)&lt;/dd&gt;&lt;dd&gt;gamescope (&lt;i&gt;%8&lt;/i&gt;)&lt;/dd&gt;&lt;/dl&gt;</translation>
     </message>
     <message>
-        <location filename="../src/ui/dialogs/about/about_app_dialog.cpp" line="83"/>
         <location filename="../src/ui/dialogs/about/about_app_dialog.cpp" line="84"/>
+        <location filename="../src/ui/dialogs/about/about_app_dialog.cpp" line="85"/>
         <source>About Qt</source>
         <translation>О Qt</translation>
     </message>

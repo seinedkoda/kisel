@@ -7,6 +7,7 @@
 #include <QVBoxLayout>
 
 #include "core/settings/app_settings.hpp"
+#include "ui/primitives/line.hpp"
 
 using namespace Qt::StringLiterals;
 using namespace kisel;
@@ -45,9 +46,7 @@ AboutAppDialog::AboutAppDialog(QWidget* parent)
     sourceCodeLabel->setOpenExternalLinks(true);
     aboutAppInfoLayout->addWidget(sourceCodeLabel);
 
-    auto* bottomAppInfoLine = new QFrame(this);
-    bottomAppInfoLine->setFrameShape(QFrame::HLine);
-    layout->addWidget(bottomAppInfoLine);
+    layout->addWidget(new Line(this));
 
     auto* sytemInfoWidget = new QWidget(this);
     layout->addWidget(sytemInfoWidget);
@@ -63,14 +62,16 @@ AboutAppDialog::AboutAppDialog(QWidget* parent)
                                               "<dd>Supported Vulkan API: <i>%2</i></dd>"
                                               "<dt><b>Components:</b></dt>"
                                               "<dd>umu-run (<i>%3</i>)</dd>"
-                                              "<dd>winetricks (<i>%4</i>)</dd>"
-                                              "<dd>mangohud (<i>%5</i>)</dd>"
-                                              "<dd>obs-vkcapture (<i>%6</i>)</dd>"
-                                              "<dd>gamescope (<i>%7</i>)</dd>"
+                                              "<dd>wine (<i>%4</i>)</dd>"
+                                              "<dd>winetricks (<i>%5</i>)</dd>"
+                                              "<dd>mangohud (<i>%6</i>)</dd>"
+                                              "<dd>obs-vkcapture (<i>%7</i>)</dd>"
+                                              "<dd>gamescope (<i>%8</i>)</dd>"
                                               "</dl>"))
                                        .arg(QSysInfo::prettyProductName(),
                                            supportedVulkanVersion,
                                            APP_SETTINGS->umuPath(),
+                                           APP_SETTINGS->systemWinePath(),
                                            APP_SETTINGS->winetricksPath(),
                                            APP_SETTINGS->mangoHudPath(),
                                            APP_SETTINGS->obsVkCapturePath(),
