@@ -219,3 +219,8 @@ ShortcutNode* ShortcutNode::addShortcut(const QString& path)
 
     return rawNode;
 }
+
+bool ShortcutNode::isEditable() const
+{
+    return m_type == Type::Shortcut || m_type == Type::Folder;
+}

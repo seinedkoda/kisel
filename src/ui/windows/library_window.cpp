@@ -19,9 +19,8 @@
 #include "ui/dialogs/about/about_app_dialog.hpp"
 #include "ui/dialogs/run/run_error_dialog.hpp"
 #include "ui/dialogs/settings/app_settings_dialog.hpp"
-#include "ui/dialogs/settings/prefix_settings_dialog.hpp"
 #include "ui/dialogs/shortcuts/create_shortcuts_dialog.hpp"
-#include "ui/dialogs/shortcuts/edit_shortcut_dialog.hpp"
+#include "ui/lists/shortcuts_list_widget.hpp"
 #include "ui/primitives/line.hpp"
 #include "ui/windows/single_mode_window.hpp"
 
@@ -444,8 +443,8 @@ void LibraryWindow::onCurrentChanged(const QModelIndex& current, const QModelInd
 
     if (isShortcut) {
         const Shortcut* shortcut = currentNode->shortcut();
-        m_runItem->setExecutablePath(shortcut->exeFilePath());
         m_runItem->setPrefixPath(shortcut->prefixPath());
+        m_runItem->setExecutablePath(shortcut->exeFilePath());
         m_runItem->setPreferredProton();
         statusBar()->showMessage(tr("Shortcut selected: %1").arg(shortcut->name()));
     } else {
@@ -460,79 +459,14 @@ void LibraryWindow::onCurrentChanged(const QModelIndex& current, const QModelInd
 
 void LibraryWindow::onContextMenuRequested(const QPoint& pos)
 {
-    QModelIndex index = m_listView->indexAt(pos);
-    ShortcutNode* currentNode = SHORTCUT_MODEL->node(index);
-
-    if (currentNode == nullptr) {
+    const QModelIndexList selectedIndexes = m_listView->selectionModel()->selection().indexes();
+    const QModelIndex index = m_listView->indexAt(pos);
+    if (!index.isValid()) {
         return;
     }
 
-    bool isShortcut = currentNode->type() == ShortcutNode::Type::Shortcut;
-    bool isFolder = currentNode->type() == ShortcutNode::Type::Folder;
-
-    QMenu menu(this);
-
-    if (isShortcut || isFolder) {
-        QAction* editAction = menu.addAction(QIcon::fromTheme("edit"), tr("Edit"));
-        connect(editAction, &QAction::triggered, this, [this, currentNode, index, isShortcut] {
-            if (isShortcut) {
-                auto* editShortcutDialog = new EditShortcutDialog(currentNode->shortcut(), this);
-                if (editShortcutDialog->exec() == QDialog::Accepted) {
-                    emit SHORTCUT_MODEL->dataChanged(index, index, { Qt::DisplayRole, Qt::DecorationRole });
-                }
-            } else {
-                bool ok = false;
-                QString newName = QInputDialog::getText(this, tr("Rename folder"), tr("New name:"), QLineEdit::Normal, currentNode->name(), &ok);
-                if (ok) {
-                    SHORTCUT_MODEL->renameFolder(index, newName);
-                }
-            }
-        });
-    }
-
-    if (isShortcut) {
-        QAction* configAction = menu.addAction(QIcon::fromTheme("configure"), tr("Configure"));
-        connect(configAction, &QAction::triggered, this, [this, currentNode] {
-            Prefix prefix(currentNode->shortcut()->prefixPath());
-            auto* prefixSettingsDialog = new PrefixSettingsDialog(prefix, this);
-            prefixSettingsDialog->exec();
-        });
-
-        QMenu* shortcutOpenMenu = menu.addMenu(QIcon::fromTheme("document-open-folder"), tr("Open "));
-
-        QAction* openShortcutAction = shortcutOpenMenu->addAction(tr("Shortcut file"));
-        connect(openShortcutAction, &QAction::triggered, this, [currentNode] {
-            QDesktopServices::openUrl(QUrl::fromLocalFile(QFileInfo(currentNode->path()).path()));
-        });
-
-        QAction* openExeFileAction = shortcutOpenMenu->addAction(tr("Executable file"));
-        connect(openExeFileAction, &QAction::triggered, this, [currentNode] {
-            QDesktopServices::openUrl(QUrl::fromLocalFile(QFileInfo(currentNode->shortcut()->exeFilePath()).path()));
-        });
-
-        QAction* openPrefixAction = shortcutOpenMenu->addAction(tr("Prefix folder"));
-        connect(openPrefixAction, &QAction::triggered, this, [currentNode] {
-            QDesktopServices::openUrl(QUrl::fromLocalFile(currentNode->shortcut()->prefixPath()));
-        });
-    } else {
-        QAction* openFolderAction = menu.addAction(QIcon::fromTheme("document-open-folder"), tr("Open "));
-        connect(openFolderAction, &QAction::triggered, this, [currentNode] {
-            QDesktopServices::openUrl(QUrl::fromLocalFile(currentNode->path()));
-        });
-    }
-
-    if (isShortcut || isFolder) {
-        menu.addSeparator();
-
-        QAction* deleteAction = menu.addAction(QIcon::fromTheme("entry-delete"), tr("Delete"));
-        connect(deleteAction, &QAction::triggered, this, [this, index] {
-            if (QMessageBox::question(this, tr("Confirm"), tr("Delete selected item?")) == QMessageBox::Yes) {
-                SHORTCUT_MODEL->removeNodes({ index });
-            }
-        });
-    }
-
-    menu.exec(m_listView->viewport()->mapToGlobal(pos));
+    QMenu* menu = ShortcutsListWidget::createContextMenu(this, selectedIndexes, index);
+    menu->exec(QCursor::pos());
 }
 
 void LibraryWindow::applyViewOptions(QListView::ViewMode mode, int iconExtent)
@@ -568,10 +502,12 @@ void LibraryWindow::onExecutableChanged(const kisel::ExecutableFile& exeFile)
 {
     bool isValid = exeFile.isValid();
     if (isValid) {
-        m_runAction->setToolTip(tr("Run executable file: %1").arg(exeFile.name()));
+        m_runAction->setToolTip(tr("Run executable file: %1\n"
+                                   "Prefix: %2")
+                .arg(exeFile.name(), m_runItem->prefixPath()));
         statusBar()->showMessage(tr("Selected file: %1").arg(exeFile.name()));
     } else {
-        m_runAction->setToolTip(tr("Run executable file"));
+        m_runAction->setToolTip(tr("Invalid executable file"));
         statusBar()->showMessage(tr("Select an item to launch"));
     }
 

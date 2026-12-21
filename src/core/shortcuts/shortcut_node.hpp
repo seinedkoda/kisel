@@ -51,6 +51,7 @@ public:
     ShortcutNode* makeCategory(Type type, const QString& name, const QDir& dir);
     ShortcutNode* addFolder(const QDir& dir, const QString& name);
     ShortcutNode* addShortcut(const QString& path);
+    [[nodiscard]] bool isEditable() const;
 
 private:
     QString m_path = "";
