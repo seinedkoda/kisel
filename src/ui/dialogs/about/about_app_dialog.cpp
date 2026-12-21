@@ -1,10 +1,17 @@
 #include "about_app_dialog.hpp"
 
+#include <QApplication>
 #include <QButtonGroup>
+#include <QClipboard>
+#include <QHeaderView>
 #include <QLabel>
+#include <QMenu>
 #include <QMessageBox>
 #include <QPushButton>
+#include <QShortcut>
+#include <QTableWidget>
 #include <QVBoxLayout>
+#include <algorithm>
 
 #include "core/settings/app_settings.hpp"
 #include "ui/primitives/line.hpp"
@@ -48,38 +55,54 @@ AboutAppDialog::AboutAppDialog(QWidget* parent)
 
     layout->addWidget(new Line(this));
 
-    auto* sytemInfoWidget = new QWidget(this);
-    layout->addWidget(sytemInfoWidget);
+    auto* detailInfoWidget = new QWidget(this);
+    layout->addWidget(detailInfoWidget);
 
-    auto* systemInfoLayout = new QVBoxLayout(sytemInfoWidget);
-    systemInfoLayout->setAlignment(Qt::AlignHCenter);
+    auto* detailInfoLayout = new QVBoxLayout(detailInfoWidget);
+    detailInfoLayout->setContentsMargins(0, 0, 0, 0);
+    detailInfoLayout->setAlignment(Qt::AlignHCenter);
 
-    const QString supportedVulkanVersion = APP_SETTINGS->deviceSupportsVulkan() ? APP_SETTINGS->vulkanApiVersion().toString() : tr("No");
+    auto* systemInfoLabel = new QLabel(tr("<b>System Information:</b>"), this);
+    detailInfoLayout->addWidget(systemInfoLabel);
 
-    const QString systemInfoText = QString(tr("<dl>"
-                                              "<dt><b>System Information:</b></dt>"
-                                              "<dd>OS: <i>%1</i></dd>"
-                                              "<dd>Supported Vulkan API: <i>%2</i></dd>"
-                                              "<dt><b>Components:</b></dt>"
-                                              "<dd>umu-run (<i>%3</i>)</dd>"
-                                              "<dd>wine (<i>%4</i>)</dd>"
-                                              "<dd>winetricks (<i>%5</i>)</dd>"
-                                              "<dd>mangohud (<i>%6</i>)</dd>"
-                                              "<dd>obs-vkcapture (<i>%7</i>)</dd>"
-                                              "<dd>gamescope (<i>%8</i>)</dd>"
-                                              "</dl>"))
-                                       .arg(QSysInfo::prettyProductName(),
-                                           supportedVulkanVersion,
-                                           APP_SETTINGS->umuPath(),
-                                           APP_SETTINGS->systemWinePath(),
-                                           APP_SETTINGS->winetricksPath(),
-                                           APP_SETTINGS->mangoHudPath(),
-                                           APP_SETTINGS->obsVkCapturePath(),
-                                           APP_SETTINGS->gamescopePath());
+    auto* systemInfoWidget = new QTableWidget(this);
+    systemInfoWidget->setColumnCount(2);
+    systemInfoWidget->horizontalHeader()->setVisible(false);
+    systemInfoWidget->verticalHeader()->setVisible(false);
+    systemInfoWidget->horizontalHeader()->setSectionResizeMode(0, QHeaderView::ResizeToContents);
+    systemInfoWidget->horizontalHeader()->setSectionResizeMode(1, QHeaderView::Stretch);
+    systemInfoWidget->setSelectionMode(QAbstractItemView::ExtendedSelection);
+    systemInfoWidget->setEditTriggers(QAbstractItemView::NoEditTriggers);
+    addCopyAction(systemInfoWidget);
+    detailInfoLayout->addWidget(systemInfoWidget);
 
-    auto* systemInfoLabel = new QLabel(systemInfoText, this);
-    systemInfoLabel->setTextInteractionFlags(Qt::TextSelectableByMouse);
-    systemInfoLayout->addWidget(systemInfoLabel);
+    const QString supportedVulkanVersion = AppSettings::deviceSupportsVulkan() ? AppSettings::vulkanApiVersion().toString() : tr("Unavailable");
+
+    addRowItem(systemInfoWidget, tr("OS"), QSysInfo::prettyProductName());
+    addRowItem(systemInfoWidget, tr("Supported Vulkan API"), supportedVulkanVersion);
+    fitTableHeight(systemInfoWidget);
+
+    auto* componentsLabel = new QLabel(tr("<b>Third-party components:</b>"), this);
+    detailInfoLayout->addWidget(componentsLabel);
+
+    auto* componentsWidget = new QTableWidget(this);
+    componentsWidget->setColumnCount(2);
+    componentsWidget->horizontalHeader()->setVisible(false);
+    componentsWidget->verticalHeader()->setVisible(false);
+    componentsWidget->horizontalHeader()->setSectionResizeMode(0, QHeaderView::ResizeToContents);
+    componentsWidget->horizontalHeader()->setSectionResizeMode(1, QHeaderView::Stretch);
+    componentsWidget->setSelectionMode(QAbstractItemView::ExtendedSelection);
+    componentsWidget->setEditTriggers(QAbstractItemView::NoEditTriggers);
+    addCopyAction(componentsWidget);
+    detailInfoLayout->addWidget(componentsWidget);
+
+    addRowItem(componentsWidget, "umu-run"_L1, APP_SETTINGS->umuPath());
+    addRowItem(componentsWidget, "wine"_L1, AppSettings::systemWinePath());
+    addRowItem(componentsWidget, "winetricks"_L1, AppSettings::winetricksPath());
+    addRowItem(componentsWidget, "mangohud"_L1, AppSettings::mangoHudPath());
+    addRowItem(componentsWidget, "obs-vkcapture"_L1, AppSettings::obsVkCapturePath());
+    addRowItem(componentsWidget, "gamescope"_L1, AppSettings::gamescopePath());
+    fitTableHeight(componentsWidget);
 
     auto* aboutQtButton = new QPushButton(tr("About Qt"), this);
     connect(aboutQtButton, &QPushButton::clicked, this, [this] { QMessageBox::aboutQt(this, tr("About Qt")); });
@@ -91,4 +114,69 @@ AboutAppDialog::AboutAppDialog(QWidget* parent)
 
     adjustSize();
     setFixedSize(size());
+}
+
+void AboutAppDialog::addRowItem(QTableWidget* table, const QString& name, const QString& value)
+{
+    int row = table->rowCount();
+    table->insertRow(row);
+    table->setItem(row, 0, new QTableWidgetItem(name));
+    table->setItem(row, 1, new QTableWidgetItem(value));
+}
+
+void AboutAppDialog::fitTableHeight(QTableWidget* table)
+{
+    table->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    table->resizeRowsToContents();
+    int height = table->frameWidth() * 2;
+    for (int row = 0; row < table->rowCount(); ++row) {
+        height += table->rowHeight(row);
+    }
+    table->setFixedHeight(height);
+}
+
+void AboutAppDialog::addCopyAction(QTableWidget* table)
+{
+    auto* copyShortcut = new QShortcut(QKeySequence::Copy, table);
+    copyShortcut->setContext(Qt::WidgetShortcut);
+    connect(copyShortcut, &QShortcut::activated, table, [table] {
+        copySelection(table);
+    });
+
+    table->setContextMenuPolicy(Qt::CustomContextMenu);
+    connect(table, &QTableWidget::customContextMenuRequested, this, [this, table](const QPoint& pos) {
+        QMenu menu;
+        QAction* copy = menu.addAction(QIcon::fromTheme("edit-copy"), tr("Copy"));
+        connect(copy, &QAction::triggered, table, [table] {
+            copySelection(table);
+        });
+        menu.exec(table->viewport()->mapToGlobal(pos));
+    });
+}
+
+void AboutAppDialog::copySelection(QTableWidget* table)
+{
+    auto indexes = table->selectionModel()->selectedIndexes();
+    if (indexes.isEmpty()) {
+        return;
+    }
+
+    std::ranges::sort(indexes, [](const QModelIndex& a, const QModelIndex& b) {
+        return a.row() != b.row() ? a.row() < b.row() : a.column() < b.column();
+    });
+
+    QStringList lines;
+    int currentRow = indexes.first().row();
+    QStringList cells;
+    for (const QModelIndex& index : std::as_const(indexes)) {
+        if (index.row() != currentRow) {
+            lines << cells.join("\t"_L1);
+            cells.clear();
+            currentRow = index.row();
+        }
+        cells << index.data().toString();
+    }
+    lines << cells.join("\t"_L1);
+
+    QApplication::clipboard()->setText(lines.join("\n"_L1));
 }

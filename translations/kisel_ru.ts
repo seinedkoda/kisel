@@ -35,40 +35,60 @@
 <context>
     <name>kisel::AboutAppDialog</name>
     <message>
-        <location filename="../src/ui/dialogs/about/about_app_dialog.cpp" line="18"/>
+        <location filename="../src/ui/dialogs/about/about_app_dialog.cpp" line="25"/>
         <source>About the program</source>
         <translation>О программе</translation>
     </message>
     <message>
-        <location filename="../src/ui/dialogs/about/about_app_dialog.cpp" line="39"/>
+        <location filename="../src/ui/dialogs/about/about_app_dialog.cpp" line="46"/>
         <source>&lt;b&gt;Kisel %1 %2 ©%3&lt;/b&gt;</source>
         <translation>&lt;b&gt;Кисель %1 %2 ©%3&lt;/b&gt;</translation>
     </message>
     <message>
-        <location filename="../src/ui/dialogs/about/about_app_dialog.cpp" line="42"/>
+        <location filename="../src/ui/dialogs/about/about_app_dialog.cpp" line="49"/>
         <source>&lt;i&gt;Efficient launch of Windows programs&lt;/i&gt;</source>
         <translation>&lt;i&gt;Эффективный запуск Windows программ&lt;/i&gt;</translation>
     </message>
     <message>
-        <location filename="../src/ui/dialogs/about/about_app_dialog.cpp" line="45"/>
+        <location filename="../src/ui/dialogs/about/about_app_dialog.cpp" line="52"/>
         <source>&lt;a href=&apos;%1&apos;&gt;Source code (%2)&lt;/a&gt;</source>
         <translation>&lt;a href=&apos;%1&apos;&gt;Исходный код (%2)&lt;/a&gt;</translation>
     </message>
     <message>
-        <location filename="../src/ui/dialogs/about/about_app_dialog.cpp" line="57"/>
-        <source>No</source>
-        <translation>Нет</translation>
+        <location filename="../src/ui/dialogs/about/about_app_dialog.cpp" line="65"/>
+        <source>&lt;b&gt;System Information:&lt;/b&gt;</source>
+        <translation>&lt;b&gt;Системная информация:&lt;/b&gt;</translation>
     </message>
     <message>
-        <location filename="../src/ui/dialogs/about/about_app_dialog.cpp" line="59"/>
-        <source>&lt;dl&gt;&lt;dt&gt;&lt;b&gt;System Information:&lt;/b&gt;&lt;/dt&gt;&lt;dd&gt;OS: &lt;i&gt;%1&lt;/i&gt;&lt;/dd&gt;&lt;dd&gt;Supported Vulkan API: &lt;i&gt;%2&lt;/i&gt;&lt;/dd&gt;&lt;dt&gt;&lt;b&gt;Components:&lt;/b&gt;&lt;/dt&gt;&lt;dd&gt;umu-run (&lt;i&gt;%3&lt;/i&gt;)&lt;/dd&gt;&lt;dd&gt;wine (&lt;i&gt;%4&lt;/i&gt;)&lt;/dd&gt;&lt;dd&gt;winetricks (&lt;i&gt;%5&lt;/i&gt;)&lt;/dd&gt;&lt;dd&gt;mangohud (&lt;i&gt;%6&lt;/i&gt;)&lt;/dd&gt;&lt;dd&gt;obs-vkcapture (&lt;i&gt;%7&lt;/i&gt;)&lt;/dd&gt;&lt;dd&gt;gamescope (&lt;i&gt;%8&lt;/i&gt;)&lt;/dd&gt;&lt;/dl&gt;</source>
-        <translation>&lt;dl&gt;&lt;dt&gt;&lt;b&gt;Системная информация:&lt;/b&gt;&lt;/dt&gt;&lt;dd&gt;ОС: &lt;i&gt;%1&lt;/i&gt;&lt;/dd&gt;&lt;dd&gt;Поддерживаемый Vulkan API: &lt;i&gt;%2&lt;/i&gt;&lt;/dd&gt;&lt;dt&gt;&lt;b&gt;Компоненты:&lt;/b&gt;&lt;/dt&gt;&lt;dd&gt;umu-run (&lt;i&gt;%3&lt;/i&gt;)&lt;/dd&gt;&lt;dd&gt;wine (&lt;i&gt;%4&lt;/i&gt;)&lt;/dd&gt;&lt;dd&gt;winetricks (&lt;i&gt;%5&lt;/i&gt;)&lt;/dd&gt;&lt;dd&gt;mangohud (&lt;i&gt;%6&lt;/i&gt;)&lt;/dd&gt;&lt;dd&gt;obs-vkcapture (&lt;i&gt;%7&lt;/i&gt;)&lt;/dd&gt;&lt;dd&gt;gamescope (&lt;i&gt;%8&lt;/i&gt;)&lt;/dd&gt;&lt;/dl&gt;</translation>
+        <location filename="../src/ui/dialogs/about/about_app_dialog.cpp" line="79"/>
+        <source>Unavailable</source>
+        <translation>Недоступно</translation>
     </message>
     <message>
-        <location filename="../src/ui/dialogs/about/about_app_dialog.cpp" line="84"/>
+        <location filename="../src/ui/dialogs/about/about_app_dialog.cpp" line="81"/>
+        <source>OS</source>
+        <translation>ОС</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/dialogs/about/about_app_dialog.cpp" line="82"/>
+        <source>Supported Vulkan API</source>
+        <translation>Поддерживаемый Vulkan API</translation>
+    </message>
+    <message>
         <location filename="../src/ui/dialogs/about/about_app_dialog.cpp" line="85"/>
+        <source>&lt;b&gt;Third-party components:&lt;/b&gt;</source>
+        <translation>&lt;b&gt;Сторонние компоненты:&lt;/b&gt;</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/dialogs/about/about_app_dialog.cpp" line="107"/>
+        <location filename="../src/ui/dialogs/about/about_app_dialog.cpp" line="108"/>
         <source>About Qt</source>
         <translation>О Qt</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/dialogs/about/about_app_dialog.cpp" line="149"/>
+        <source>Copy</source>
+        <translation>Копировать</translation>
     </message>
 </context>
 <context>
