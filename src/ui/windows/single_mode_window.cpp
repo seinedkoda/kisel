@@ -15,6 +15,7 @@
 #include "core/run/run_manager.hpp"
 #include "core/settings/app_settings.hpp"
 #include "ui/dialogs/about/about_app_dialog.hpp"
+#include "ui/dialogs/run/run_error_dialog.hpp"
 #include "ui/dialogs/settings/app_settings_dialog.hpp"
 #include "ui/dialogs/shortcuts/create_shortcuts_dialog.hpp"
 #include "ui/lists/proton_list_widget.hpp"
@@ -196,7 +197,7 @@ void SingleModeWindow::onPrefixPlatformChanged(kisel::PrefixSettings::Platform p
             winePath = AppSettings::systemWinePath();
         }
 
-        if (winePath.isEmpty()) {
+        if (!QFileInfo::exists(winePath)) {
             m_ctComboBox->setPlaceholderText(tr("Wine not found!"));
         } else {
             m_ctComboBox->setPlaceholderText(QStringLiteral("Wine (%1)").arg(winePath));
@@ -258,52 +259,7 @@ void SingleModeWindow::onRunError(const QUuid& taskId, kisel::RunManager::RunErr
         return;
     }
 
-    static QString errorTitle = tr("Running error");
-    switch (error) {
-    case RunManager::RunError::InvalidExecutable:
-        QMessageBox::critical(this, errorTitle, tr("The executable file is not valid"));
-        break;
-    case RunManager::RunError::PrefixWriteError:
-        QMessageBox::critical(this, errorTitle, tr("Failed to write prefix"));
-        break;
-    case RunManager::RunError::ProtonFileNotFound: {
-        auto answer = QMessageBox::question(
-            this,
-            errorTitle,
-            tr("The main \"proton\" file was not found, open the window for managing compatibility tools?"));
-        if (answer == QMessageBox::Yes) {
-            onProtonListClicked();
-        }
-        break;
-    }
-    case RunManager::RunError::UmuNotFound:
-        QMessageBox::critical(this, errorTitle, tr("\"umu-run\" not found"));
-        break;
-    case RunManager::RunError::WineNotFound:
-        QMessageBox::critical(this, errorTitle, tr("\"wine\" not found"));
-        break;
-    case RunManager::RunError::WinetricksNotFound:
-        QMessageBox::critical(this, errorTitle, tr("\"winetricks\" not found. Please install this package and try again"));
-        break;
-    case RunManager::RunError::FailedToStart:
-        QMessageBox::critical(this, errorTitle, tr("Failed to start process: %1").arg(errorText));
-        break;
-    case RunManager::RunError::Crashed:
-        QMessageBox::critical(this, errorTitle, tr("Process error: %1").arg(errorText));
-        break;
-    case RunManager::RunError::Timedout:
-        QMessageBox::critical(this, errorTitle, tr("Process timeout: %1").arg(errorText));
-        break;
-    case RunManager::RunError::ReadError:
-        QMessageBox::critical(this, errorTitle, tr("Process read error: %1").arg(errorText));
-        break;
-    case RunManager::RunError::WriteError:
-        QMessageBox::critical(this, errorTitle, tr("Process write error: %1").arg(errorText));
-        break;
-    default:
-        QMessageBox::critical(this, errorTitle, tr("Unknown error: %1").arg(errorText));
-        break;
-    }
+    showRunError(this, error, errorText);
 }
 
 void SingleModeWindow::onBrowseExePath()

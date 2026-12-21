@@ -183,8 +183,8 @@ QStringList RunManager::buildWineCommand(
         winePath = prefixSettings->getWinePath();
     }
 
-    if (winePath.isEmpty()) {
-        showError(taskId, WineNotFound);
+    if (!QFileInfo::exists(winePath)) {
+        showError(taskId, WineNotFound, winePath);
         return { };
     }
 

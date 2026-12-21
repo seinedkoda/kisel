@@ -19,6 +19,10 @@ target_sources(kisel PRIVATE
     dialogs/shortcuts/create_shortcuts_dialog.hpp
     dialogs/shortcuts/edit_shortcut_dialog.cpp
     dialogs/shortcuts/edit_shortcut_dialog.hpp
+    dialogs/prefixes/prefix_list_dialog.hpp
+    dialogs/prefixes/prefix_list_dialog.cpp
+    dialogs/run/run_error_dialog.hpp
+    dialogs/run/run_error_dialog.cpp
     pages/appsettings/app_general_settings_page.cpp
     pages/appsettings/app_general_settings_page.hpp
     pages/appsettings/app_prefixes_settings_page.cpp
@@ -43,6 +47,8 @@ target_sources(kisel PRIVATE
     widgets/legacy_device_info_widget.hpp
     widgets/library_item_delegate.hpp
     widgets/library_item_delegate.cpp
+    widgets/prefix_widget.hpp
+    widgets/prefix_widget.cpp
     tray/tray_icon.cpp
     tray/tray_icon.hpp
     primitives/line.cpp

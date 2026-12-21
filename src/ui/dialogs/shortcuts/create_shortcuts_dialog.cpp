@@ -56,7 +56,13 @@ void CreateShortcutsDialog::setupUi()
     layout->addWidget(m_libraryCheckBox);
     m_libraryCheckBox->setIcon(AppSettings::defaultThemeIcon());
 
-    if (m_parentIndex.isValid()) {
+    if (m_parentIndex == SHORTCUT_MODEL->desktopIndex()) {
+        m_desktopCheckBox->setChecked(true);
+        m_desktopCheckBox->setDisabled(true);
+    } else if (m_parentIndex == SHORTCUT_MODEL->startMenuIndex()) {
+        m_startMenuCheckBox->setChecked(true);
+        m_startMenuCheckBox->setDisabled(true);
+    } else if (m_parentIndex.isValid()) {
         m_libraryCheckBox->setText(tr("Library (%1)").arg(m_parentIndex.data().toString()));
         m_libraryCheckBox->setChecked(true);
         m_libraryCheckBox->setDisabled(true);
@@ -83,16 +89,19 @@ void CreateShortcutsDialog::accept()
 {
     m_editWidget->apply();
 
-    if (m_startMenuCheckBox->isChecked()) {
-        SHORTCUT_MODEL->saveShortcut(m_shortcut, SHORTCUT_MODEL->startMenuIndex());
-    }
-
     if (m_desktopCheckBox->isChecked()) {
         SHORTCUT_MODEL->saveShortcut(m_shortcut, SHORTCUT_MODEL->desktopIndex());
     }
 
+    if (m_startMenuCheckBox->isChecked()) {
+        SHORTCUT_MODEL->saveShortcut(m_shortcut, SHORTCUT_MODEL->startMenuIndex());
+    }
+
     if (m_libraryCheckBox->isChecked()) {
-        if (m_parentIndex.isValid()) {
+        bool isLibraryChild = m_parentIndex.isValid()
+            && m_parentIndex != SHORTCUT_MODEL->desktopIndex()
+            && m_parentIndex != SHORTCUT_MODEL->startMenuIndex();
+        if (isLibraryChild) {
             SHORTCUT_MODEL->saveShortcut(m_shortcut, m_parentIndex);
         } else {
             SHORTCUT_MODEL->saveShortcut(m_shortcut, SHORTCUT_MODEL->libraryIndex());
