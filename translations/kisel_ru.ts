@@ -86,7 +86,7 @@
         <translation>О Qt</translation>
     </message>
     <message>
-        <location filename="../src/ui/dialogs/about/about_app_dialog.cpp" line="149"/>
+        <location filename="../src/ui/dialogs/about/about_app_dialog.cpp" line="148"/>
         <source>Copy</source>
         <translation>Копировать</translation>
     </message>

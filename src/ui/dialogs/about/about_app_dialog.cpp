@@ -127,12 +127,11 @@ void AboutAppDialog::addRowItem(QTableWidget* table, const QString& name, const 
 void AboutAppDialog::fitTableHeight(QTableWidget* table)
 {
     table->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
-    table->resizeRowsToContents();
     int height = table->frameWidth() * 2;
     for (int row = 0; row < table->rowCount(); ++row) {
         height += table->rowHeight(row);
     }
-    table->setFixedHeight(height);
+    table->setFixedHeight(height + 4);
 }
 
 void AboutAppDialog::addCopyAction(QTableWidget* table)
