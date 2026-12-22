@@ -21,6 +21,8 @@ AppSettings::AppSettings(QObject* parent)
 {
     upgradeOldData();
 
+    m_appDirs = { appPrefixesDir(), protonsDirList().first(), appShortcutsDir() };
+
     QIcon::setThemeSearchPaths(QIcon::themeSearchPaths() << ":/thirdparty");
 
     if (QGuiApplication::styleHints()->colorScheme() == Qt::ColorScheme::Dark) {
@@ -35,8 +37,6 @@ AppSettings::AppSettings(QObject* parent)
     } else if (iconTheme == 2) {
         QIcon::setThemeName("Kisel-Papirus-Dark");
     }
-
-    m_appDirs = { appPrefixesDir(), protonsDirList().first(), appShortcutsDir() };
 
     loadLanguageMap();
 }
@@ -57,16 +57,36 @@ void AppSettings::createAppDirectories()
 
 void AppSettings::upgradeOldData()
 {
+    // 1.5 -> 1.6
+    if (isFlatpak() && !QFileInfo::exists(appConfigPath())) {
+        const QString homeAppConfigPath = QDir::home().absoluteFilePath(".config/kisel/kisel.conf"_L1);
+        if (!QFileInfo::exists(homeAppConfigPath)) {
+            return;
+        }
+
+        qInfo() << "[UPGRADE 1.5 -> 1.6]: Copying the home configuration file into the Flatpak sandbox";
+        qInfo() << homeAppConfigPath << " > " << appConfigPath();
+
+        if (!QFile::copy(homeAppConfigPath, appConfigPath())) {
+            qWarning() << "Failed to copy the configuration file";
+        }
+
+        if (settings()->value(PrefixesPath).isNull()) {
+            qInfo() << "[UPGRADE 1.5 -> 1.6]: Setting the old prefixes directory as the default";
+            setPrefixesPath(QDir::home().filePath(".local/share/kisel/prefixes"_L1));
+        }
+    }
+
     // 1.4 -> 1.5
     if (settings()->contains("defaultPrefix"_L1)) {
-        qInfo() << "\"defaultPrefix\" upgrade";
+        qInfo() << "[UPGRADE 1.4 -> 1.5]: Updating the \"defaultPrefix\" value";
         QString defaultPrefix = settings()->value("defaultPrefix"_L1).toString();
         setDefaultSharedPrefixName(QFileInfo(defaultPrefix).fileName());
         settings()->remove("defaultPrefix"_L1);
     }
 
     if (settings()->contains("individualPrefix"_L1)) {
-        qInfo() << "\"individualPrefix\" upgrade";
+        qInfo() << "[UPGRADE 1.4 -> 1.5]: Updating the \"individualPrefix\" value";
         bool individualPrefix = settings()->value("individualPrefix"_L1).toBool();
         setDefaultPrefixType(individualPrefix ? AppSettings::PrefixType::Individual : AppSettings::PrefixType::Shared);
         settings()->remove("individualPrefix"_L1);
@@ -116,7 +136,8 @@ bool AppSettings::deviceSupportsModernVulkan()
 
 bool AppSettings::isFlatpak()
 {
-    return QProcessEnvironment::systemEnvironment().contains("FLATPAK_ID"_L1);
+    static bool isFlatpak = QProcessEnvironment::systemEnvironment().contains("FLATPAK_ID"_L1);
+    return isFlatpak;
 }
 
 void AppSettings::loadLanguageMap()
@@ -131,13 +152,13 @@ void AppSettings::loadLanguageMap()
 
 const QString& AppSettings::appConfigPath()
 {
-    static QString appConfigFilePath = QDir::home().absoluteFilePath(".config/kisel/kisel.conf"_L1);
+    static QString appConfigFilePath = QDir(QStandardPaths::writableLocation(QStandardPaths::AppConfigLocation)).filePath("kisel.conf"_L1);
     return appConfigFilePath;
 }
 
 const QDir& AppSettings::appDataDir()
 {
-    static QDir dir(QDir::home().filePath(".local/share/kisel/"_L1));
+    static QDir dir(QStandardPaths::writableLocation(QStandardPaths::AppDataLocation));
     return dir;
 }
 
@@ -155,17 +176,24 @@ const QDir& AppSettings::appPrefixesDir()
 
 const QList<QDir>& AppSettings::protonsDirList()
 {
-    static QList<QDir> list {
-        appDataDir().filePath("compatibilitytools.d/"_L1),
-        steamDataDir().filePath("compatibilitytools.d/"_L1),
-    };
+    static const QList<QDir> list = [] {
+        QList<QDir> l {
+            appDataDir().filePath("compatibilitytools.d/"_L1),
+            steamDataDir().filePath("compatibilitytools.d/"_L1),
+        };
+        if (isFlatpak()) {
+            l.append(QDir::home().filePath(".local/share/kisel/compatibilitytools.d/"_L1));
+        }
+        return l;
+    }();
+
     return list;
 }
 
 const QDir& AppSettings::startMenuShortcutsDir()
 {
     if (isFlatpak()) {
-        static QDir flatpakDir(QDir::home().filePath("/.local/share/applications"_L1)); // or "--filesystem=xdg-data/applications"
+        static QDir flatpakDir(QDir::home().filePath(".local/share/applications"_L1)); // or "--filesystem=xdg-data/applications"
         return flatpakDir;
     }
     static QDir dir(QStandardPaths::writableLocation(QStandardPaths::ApplicationsLocation));

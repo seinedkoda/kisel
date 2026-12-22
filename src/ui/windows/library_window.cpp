@@ -439,6 +439,10 @@ void LibraryWindow::onRefresh()
 void LibraryWindow::onCurrentChanged(const QModelIndex& current, const QModelIndex& previous)
 {
     const ShortcutNode* currentNode = SHORTCUT_MODEL->node(current);
+    if (currentNode == nullptr) {
+        return;
+    }
+
     bool isShortcut = currentNode->type() == ShortcutNode::Type::Shortcut;
 
     if (isShortcut) {
@@ -467,6 +471,9 @@ void LibraryWindow::onContextMenuRequested(const QPoint& pos)
 
     QMenu* menu = ShortcutsListWidget::createContextMenu(this, selectedIndexes, index);
     menu->exec(QCursor::pos());
+
+    const QModelIndex currentIndex = m_listView->currentIndex();
+    onCurrentChanged(currentIndex, currentIndex);
 }
 
 void LibraryWindow::applyViewOptions(QListView::ViewMode mode, int iconExtent)

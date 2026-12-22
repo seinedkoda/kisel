@@ -669,19 +669,19 @@ Priority:
         <translation>Имя:</translation>
     </message>
     <message>
-        <location filename="../src/ui/windows/library_window.cpp" line="505"/>
+        <location filename="../src/ui/windows/library_window.cpp" line="512"/>
         <source>Run executable file: %1
 Prefix: %2</source>
         <translation>Запустить исполянемый файл: %1
 Префикс: %2</translation>
     </message>
     <message>
-        <location filename="../src/ui/windows/library_window.cpp" line="510"/>
+        <location filename="../src/ui/windows/library_window.cpp" line="517"/>
         <source>Invalid executable file</source>
         <translation>Недопустимый исполняемый файл</translation>
     </message>
     <message>
-        <location filename="../src/ui/windows/library_window.cpp" line="511"/>
+        <location filename="../src/ui/windows/library_window.cpp" line="518"/>
         <source>Select an item to launch</source>
         <translation>Выберите элемент для запуска</translation>
     </message>
@@ -691,12 +691,12 @@ Prefix: %2</source>
         <translation>Переключить окно в одиночный режим</translation>
     </message>
     <message>
-        <location filename="../src/ui/windows/library_window.cpp" line="449"/>
+        <location filename="../src/ui/windows/library_window.cpp" line="453"/>
         <source>Shortcut selected: %1</source>
         <translation>Выбран ярлык: %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/windows/library_window.cpp" line="454"/>
+        <location filename="../src/ui/windows/library_window.cpp" line="458"/>
         <source>Folder selected: %1</source>
         <translation>Выбрана папка: %1</translation>
     </message>
@@ -706,17 +706,17 @@ Prefix: %2</source>
         <translation>Обновить</translation>
     </message>
     <message>
-        <location filename="../src/ui/windows/library_window.cpp" line="508"/>
+        <location filename="../src/ui/windows/library_window.cpp" line="515"/>
         <source>Selected file: %1</source>
         <translation>Выбран файл: %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/windows/library_window.cpp" line="534"/>
+        <location filename="../src/ui/windows/library_window.cpp" line="541"/>
         <source>In progress: %1</source>
         <translation>В процессе: %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/windows/library_window.cpp" line="549"/>
+        <location filename="../src/ui/windows/library_window.cpp" line="556"/>
         <source>Process finished: %1</source>
         <translation>Процесс завершён: %1</translation>
     </message>
@@ -1430,17 +1430,17 @@ Prefix: %2</source>
 <context>
     <name>kisel::RunManager</name>
     <message>
-        <location filename="../src/core/run/run_manager.cpp" line="445"/>
+        <location filename="../src/core/run/run_manager.cpp" line="449"/>
         <source>Updating the component list</source>
         <translation>Обновление списка компонентов</translation>
     </message>
     <message>
-        <location filename="../src/core/run/run_manager.cpp" line="450"/>
+        <location filename="../src/core/run/run_manager.cpp" line="454"/>
         <source>Updating the list of installed components</source>
         <translation>Обновление списка установленных компонентов</translation>
     </message>
     <message>
-        <location filename="../src/core/run/run_manager.cpp" line="455"/>
+        <location filename="../src/core/run/run_manager.cpp" line="459"/>
         <source>Installing components</source>
         <translation>Установка компонентов</translation>
     </message>

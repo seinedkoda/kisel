@@ -1,6 +1,7 @@
 #include "run_manager.hpp"
 
 #include <QTimer>
+#include <QStandardPaths>
 
 #include "core/settings/app_settings.hpp"
 #include "core/settings/base_settings.hpp"
@@ -253,6 +254,9 @@ void RunManager::setupUmuEnv(
     const Proton& proton,
     const QString& gameId)
 {
+    // ~/.local/share/umu or ~/.var/app/io.github.seinedkoda.kisel/data/umu/
+    env.insert("UMU_FOLDERS_PATH", QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation));
+
     env.insert("GAMEID"_L1, gameId);
     env.insert("PROTONPATH"_L1, proton.path());
     env.insert("STORE"_L1, prefixSettings->getStore());
