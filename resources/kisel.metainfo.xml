@@ -15,6 +15,29 @@
 
   <metadata_license>FSFAP</metadata_license>
   <project_license>GPL-3.0-or-later</project_license>
+  <content_rating type="oars-1.1" />
+
+  <recommends>
+    <control>keyboard</control>
+    <control>pointing</control>
+    <display_length compare="ge">768</display_length>
+  </recommends>
+
+  <categories>
+    <category>Utility</category>
+    <category>Game</category>
+  </categories>
+
+  <provides>
+    <mediatype>application/x-ms-dos-executable</mediatype>
+    <mediatype>application/x-msdos-program</mediatype>
+    <mediatype>application/x-msdownload</mediatype>
+    <mediatype>application/x-msi</mediatype>
+    <mediatype>application/x-bat</mediatype>
+  </provides>
+
+  <icon type="stock">io.github.seinedkoda.kisel</icon>
+  <launchable type="desktop-id">io.github.seinedkoda.kisel.desktop</launchable>
 
   <branding>
     <color type="primary" scheme_preference="light">#f5f5f5</color>
@@ -22,31 +45,57 @@
   </branding>
 
   <description>
-    <p>The easiest way to launch Windows games and apps. No complicated launchers or menus, just launch.</p>
-    <p xml:lang="ru">Самый простой способ запуска игр и приложений для Windows. Без сложных лаунчеров и множества меню, просто запускай.</p>
-    <p>Features:</p>
-    <p xml:lang="ru">Возможности:</p>
+    <p>The easiest way to launch Windows games and apps. No complicated launchers or menus, just
+      launch.</p>
+    <p xml:lang="ru">Самый простой способ запуска игр и приложений для Windows. Без сложных
+      лаунчеров и множества меню, просто запускай.</p>
+    <p>Supports multiple launch platforms:</p>
+    <p xml:lang="ru">Доступно несколько платформ для запуска:</p>
     <ul>
-      <li>Launching games without Steam</li>
-      <li xml:lang="ru">Запуск игр без Steam</li>
-      <li>Managing Compatibility Tools</li>
-      <li xml:lang="ru">Управление средствами совместимости</li>
-      <li>Prefix management</li>
-      <li xml:lang="ru">Управление префиксами</li>
-      <li>Desktop shortcuts</li>
-      <li xml:lang="ru">Создание ярлыков</li>
+      <li><em>UMU</em> — for running games without Steam</li>
+      <li xml:lang="ru"><em>UMU</em> — запуск игр без Steam</li>
+      <li><em>Steam</em> — for running games via Steam using Proton</li>
+      <li xml:lang="ru"><em>Steam</em> — запуск игр через Steam с помощью Proton</li>
+      <li><em>Wine</em> — the classic method for running Windows applications</li>
+      <li xml:lang="ru"><em>Wine</em> — классический способ запуска Windows программ</li>
+    </ul>
+    <p>Supports various types of prefixes:</p>
+    <p xml:lang="ru">Использование префиксов разных типов:</p>
+    <ul>
+      <li><em>Shared</em> — from a common list</li>
+      <li xml:lang="ru"><em>Общий</em> — из общего списка</li>
+      <li><em>Individual</em> — based on the executable file's path</li>
+      <li xml:lang="ru"><em>Индивидуальный</em> — на основе пути исполняемого файла</li>
+      <li><em>Portable</em> — creates a .kisel-prefix directory next to the executable file</li>
+      <li xml:lang="ru"><em>Портативный</em> — создает .kisel-prefix рядом с исполняемым файлом</li>
+      <li><em>Custom</em> — allows you to specify your own path to a prefix</li>
+      <li xml:lang="ru"><em>Свой</em> — указать свой путь до префикса</li>
+    </ul>
+    <p>Compatibility tool download window</p>
+    <p xml:lang="ru">Окно загрузки средств совместимости</p>
+    <ul>
+      <li>Proton-GE</li>
+      <li>Proton-CachyOS</li>
+    </ul>
+    <p>Management of created shortcuts:</p>
+    <p xml:lang="ru">Управление созданными ярлыками:</p>
+    <ul>
+      <li>Menu</li>
+      <li xml:lang="ru">Menu</li>
+      <li>Desktop</li>
+      <li xml:lang="ru">Рабочий стол</li>
+      <li>Application library</li>
+      <li xml:lang="ru">Библиотека приложения</li>
+    </ul>
+    <p>Other features:</p>
+    <p xml:lang="ru">Другие возможности:</p>
+    <ul>
       <li>Installing components from winetricks</li>
       <li xml:lang="ru">Установка компонентов через winetricks</li>
       <li>OnlineFix Support</li>
       <li xml:lang="ru">Поддержка OnlineFix</li>
-    </ul>
-    <p>Available settings:</p>
-    <p xml:lang="ru">Доступные настройки:</p>
-    <ul>
-      <li>Runtime auto-update</li>
-      <li xml:lang="ru">Автоматическое обновление среды выполнения</li>
-      <li>Using Steam or umu-launcher</li>
-      <li xml:lang="ru">Использование Steam или umu-launcher</li>
+      <li>Environment variable configuration</li>
+      <li xml:lang="ru">Настройка переменных окружения</li>
       <li>MangoHud</li>
       <li>OBS Vulkan Game Capture</li>
       <li>Xalia</li>
@@ -55,44 +104,29 @@
       <li xml:lang="ru">Драйвер Wayland</li>
       <li>HDR</li>
       <li>SDL Input</li>
-      <li>Steam Environment</li>
+      <li>Use of the Steam environment</li>
       <li xml:lang="ru">Использование среды Steam</li>
       <li>WOW64</li>
-      <li>OnlineFix</li>
-      <li>And some others...</li>
-      <li xml:lang="ru">И ещё некоторые...</li>
+      <li>And others...</li>
+      <li xml:lang="ru">И другие...</li>
     </ul>
   </description>
 
-  <content_rating type="oars-1.1"/>
-  <categories>
-    <category>Utility</category>
-    <category>Game</category>
-  </categories>
-  <provides>
-    <mediatype>application/x-ms-dos-executable</mediatype>
-    <mediatype>application/x-msi</mediatype>
-    <mediatype>application/x-bat</mediatype>
-  </provides>
-
-  <suggests>
-    <id type="extension">org.freedesktop.Platform.VulkanLayer.MangoHud</id>
-    <id type="extension">org.freedesktop.Platform.VulkanLayer.OBSVkCapture</id>
-  </suggests>
-
-  <icon type="stock">io.github.seinedkoda.kisel</icon>
-  <launchable type="desktop-id">io.github.seinedkoda.kisel.desktop</launchable>
-  
   <screenshots>
     <screenshot type="default">
       <image>https://raw.githubusercontent.com/seinedkoda/kisel/refs/heads/master/resources/screenshots/main-window.png</image>
-      <caption>Main Window</caption>
+      <caption>Main window</caption>
       <caption xml:lang="ru">Главное окно</caption>
     </screenshot>
     <screenshot>
-      <image>https://raw.githubusercontent.com/seinedkoda/kisel/refs/heads/master/resources/screenshots/prefix-settings-dialog.png</image>
-      <caption>Prefix settings dialog</caption>
-      <caption xml:lang="ru">Диалог настройки префикса</caption>
+      <image>https://raw.githubusercontent.com/seinedkoda/kisel/refs/heads/master/resources/screenshots/library-window.png</image>
+      <caption>Library window</caption>
+      <caption xml:lang="ru">Окно библиотеки</caption>
+    </screenshot>
+    <screenshot>
+      <image>https://raw.githubusercontent.com/seinedkoda/kisel/refs/heads/master/resources/screenshots/global-settings-dialog.png</image>
+      <caption>Global settings dialog</caption>
+      <caption xml:lang="ru">Диалог глобальных настроек</caption>
     </screenshot>
     <screenshot>
       <image>https://raw.githubusercontent.com/seinedkoda/kisel/refs/heads/master/resources/screenshots/compatibility-tools-window.png</image>
@@ -107,15 +141,37 @@
     <screenshot>
       <image>https://raw.githubusercontent.com/seinedkoda/kisel/refs/heads/master/resources/screenshots/prefix-components-dialog.png</image>
       <caption>Prefix components dialog</caption>
-      <caption xml:lang="ru">Диалог установки компонентов перфикса</caption>
+      <caption xml:lang="ru">Диалог установки компонентов префикса</caption>
     </screenshot>
     <screenshot>
       <image>https://raw.githubusercontent.com/seinedkoda/kisel/refs/heads/master/resources/screenshots/shortcut-dialog.png</image>
       <caption>Shortcut dialog</caption>
-      <caption xml:lang="ru">Диалог создания ярлыка</caption>
+      <caption xml:lang="ru">Диалог создания ярлыков</caption>
     </screenshot>
   </screenshots>
   <releases>
+    <release version="1.6.0" date="2026-12-23">
+      <description translate="no">
+        <ul>
+          <li>Library mode</li>
+          <li>Tree-structured shortcut model</li>
+          <li>Fixed the order of Proton releases</li>
+          <li>Wine support</li>
+          <li>Custom prefix option</li>
+          <li>Improvements to Flatpak isolation</li>
+          <li>WM_CLASS support</li>
+          <li>Improved handling of startup parameters</li>
+          <li>UI improvements</li>
+        </ul>
+      </description>
+    </release>
+    <release version="1.5.2" date="2026-11-23">
+      <description translate="no">
+        <ul>
+          <li>Correct location of the shortcut in the menu for Flatpak</li>
+        </ul>
+      </description>
+    </release>
     <release version="1.5.1" date="2026-10-16">
       <description translate="no">
         <ul>
@@ -145,7 +201,8 @@
     <release version="1.4.0" date="2026-09-14">
       <description translate="no">
         <ul>
-          <li>New method for creating shortcuts and managing existing ones (shortcuts must be recreated)</li>
+          <li>New method for creating shortcuts and managing existing ones (shortcuts must be
+            recreated)</li>
           <li>Tips for older devices that do not support Vulkan 1.4</li>
           <li>Changed the built-in location of umu-run</li>
           <li>New settings menu layout</li>

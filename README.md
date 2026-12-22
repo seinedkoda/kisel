@@ -15,39 +15,55 @@ Efficient launch of Windows programs
 ![Fedora](https://img.shields.io/badge/Fedora-294172?style=for-the-badge&logo=fedora&logoColor=white)
 
 ## Project goal 🚩
-Provide an instant-run exe file program in a compiled language with minimal dependencies, without turning it into yet another launcher with multiple menus for adding a exe with its own specific game library. Just select the exe and run. And to save the exe file launcher, use the built-in desktop shortcut feature.
+Provide an instant-run Windows executable files program in a compiled language with minimal internet connectivity and few dependencies, avoiding the bloat of typical game launchers with abstract library system, that force you to navigate complex menus just to launch *exe*.
+
+*> Just select the .exe file and run it.*
+
+Standard Linux `.desktop` shortcuts are used to store and manage the executable files. For users who prefer a library-style interface, an optional mode is available in the settings.
 
 ## Highlights 🍒
-- C++ code and minimal actions to run exe
-- Launching games without Steam using [umu-launcher](https://github.com/Open-Wine-Components/umu-launcher)
-- Compatibility with the Steam environment
-- Using different types of prefixes:
-  - **Shared** - from the general list
-  - **Individual** - based on the path to the executable file
-  - **Portable** - creates a `.kisel-prefix` next to the executable file
-- Compatibility Tools Download Menu
-- Desktop shortcuts (Menu, Desktop)
-- Installing additional prefix dlls
-- WOW64 by default and no 32-bit dependencies
-- OnlineFix Support (Disabled by default)
+- Built using **C++/Qt6 Widgets**
+- Supports multiple launch platforms:
+  - **[UMU](https://github.com/Open-Wine-Components/umu-launcher)** — for running games without Steam
+  - **Steam** — for running games via Steam using Proton
+  - **Wine** — the classic method for running Windows applications
+
+- Supports various types of prefixes:
+  - **Shared** — from a common list
+  - **Individual** — based on the executable file's path
+  - **Portable** — creates a `.kisel-prefix` directory next to the executable file
+  - **Custom** — allows you to specify your own path to a prefix
+
+- Configuration can be applied globally or individually per prefix
+- Compatibility tool download window
 - Supported compatibility tools for download:
-    - [Proton-GE](https://github.com/GloriousEggroll/proton-ge-custom) (Default)
-    - [Proton-CachyOS](https://github.com/CachyOS/proton-cachyos)
-- Configure the following parameters:
-    - Runtime auto-update
-    - Using Steam or umu-launcher
-    - MangoHud
-    - Gamescope (Flatpak is not supported)
-    - OBS Vulkan Game Capture
-    - Xalia
-    - NVAPI
-    - Wayland driver
-    - HDR
-    - SDL Input
-    - Steam Environment
-    - WOW64
-    - OnlineFix
-    - And some others...
+  - [**Proton-GE**](https://github.com/GloriousEggroll/proton-ge-custom) (default)
+  - [**Proton-CachyOS**](https://github.com/CachyOS/proton-cachyos)
+- Tree-based model for `.desktop` shortcuts
+- Management of created shortcuts:
+  - Menu
+  - Desktop
+  - Application library
+- Installation of additional DLLs and fonts for a prefix
+- WOW64 enabled by default, with no 32-bit dependencies required
+- OnlineFix Support (Disabled by default)
+- Configuration of the following settings:
+  - Selection of the launch platform
+  - Environment variable configuration
+  - Automatic runtime updates
+  - MangoHud
+  - Gamescope (Flatpak is not supported)
+  - OBS Vulkan Game Capture
+  - Xalia
+  - NVAPI
+  - Wayland driver
+  - HDR
+  - SDL Input
+  - GAMEID
+  - Use of the Steam environment
+  - WOW64
+  - OnlineFix
+  - And some others...
 
 ## Installation 📦
 
@@ -84,7 +100,9 @@ sudo dnf install ./kisel-*.rpm
 ### Build from source
 - **Dependencies:**
   - qt6-base
+  - qt6-svg
   - icoutils
+  - python
 - **Make dependencies:**
   - cmake
   - qt6-tools
