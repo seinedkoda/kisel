@@ -1,69 +1,78 @@
 #pragma once
 
 #include <QSettings>
-#include <QVersionNumber>
 
 namespace kisel {
-class BaseSettings : public QSettings {
+
+#define SETTING(Type, Name, Key, Default)                                  \
+    static constexpr QLatin1StringView Name { Key };                       \
+    void set##Name(Type value)                                             \
+    {                                                                      \
+        settings()->setValue(Name, QVariant::fromValue(std::move(value))); \
+    }                                                                      \
+    [[nodiscard]] virtual Type get##Name() const                           \
+    {                                                                      \
+        return settings()->value(Name, Default).value<Type>();             \
+    }                                                                      \
+    void reset##Name()                                                     \
+    {                                                                      \
+        settings()->remove(Name);                                          \
+    }
+
+class BaseSettings : public QObject {
     Q_OBJECT
 
 public:
     explicit BaseSettings(const QString& path, QObject* parent = nullptr);
 
-    static bool deviceSupportsVulkan();
-    static QVersionNumber vulkanApiVersion();
-    static bool deviceSupportsModernVulkan();
+    [[nodiscard]] QString path() const;
 
-    // Launch
-    void setCustomRunCommand(const QString& command);
-    [[nodiscard]] virtual QString customRunCommand() const;
-    void beginEnv();
-    void insertEnv(const QString& key, const QVariant& value);
-    [[nodiscard]] virtual QMap<QString, QVariant> envMap();
+    // Launch settings
+    SETTING(QString, CustomRunCommand, "customRunCommand", QString())
 
-    // Services
-    void setMangoHudEnabled(bool enabled);
-    [[nodiscard]] virtual bool mangoHudEnabled() const;
-    void setGamescopeEnabled(bool enabled);
-    [[nodiscard]] virtual bool gamescopeEnabled() const;
-    void setGamescopeArgs(const QString& args);
-    [[nodiscard]] virtual QString gamescopeArgs() const;
-    void setObsVkCaptureEnabled(bool enabled);
-    [[nodiscard]] virtual bool obsVkCaptureEnabled() const;
-    void setXaliaEnabled(bool enabled);
-    [[nodiscard]] virtual bool xaliaEnabled() const;
+    static constexpr QLatin1StringView Env { "env" };
+    void insertEnvVariable(QStringView key, const QVariant& value);
+    void removeEnvVariable(QStringView varName);
+    [[nodiscard]] virtual QMap<QString, QVariant> envMap() const;
 
-    // Compatibility
-    void setCtPath(const QString& path);
-    [[nodiscard]] virtual QString ctPath() const;
-    void setNvapiEnabled(bool enabled);
-    [[nodiscard]] virtual bool nvapiEnabled() const;
-    void setWaylandEnabled(bool enabled);
-    [[nodiscard]] virtual bool waylandEnabled() const;
-    void setHdrEnabled(bool enabled);
-    [[nodiscard]] virtual bool hdrEnabled() const;
-    void setWow64Enabled(bool enabled);
-    [[nodiscard]] virtual bool wow64Enabled() const;
-    void setSdlInputEnabled(bool enabled);
-    [[nodiscard]] virtual bool sdlInputEnabled() const;
-    void setOpenglEnabled(bool enabled);
-    [[nodiscard]] virtual bool openglEnabled() const;
+    // Services settings
+    SETTING(bool, MangoHudEnabled, "mangohud", false)
+    SETTING(bool, GamescopeEnabled, "gamescope", false)
+    SETTING(QString, GamescopeArgs, "gamescopeArgs", QString())
+    SETTING(bool, ObsVkCaptureEnabled, "obsvkcapture", false)
+    SETTING(bool, XaliaEnabled, "xalia", false);
 
-    // Plaform
-    void setGameId(const QString& gameId);
-    [[nodiscard]] QString gameId() const;
-    void setStore(const QString& store);
-    [[nodiscard]] QString store() const;
-    void setSteamEnabled(bool enabled);
-    [[nodiscard]] virtual bool steamEnabled() const;
-    void setSteamEnvEnabled(bool enabled);
-    [[nodiscard]] virtual bool steamEnvEnabled() const;
-    void setSteamOverlayEnabled(bool enabled);
-    [[nodiscard]] virtual bool steamOverlayEnabled() const;
-    void setOnlineFixEnabled(bool enabled);
-    [[nodiscard]] virtual bool onlineFixEnabled() const;
-    // Platform/Flatpak
-    void setProtonSandboxDisabled(bool disabled);
-    [[nodiscard]] virtual bool protonSandboxDisabled() const;
+    // Compatibility settings
+    SETTING(QString, ProtonPath, "ct", QString())
+    SETTING(bool, NvapiEnabled, "nvapi", false)
+    SETTING(bool, WaylandEnabled, "wayland", false)
+    SETTING(bool, HdrEnabled, "hdr", false)
+    SETTING(bool, Wow64Enabled, "wow64", true)
+    SETTING(bool, SdlInputEnabled, "sdlInput", false)
+    SETTING(bool, OpenGlEnabled, "opengl", false)
+
+    // Plaform settings
+    enum Platform {
+        Umu = 0,
+        Steam = 1,
+        Wine = 2,
+    };
+    SETTING(int, PlatformType, "platform", Umu)
+    SETTING(QString, GameId, "gameId", QString())
+    SETTING(QString, Store, "store", QString())
+    SETTING(bool, SteamEnvEnabled, "steamEnv", true)
+    SETTING(bool, SteamOverlayEnabled, "steamOverlay", true)
+    SETTING(bool, OnlineFixEnabled, "onlineFix", false)
+    SETTING(bool, DisableProtonSandbox, "flatpak/disableProtonSandbox", false)
+    SETTING(bool, UseSystemWine, "useSystemWine", true);
+    SETTING(QString, WinePath, "winePath", QString())
+
+protected:
+    [[nodiscard]] QSettings* settings() const;
+
+private:
+    void upgradeOldData();
+
+    QSettings* m_settings;
 };
 }

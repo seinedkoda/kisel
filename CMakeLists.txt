@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.19)
-project(Kisel VERSION 1.5.2 LANGUAGES CXX)
+project(Kisel VERSION 1.6.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -22,7 +22,7 @@ qt_add_executable(kisel
 
 target_include_directories(kisel
     PRIVATE
-    ${CMAKE_CURRENT_SOURCE_DIR}/src
+        ${CMAKE_CURRENT_SOURCE_DIR}/src
 )
 
 add_subdirectory(src/core)
@@ -33,23 +33,24 @@ add_dependencies(kisel update_translations)
 
 qt_add_translations(kisel
     TS_FILES
-    translations/kisel_en.ts
-    translations/kisel_ru.ts
+        translations/kisel_en.ts
+        translations/kisel_ru.ts
     PLURALS_TS_FILE "translations/kisel_en.ts"
     LUPDATE_OPTIONS -no-obsolete
 )
 
 target_compile_definitions(kisel
     PUBLIC
-    APP_AUTHOR="Seined Koda"
-    APP_VERSION="${PROJECT_VERSION}"
+        APP_AUTHOR="Seined Koda"
+        APP_VERSION="${PROJECT_VERSION}"
+        APP_DESKTOP_NAME="io.github.seinedkoda.kisel"
 )
 
 target_link_libraries(kisel
     PRIVATE
-    Qt::Core
-    Qt::Widgets
-    Qt::Network
+        Qt::Core
+        Qt::Widgets
+        Qt::Network
 )
 
 file(MAKE_DIRECTORY ${CMAKE_BINARY_DIR}/packages)
@@ -71,12 +72,12 @@ if (INSTALL_UMU)
         URL_HASH SHA256=eb590691841f7fad3fc3ad8fd5db4ccb87849fe7948e62b28ece7a4ee48cc851
         DOWNLOAD_EXTRACT_TIMESTAMP TRUE
     )
-FetchContent_MakeAvailable(umu_launcher_zipapp)
+    FetchContent_MakeAvailable(umu_launcher_zipapp)
 
-install(
-    PROGRAMS "${umu_launcher_zipapp_SOURCE_DIR}/umu-run"
-    DESTINATION lib/kisel
-)
+    install(
+        PROGRAMS "${umu_launcher_zipapp_SOURCE_DIR}/umu-run"
+        DESTINATION lib/kisel
+    )
 endif()
 
 install(TARGETS kisel
@@ -111,15 +112,15 @@ set(CPACK_PACKAGE_FILE_NAME "${CPACK_PACKAGE_NAME}-${CPACK_PACKAGE_VERSION}-${CM
 
 # .rpm (cpack -G RPM)
 set(CPACK_RPM_PACKAGE_ARCHITECTURE "x86_64")
-set(CPACK_RPM_PACKAGE_REQUIRES "qt6-qtbase, icoutils, python3")
+set(CPACK_RPM_PACKAGE_REQUIRES "qt6-qtbase, qt6-qtsvg, icoutils, python3")
 set(CPACK_RPM_PACKAGE_RECOMMENDS "mangohud")
-set(CPACK_RPM_PACKAGE_SUGGESTS "winetricks, obs-studio-plugin-vkcapture, gamescope")
+set(CPACK_RPM_PACKAGE_SUGGESTS "wine, winetricks, obs-studio-plugin-vkcapture, gamescope")
 
 # .deb (cpack -G DEB)
 set(CPACK_DEBIAN_PACKAGE_ARCHITECTURE "amd64")
-set(CPACK_DEBIAN_PACKAGE_DEPENDS "libqt6widgets6, icoutils, python3, libvulkan-dev")
+set(CPACK_DEBIAN_PACKAGE_DEPENDS "libqt6widgets6, libqt6network6, qt6-svg-plugins, icoutils, python3, libvulkan-dev")
 set(CPACK_DEBIAN_PACKAGE_RECOMMENDS "mangohud")
-set(CPACK_DEBIAN_PACKAGE_SUGGESTS "winetricks, obs-vkcapture, gamescope")
+set(CPACK_DEBIAN_PACKAGE_SUGGESTS "wine, winetricks, obs-vkcapture, gamescope")
 set(CPACK_DEBIAN_PACKAGE_SECTION "utils")
 set(CPACK_DEBIAN_PACKAGE_PRIORITY "optional")
 

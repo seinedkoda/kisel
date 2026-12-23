@@ -9,17 +9,20 @@ command: kisel
 finish-args:
   - --socket=wayland
   - --socket=x11
-  - --device=dri # Hardware acceleration
+  - --device=all
   - --share=ipc # For Qt
   - --share=network
   - --socket=pulseaudio
   - --allow=bluetooth
   - --allow=multiarch # Enable 32-bit libs support
   - --allow=per-app-dev-shm # Shared memory
-  - --device=all
   - --talk-name=org.kde.StatusNotifierWatcher # Tray icon
   - --system-talk-name=org.freedesktop.UDisks2 # Mounted Devices
+  # - --talk-name=org.freedesktop.portal.Documents
   - --filesystem=home
+  # - --filesystem=xdg-desktop
+  # - --filesystem=xdg-data/applications
+  # - --filesystem=xdg-run/doc
   - --filesystem=/mnt
   - --filesystem=/media
   - --filesystem=/run/media
@@ -34,8 +37,8 @@ modules:
       - cp -r usr/bin /app/
     sources:
       - type: file
-        url: https://ftp.debian.org/debian/pool/main/i/icoutils/icoutils_0.32.3-6_amd64.deb
-        sha256: 16a1b2b359ef3d90e9b83b8cf44ce58b11f097c023d02f3bf77745362a6f7247
+        url: https://ftp.debian.org/debian/pool/main/i/icoutils/icoutils_0.32.3-7_amd64.deb
+        sha256: 37fdde60d5286b0c252bc551ef7e72e71e5a3a0dfcef43610b2983b1c31e257d
         dest-filename: icoutils.deb
 
   - name: winetricks

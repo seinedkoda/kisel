@@ -1,44 +1,44 @@
 #pragma once
 
-#include <QDir>
+#include <QFileInfo>
 #include <QIcon>
-#include <QObject>
+
+#include "core/settings/prefix_settings.hpp"
 
 namespace kisel {
-enum ShortcutLocation {
-    Desktop = 0x1,
-    Menu = 0x2,
-};
-Q_DECLARE_FLAGS(ShortcutLocations, ShortcutLocation)
-
-class Shortcut : public QObject {
+class Shortcut {
 public:
-    explicit Shortcut(const QString& filePath, QObject* parent = nullptr);
+    explicit Shortcut();
+    explicit Shortcut(const QString& filePath);
 
-    static QList<QDir> shortcutDirs(ShortcutLocations locations);
-    static QDir desktopShortcutsDir();
-    static QDir menuShortcutsDir();
-
-    void parseData();
-    [[nodiscard]] QString id() const;
+    void setPath(const QString& path);
+    bool load();
     [[nodiscard]] QString path() const;
+    void setName(const QString& name);
     [[nodiscard]] QString name() const;
+    void setPrefixPath(const QString& path);
     [[nodiscard]] QString prefixPath() const;
+    void setExeFilePath(const QString& path);
     [[nodiscard]] QString exeFilePath() const;
+    void setCategory(const QString& category);
     [[nodiscard]] QString category() const;
-    [[nodiscard]] ShortcutLocation location() const;
+    void setIconPath(const QString& path);
+    [[nodiscard]] QString iconPath() const;
     [[nodiscard]] const QIcon& icon() const;
+    bool save();
+    void setWmClass(PrefixSettings* prefixSettings);
 
 private:
-    void parseExecValue(QStringView value);
+    bool parseExecValue(QStringView value);
+    bool parseData();
 
-    QString m_id;
-    QString m_path;
+    QFileInfo m_fileInfo;
     QString m_name;
     QString m_prefixPath;
     QString m_exeFilePath;
     QString m_category;
+    QString m_iconPath;
+    QString m_wmClass;
     QIcon m_icon;
-    ShortcutLocation m_location;
 };
 }

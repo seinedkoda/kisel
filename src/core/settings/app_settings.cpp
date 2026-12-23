@@ -8,7 +8,7 @@
 #include <QStyle>
 #include <QStyleFactory>
 #include <QStyleHints>
-#include <utility>
+#include <QVulkanInstance>
 
 using namespace Qt::StringLiterals;
 using namespace kisel;
@@ -21,6 +21,8 @@ AppSettings::AppSettings(QObject* parent)
 {
     upgradeOldData();
 
+    m_appDirs = { appPrefixesDir(), protonsDirList().first(), appShortcutsDir() };
+
     QIcon::setThemeSearchPaths(QIcon::themeSearchPaths() << ":/thirdparty");
 
     if (QGuiApplication::styleHints()->colorScheme() == Qt::ColorScheme::Dark) {
@@ -29,14 +31,12 @@ AppSettings::AppSettings(QObject* parent)
         QIcon::setFallbackThemeName("Kisel-Papirus-Light");
     }
 
-    int iconTheme = iconThemeType();
+    int iconTheme = getIconThemeType();
     if (iconTheme == 1) {
         QIcon::setThemeName("Kisel-Papirus-Light");
     } else if (iconTheme == 2) {
         QIcon::setThemeName("Kisel-Papirus-Dark");
     }
-
-    m_appDirs = { prefixesDir(), ctsDirList().first() };
 
     loadLanguageMap();
 }
@@ -57,20 +57,87 @@ void AppSettings::createAppDirectories()
 
 void AppSettings::upgradeOldData()
 {
-    // 1.4 -> 1.5
-    if (contains("defaultPrefix"_L1)) {
-        qInfo() << "\"defaultPrefix\" upgrade";
-        QString defaultPrefix = value("defaultPrefix"_L1).toString();
-        setDefaultPrefixName(QFileInfo(defaultPrefix).fileName());
-        remove("defaultPrefix"_L1);
+    // 1.5 -> 1.6
+    if (isFlatpak() && !QFileInfo::exists(appConfigPath())) {
+        const QString homeAppConfigPath = QDir::home().absoluteFilePath(".config/kisel/kisel.conf"_L1);
+        if (!QFileInfo::exists(homeAppConfigPath)) {
+            return;
+        }
+
+        qInfo() << "[UPGRADE 1.5 -> 1.6]: Copying the home configuration file into the Flatpak sandbox";
+        qInfo() << homeAppConfigPath << " > " << appConfigPath();
+
+        if (!QFile::copy(homeAppConfigPath, appConfigPath())) {
+            qWarning() << "Failed to copy the configuration file";
+        }
+
+        if (settings()->value(PrefixesPath).isNull()) {
+            qInfo() << "[UPGRADE 1.5 -> 1.6]: Setting the old prefixes directory as the default";
+            setPrefixesPath(QDir::home().filePath(".local/share/kisel/prefixes"_L1));
+        }
     }
 
-    if (contains("individualPrefix"_L1)) {
-        qInfo() << "\"individualPrefix\" upgrade";
-        bool individualPrefix = value("individualPrefix"_L1).toBool();
-        setPrefixType(individualPrefix ? PrefixType::Individual : PrefixType::Shared);
-        remove("individualPrefix"_L1);
+    // 1.4 -> 1.5
+    if (settings()->contains("defaultPrefix"_L1)) {
+        qInfo() << "[UPGRADE 1.4 -> 1.5]: Updating the \"defaultPrefix\" value";
+        QString defaultPrefix = settings()->value("defaultPrefix"_L1).toString();
+        setDefaultSharedPrefixName(QFileInfo(defaultPrefix).fileName());
+        settings()->remove("defaultPrefix"_L1);
     }
+
+    if (settings()->contains("individualPrefix"_L1)) {
+        qInfo() << "[UPGRADE 1.4 -> 1.5]: Updating the \"individualPrefix\" value";
+        bool individualPrefix = settings()->value("individualPrefix"_L1).toBool();
+        setDefaultPrefixType(individualPrefix ? AppSettings::PrefixType::Individual : AppSettings::PrefixType::Shared);
+        settings()->remove("individualPrefix"_L1);
+    }
+}
+
+QString AppSettings::deviceArchitecture()
+{
+    static QString arch = QSysInfo::currentCpuArchitecture().toLower();
+
+    if (arch == "x86_64"_L1 || arch == "amd64"_L1) {
+        return "x86_64"_L1;
+    }
+
+    if (arch == "arm64"_L1 || arch == "aarch64"_L1) {
+        return "aarch64"_L1;
+    }
+
+    return "unknown"_L1;
+}
+
+bool AppSettings::deviceHasV3Exstensions()
+{
+    static QString arch = deviceArchitecture();
+    return arch == "x86_64"_L1 && __builtin_cpu_supports("avx2") && __builtin_cpu_supports("fma") && __builtin_cpu_supports("bmi2");
+}
+
+bool AppSettings::deviceSupportsVulkan()
+{
+    QVulkanInstance vulkanInstance;
+    static bool supportsVulkan = vulkanInstance.create();
+    return supportsVulkan;
+}
+
+QVersionNumber AppSettings::vulkanApiVersion()
+{
+    QVulkanInstance vulkanInstance;
+    static QVersionNumber vulkanApiVersion = vulkanInstance.supportedApiVersion();
+    return vulkanApiVersion;
+}
+
+bool AppSettings::deviceSupportsModernVulkan()
+{
+    static QVersionNumber modernApiVersion(1, 4);
+    return vulkanApiVersion() >= modernApiVersion;
+}
+
+bool AppSettings::isFlatpak()
+{
+    static bool isFlatpak = QProcessEnvironment::systemEnvironment().contains("FLATPAK_ID"_L1);
+    return isFlatpak;
 }
 
 void AppSettings::loadLanguageMap()
@@ -85,13 +152,13 @@ void AppSettings::loadLanguageMap()
 
 const QString& AppSettings::appConfigPath()
 {
-    static QString appConfigFilePath = QDir::home().filePath(".config/kisel/kisel.conf"_L1);
+    static QString appConfigFilePath = QDir(QStandardPaths::writableLocation(QStandardPaths::AppConfigLocation)).filePath("kisel.conf"_L1);
     return appConfigFilePath;
 }
 
 const QDir& AppSettings::appDataDir()
 {
-    static QDir dir(QDir::home().filePath(".local/share/kisel/"_L1));
+    static QDir dir(QStandardPaths::writableLocation(QStandardPaths::AppDataLocation));
     return dir;
 }
 
@@ -107,23 +174,42 @@ const QDir& AppSettings::appPrefixesDir()
     return dir;
 }
 
-QString AppSettings::appDefaultPrefixName()
+const QList<QDir>& AppSettings::protonsDirList()
 {
-    return "Default"_L1;
-}
+    static const QList<QDir> list = [] {
+        QList<QDir> l {
+            appDataDir().filePath("compatibilitytools.d/"_L1),
+            steamDataDir().filePath("compatibilitytools.d/"_L1),
+        };
+        if (isFlatpak()) {
+            l.append(QDir::home().filePath(".local/share/kisel/compatibilitytools.d/"_L1));
+        }
+        return l;
+    }();
 
-QString AppSettings::portablePrefixName()
-{
-    return ".kisel-prefix"_L1;
-}
-
-const QList<QDir>& AppSettings::ctsDirList()
-{
-    static QList<QDir> list {
-        appDataDir().filePath("compatibilitytools.d/"_L1),
-        steamDir().filePath("compatibilitytools.d/"_L1),
-    };
     return list;
+}
+
+const QDir& AppSettings::startMenuShortcutsDir()
+{
+    if (isFlatpak()) {
+        static QDir flatpakDir(QDir::home().filePath(".local/share/applications"_L1)); // or "--filesystem=xdg-data/applications"
+        return flatpakDir;
+    }
+    static QDir dir(QStandardPaths::writableLocation(QStandardPaths::ApplicationsLocation));
+    return dir;
+}
+
+const QDir& AppSettings::desktopShortcutsDir()
+{
+    static QDir dir(QStandardPaths::writableLocation(QStandardPaths::DesktopLocation));
+    return dir;
+}
+
+const QDir& AppSettings::appShortcutsDir()
+{
+    static QDir dir(appDataDir().filePath("shortcuts"_L1));
+    return dir;
 }
 
 void AppSettings::setLanguage(const QString& languageName)
@@ -158,12 +244,12 @@ void AppSettings::installLocale(QString localeName)
 
 void AppSettings::saveLocale(const QString& localeName)
 {
-    setValue("locale"_L1, localeName);
+    settings()->setValue("locale"_L1, localeName);
 }
 
 QString AppSettings::locale() const
 {
-    return value("locale"_L1, QLocale::system().name()).toString();
+    return settings()->value("locale"_L1, QLocale::system().name()).toString();
 }
 
 QStringList AppSettings::languagesList() const
@@ -171,33 +257,15 @@ QStringList AppSettings::languagesList() const
     return m_languageMap.keys();
 }
 
-bool AppSettings::isFlatpak()
-{
-    return QProcessEnvironment::systemEnvironment().contains("FLATPAK_ID"_L1);
-}
-
-void AppSettings::setIconThemeType(int iconThemeType)
-{
-    setValue("iconThemeType"_L1, iconThemeType);
-}
-
-int AppSettings::iconThemeType()
-{
-    // 0 - System theme
-    // 1 - Kisel-Papirus-Light
-    // 2 - Kisel-Papirus-Dark
-    return value("iconThemeType"_L1, 0).toInt();
-}
-
 void AppSettings::setStyleName(const QString& styleName)
 {
     QApplication::setStyle(QStyleFactory::create(styleName));
-    setValue("style"_L1, styleName);
+    settings()->setValue("style"_L1, styleName);
 }
 
 QString AppSettings::styleName()
 {
-    return value("style"_L1, QApplication::style()->objectName()).toString();
+    return settings()->value("style"_L1, QApplication::style()->objectName()).toString();
 }
 
 void AppSettings::applyCurrentStyle()
@@ -205,87 +273,22 @@ void AppSettings::applyCurrentStyle()
     QApplication::setStyle(QStyleFactory::create(styleName()));
 }
 
-void AppSettings::setInstantRunEnabled(bool enabled) {
-    setValue("instantRun"_L1, enabled);
-}
-
-bool AppSettings::instantRunEnabled() {
-    return value("instantRun"_L1, false).toBool();
-}
-
-void AppSettings::setPrefixType(PrefixType type)
+const QIcon& AppSettings::defaultThemeIcon()
 {
-    setValue("prefixType"_L1, type);
+    static const QIcon icon = QIcon::fromTheme(APP_DESKTOP_NAME);
+    return icon;
 }
 
-AppSettings::PrefixType AppSettings::prefixType() const
+const QIcon& AppSettings::defaultPixIcon()
 {
-    return value("prefixType"_L1, PrefixType::Shared).value<PrefixType>();
+    static const QIcon icon(":/icons/kisel-256x256.png"_L1);
+    return icon;
 }
 
-void AppSettings::setPrefixesDir(const QString& dirPath)
-{
-    setValue("prefixesDir"_L1, dirPath);
-}
-
-QDir AppSettings::prefixesDir() const
-{
-    return { value("prefixesDir"_L1, appPrefixesDir().path()).toString() };
-}
-
-void AppSettings::setDefaultPrefixName(const QString& prefixName)
-{
-    setValue("defaultPrefixName"_L1, prefixName);
-}
-
-QString AppSettings::defaultPrefixName() const
-{
-    return value("defaultPrefixName"_L1, appDefaultPrefixName()).toString();
-}
-
-void AppSettings::setRuntimeAutoUpdate(bool enabled)
-{
-    setValue("runtimeAutoUpdate"_L1, enabled);
-}
-
-bool AppSettings::runtimeAutoUpdate() const
-{
-    return value("runtimeAutoUpdate"_L1, true).toBool();
-}
-
-void AppSettings::setLoggingEnabled(bool enabled)
-{
-    if (!enabled && QFileInfo::exists(logFilePath())) {
-        QFile::remove(logFilePath());
-    }
-    setValue("logging"_L1, enabled);
-}
-
-bool AppSettings::loggingEnabled() const
-{
-    return value("logging"_L1, false).toBool();
-}
-
-const QDir& AppSettings::steamDir()
+const QDir& AppSettings::steamDataDir()
 {
     static QDir steamDir(QDir::home().filePath(".local/share/Steam"_L1));
     return steamDir;
-}
-
-bool AppSettings::steamDirExists()
-{
-    static bool steamExists = steamDir().exists();
-    return steamExists;
-}
-
-void AppSettings::setUseSystemUMU(bool use)
-{
-    setValue("useSystemUmu"_L1, use);
-}
-
-bool AppSettings::useSystemUMU() const
-{
-    return value("useSystemUmu"_L1, false).toBool();
 }
 
 QString AppSettings::umuPath() const
@@ -294,12 +297,18 @@ QString AppSettings::umuPath() const
         return "/app/lib/kisel/umu-run"_L1;
     }
 
-    if (!useSystemUMU() && QFileInfo::exists("/usr/lib/kisel/umu-run"_L1)) {
+    if (!getUseSystemUMU() && QFileInfo::exists("/usr/lib/kisel/umu-run"_L1)) {
         return "/usr/lib/kisel/umu-run"_L1;
     }
 
     static QString systemUmuPath = QStandardPaths::findExecutable("umu-run"_L1);
     return systemUmuPath;
+}
+
+QString AppSettings::systemWinePath()
+{
+    static QString systemWinePath = QStandardPaths::findExecutable("wine"_L1);
+    return systemWinePath;
 }
 
 const QString& AppSettings::winetricksPath()

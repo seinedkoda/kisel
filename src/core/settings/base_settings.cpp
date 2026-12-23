@@ -1,257 +1,61 @@
 #include "base_settings.hpp"
 
-#include <QVulkanInstance>
-
 using namespace Qt::StringLiterals;
 using namespace kisel;
 
 BaseSettings::BaseSettings(const QString& path, QObject* parent)
-    : QSettings(path, QSettings::IniFormat, parent)
+    : QObject(parent)
+    , m_settings(new QSettings(path, QSettings::IniFormat, this))
 {
+    upgradeOldData();
 }
 
-bool BaseSettings::deviceSupportsVulkan()
+QSettings* BaseSettings::settings() const
 {
-    QVulkanInstance vulkanInstance;
-    static bool supportsVulkan = vulkanInstance.create();
-    return supportsVulkan;
+    return m_settings;
 }
 
-QVersionNumber BaseSettings::vulkanApiVersion()
+QString BaseSettings::path() const
 {
-    QVulkanInstance vulkanInstance;
-    static QVersionNumber vulkanApiVersion = vulkanInstance.supportedApiVersion();
-    return vulkanApiVersion;
+    return m_settings->fileName();
 }
 
-bool BaseSettings::deviceSupportsModernVulkan()
+void BaseSettings::upgradeOldData()
 {
-    static QVersionNumber modernApiVersion(1, 4);
-    return vulkanApiVersion() >= modernApiVersion;
+    // 1.5 -> 1.6
+    if (m_settings->contains("steam"_L1)) {
+        qInfo() << "Settings upgrade: \"steam\"";
+        bool steam = m_settings->value("steam"_L1).toBool();
+        Platform platform = steam ? Platform::Steam : Platform::Umu;
+        setPlatformType(platform);
+        m_settings->remove("steam"_L1);
+    }
 }
 
-void BaseSettings::setCustomRunCommand(const QString& command)
+void BaseSettings::insertEnvVariable(QStringView key, const QVariant& value)
 {
-    setValue("customRunCommand"_L1, command);
+    m_settings->beginGroup(Env);
+    m_settings->setValue(key, value);
+    m_settings->endGroup();
 }
 
-QString BaseSettings::customRunCommand() const
+void BaseSettings::removeEnvVariable(QStringView varName)
 {
-    return value("customRunCommand"_L1).toString();
+    m_settings->beginGroup(Env);
+    m_settings->remove(varName);
+    m_settings->endGroup();
 }
 
-void BaseSettings::beginEnv()
-{
-    beginGroup("env"_L1);
-}
-
-void BaseSettings::insertEnv(const QString& key, const QVariant& value)
-{
-    beginEnv();
-    setValue(key, value);
-    endGroup();
-}
-
-QMap<QString, QVariant> BaseSettings::envMap()
+QMap<QString, QVariant> BaseSettings::envMap() const
 {
     QMap<QString, QVariant> map;
 
-    beginEnv();
-    const QStringList keys = childKeys();
+    m_settings->beginGroup(Env);
+    const QStringList keys = m_settings->childKeys();
     for (const auto& key : keys) {
-        map.insert(key, value(key));
+        map.insert(key, m_settings->value(key));
     }
-    endGroup();
+    m_settings->endGroup();
 
     return map;
-}
-
-void BaseSettings::setMangoHudEnabled(bool enabled)
-{
-    setValue("mangohud"_L1, enabled);
-}
-
-bool BaseSettings::mangoHudEnabled() const
-{
-    return value("mangohud"_L1, false).toBool();
-}
-
-void BaseSettings::setGamescopeEnabled(bool enabled)
-{
-    setValue("gamescope"_L1, enabled);
-}
-
-bool BaseSettings::gamescopeEnabled() const
-{
-    return value("gamescope"_L1, false).toBool();
-}
-
-void BaseSettings::setGamescopeArgs(const QString& args)
-{
-    setValue("gamescopeArgs"_L1, args);
-}
-
-QString BaseSettings::gamescopeArgs() const
-{
-    return value("gamescopeArgs"_L1).toString();
-}
-
-void BaseSettings::setObsVkCaptureEnabled(bool enabled)
-{
-    setValue("obsvkcapture"_L1, enabled);
-}
-
-bool BaseSettings::obsVkCaptureEnabled() const
-{
-    return value("obsvkcapture"_L1, false).toBool();
-}
-
-void BaseSettings::setXaliaEnabled(bool enabled)
-{
-    setValue("xalia"_L1, enabled);
-}
-
-bool BaseSettings::xaliaEnabled() const
-{
-    return value("xalia"_L1, true).toBool();
-}
-
-void BaseSettings::setCtPath(const QString& path)
-{
-    setValue("ct"_L1, path);
-}
-
-QString BaseSettings::ctPath() const
-{
-    return value("ct"_L1).toString();
-}
-
-void BaseSettings::setNvapiEnabled(bool enabled)
-{
-    setValue("nvapi"_L1, enabled);
-}
-
-bool BaseSettings::nvapiEnabled() const
-{
-    return value("nvapi"_L1, false).toBool();
-}
-
-void BaseSettings::setWaylandEnabled(bool enabled)
-{
-    setValue("wayland"_L1, enabled);
-}
-
-bool BaseSettings::waylandEnabled() const
-{
-    return value("wayland"_L1, false).toBool();
-}
-
-void BaseSettings::setHdrEnabled(bool enabled)
-{
-    setValue("hdr"_L1, enabled);
-}
-
-bool BaseSettings::hdrEnabled() const
-{
-    return value("hdr"_L1, false).toBool();
-}
-
-void BaseSettings::setWow64Enabled(bool enabled)
-{
-    setValue("wow64"_L1, enabled);
-}
-
-bool BaseSettings::wow64Enabled() const
-{
-    return value("wow64"_L1, true).toBool();
-}
-
-void BaseSettings::setSdlInputEnabled(bool enabled)
-{
-    setValue("sdlInput"_L1, enabled);
-}
-
-bool BaseSettings::sdlInputEnabled() const
-{
-    return value("sdlInput"_L1, false).toBool();
-}
-
-void BaseSettings::setOpenglEnabled(bool enabled)
-{
-    setValue("opengl"_L1, enabled);
-}
-
-bool BaseSettings::openglEnabled() const
-{
-    return value("opengl"_L1, !deviceSupportsVulkan()).toBool();
-}
-
-void BaseSettings::setGameId(const QString& gameId)
-{
-    setValue("gameId"_L1, gameId);
-}
-
-QString BaseSettings::gameId() const
-{
-    return value("gameId"_L1).toString();
-}
-
-void BaseSettings::setStore(const QString& store)
-{
-    setValue("store"_L1, store);
-}
-
-QString BaseSettings::store() const
-{
-    return value("store"_L1).toString();
-}
-
-void BaseSettings::setSteamEnabled(bool enabled)
-{
-    setValue("steam"_L1, enabled);
-}
-
-bool BaseSettings::steamEnabled() const
-{
-    return value("steam"_L1, false).toBool();
-}
-
-void BaseSettings::setSteamEnvEnabled(bool enabled)
-{
-    setValue("steamEnv"_L1, enabled);
-}
-
-bool BaseSettings::steamEnvEnabled() const
-{
-    return value("steamEnv"_L1, true).toBool();
-}
-
-void BaseSettings::setSteamOverlayEnabled(bool enabled)
-{
-    setValue("steamOverlay"_L1, enabled);
-}
-
-bool BaseSettings::steamOverlayEnabled() const
-{
-    return value("steamOverlay"_L1, true).toBool();
-}
-
-void BaseSettings::setOnlineFixEnabled(bool enabled)
-{
-    setValue("onlineFix"_L1, enabled);
-}
-
-bool BaseSettings::onlineFixEnabled() const
-{
-    return value("onlineFix"_L1, false).toBool();
-}
-
-void BaseSettings::setProtonSandboxDisabled(bool disabled)
-{
-    setValue("flatpak/disableProtonSandbox"_L1, disabled);
-}
-
-bool BaseSettings::protonSandboxDisabled() const
-{
-    return value("flatpak/disableProtonSandbox"_L1, false).toBool();
 }

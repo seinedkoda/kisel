@@ -1,25 +1,25 @@
 #pragma once
 
 #include <QProcess>
+#include <QUuid>
 
-#include "core/compatibilitytools/ct_model.hpp"
+#include "core/compatibilitytools/proton_model.hpp"
 #include "core/prefixes/prefix_model.hpp"
-#include "run_config.hpp"
+#include "run_item.hpp"
 
 namespace kisel {
-using WinetricksCallback = const std::function<void(int, QProcess::ExitStatus, const QString& output)>&;
 
 class RunManager : public QObject {
     Q_OBJECT
 
 public:
-    enum RunningError {
-        AlreadyRunning,
+    enum RunError {
         InvalidExecutable,
         PrefixWriteError,
-        InvalidCt,
-        NoUmu,
-        NoWinetricks,
+        ProtonFileNotFound,
+        WineNotFound,
+        UmuNotFound,
+        WinetricksNotFound,
         FailedToStart,
         Crashed,
         Timedout,
@@ -27,48 +27,75 @@ public:
         WriteError,
         UnknownError,
     };
-    Q_ENUM(RunningError)
 
-    explicit RunManager(PrefixModel* prefixModel, CtModel* ctModel, QObject* parent = nullptr);
+    explicit RunManager(SharedPrefixModel* prefixModel, ProtonModel* protonModel, QObject* parent = nullptr);
 
-    void runExe(RunConfig* config);
-    void runWineCfg(Prefix* prefix);
-    void runExplorer(Prefix* prefix);
-    void runRegedit(Prefix* prefix);
-    void runUninstaller(Prefix* prefix);
-    void runComponentsList(Prefix* prefix, const QString& category, WinetricksCallback callback);
-    void runInstalledComponentsList(Prefix* prefix, const QString& category, WinetricksCallback callback);
-    void runComponentsInstallation(Prefix* prefix, const QStringList& components, WinetricksCallback callback);
-    void stop();
-    [[nodiscard]] bool isRunning() const;
-    [[nodiscard]] QString taskName() const;
+    QUuid startExe(const RunItem& runItem);
+    QUuid startWineCfg(const QString& prefixPath);
+    QUuid startExplorer(const QString& prefixPath);
+    QUuid startRegedit(const QString& prefixPath);
+    QUuid startUninstaller(const QString& prefixPath);
+    QUuid startComponentsList(const QString& prefixPath, const QString& category);
+    QUuid startInstalledComponentsList(const QString& prefixPath, const QString& category);
+    QUuid startComponentsInstallation(const QString& prefixPath, const QStringList& components);
+    bool isRunning(const QUuid& taskId);
+    void stopAll();
+    void stop(const QUuid& taskId);
+    void kill(const QUuid& taskId);
 
 signals:
-    void runningChanged(bool isRunning, bool isExe = false);
-    void exeRunningError(kisel::RunManager::RunningError error, const QString& errorText = "");
-
-private slots:
-    void onExeProcessStarted();
-    void onExeProcessFinished(int exitCode, QProcess::ExitStatus exitStatus);
-    void onExeProcessError(QProcess::ProcessError error);
+    void processStarted(const QUuid& taskId, const QString& taskName, quint64 processId);
+    void processFinished(const QUuid& taskId);
+    void runError(const QUuid& taskId, kisel::RunManager::RunError error, const QString& errorText = "");
+    void winetricksProcessFinished(const QUuid& taskId, int exitCode, QProcess::ExitStatus exitStatus, const QString& output);
 
 private:
-    bool setupPrefix(RunConfig* config);
-    bool setupCt(RunConfig* config);
-    static QProcessEnvironment setupEnv(RunConfig* config);
-    bool setupProcess(RunConfig* config, const QStringList& runnerCommandParts, QProcessEnvironment& env, const QStringList& args = { });
-    static QStringList setupProtonCommand(RunConfig* config, QProcessEnvironment& env);
-    static QStringList setupFlatpakSpawnCommand(const QProcessEnvironment& env);
-    QStringList setupUmuCommand(RunConfig* config, QProcessEnvironment& env);
-    void setupExeProcessLogging(RunConfig* config);
-    void runWinetricks(Prefix* prefix, const QStringList& args, const QString& taskName = { }, WinetricksCallback callback = { });
-    void showError(const QString& errorText, RunningError error, bool emitText = false);
+    void showError(const QUuid& taskId, kisel::RunManager::RunError error, const QString& errorText = "");
+    bool setupPrefix(const QUuid& taskId, const Prefix& prefix);
+    QStringList buildUmuCommand(
+        const QUuid& taskId,
+        QProcessEnvironment& env,
+        const ExecutableFile& exeFile,
+        const Prefix& prefix,
+        PrefixSettings* prefixSettings,
+        const Proton& proton);
+    QStringList buildSteamProtonCommand(
+        const QUuid& taskId,
+        QProcessEnvironment& env,
+        const ExecutableFile& exeFile,
+        const Prefix& prefix,
+        PrefixSettings* prefixSettings,
+        const Proton& proton);
+    QStringList buildWineCommand(
+        const QUuid& taskId,
+        const ExecutableFile& exeFile,
+        PrefixSettings* prefixSettings);
+    bool setupProton(const QUuid& taskId, const Proton& proton, PrefixSettings* prefixSettings);
+    static QProcessEnvironment buildCommonEnv(const Prefix& prefix, const PrefixSettings* prefixSettings);
+    static void setupUmuEnv(
+        QProcessEnvironment& env,
+        const PrefixSettings* prefixSettings,
+        const Proton& proton,
+        const QString& gameId);
+    static void setupProtonEnv(
+        QProcessEnvironment& env,
+        const ExecutableFile& exeFile,
+        const Prefix& prefix,
+        const PrefixSettings* prefixSettings);
+    static QStringList buildFlatpakSpawnCommand(const QProcessEnvironment& env);
+    static QStringList finalizeRunCommand(const QStringList& runnerCommandParts, const PrefixSettings* prefixSettings);
+    QProcess* makeProcess(
+        const QUuid& taskId,
+        const QString& taskName,
+        QStringList commandParts,
+        const QString& workingDirPath,
+        QProcessEnvironment& env);
+    static void setupExeProcessLogging(QProcess* process, const RunItem& runItem);
+    QUuid startWinetricks(const QString& prefixPath, const QStringList& args, const QString& taskName = { });
+    static RunError processErrorToRunError(QProcess::ProcessError error);
 
-    QString m_currentTaskName;
-    QString m_fullCommandString;
-    bool m_isRunning;
-    QProcess* m_process;
-    PrefixModel* m_prefixModel;
-    CtModel* m_ctModel;
+    QHash<QUuid, QProcess*> m_processMap;
+    SharedPrefixModel* m_prefixModel;
+    ProtonModel* m_protonModel;
 };
 }

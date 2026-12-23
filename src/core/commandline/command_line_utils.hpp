@@ -1,9 +1,7 @@
 #pragma once
 
-#include "core/run/run_config.hpp"
+#include "core/run/run_item.hpp"
 
 namespace kisel {
-
-void parseCommandLine(const QStringList& args, RunConfig* config);
-
+[[nodiscard]] QPointer<RunItem> parseCommandLine(const QStringList& args);
 }
