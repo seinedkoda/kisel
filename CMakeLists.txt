@@ -128,8 +128,9 @@ add_custom_target(flatpak-package
     WORKING_DIRECTORY ${CMAKE_BINARY_DIR}
     COMMAND flatpak-builder --repo=repo --force-clean
     flatpak-build "${CMAKE_SOURCE_DIR}/misc/flatpak/io.github.seinedkoda.kisel.yml"
+    COMMAND ${CMAKE_COMMAND} -E make_directory "${CMAKE_BINARY_DIR}/packages/flatpak"
     COMMAND flatpak build-bundle repo
-    "${CMAKE_BINARY_DIR}/packages/kisel-${PROJECT_VERSION}-x86_64.flatpak"
+    "${CMAKE_BINARY_DIR}/packages/flatpak/kisel-${PROJECT_VERSION}-x86_64.flatpak"
     io.github.seinedkoda.kisel
 )
 

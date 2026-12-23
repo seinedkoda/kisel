@@ -8,6 +8,7 @@ RUN pacman -Syu --noconfirm && \
     gcc \
     qt6-base \
     qt6-tools \
+    qt6-svg \
     qt6-declarative \
     vulkan-headers \
     icoutils \
