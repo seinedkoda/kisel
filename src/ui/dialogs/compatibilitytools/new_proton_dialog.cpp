@@ -94,15 +94,20 @@ void NewProtonDialog::fetchAvailableReleases()
 
 void NewProtonDialog::onReleasesUpdated(bool success, const QString& errorText)
 {
-    for (const auto& release : PROTON_INSTALLATION_MODEL->releasesList()) {
-        m_releasesComboBox->addItem(release.tagName, release.url);
+    m_releasesComboBox->clear();
+    if (success) {
+        for (const auto& release : PROTON_INSTALLATION_MODEL->releasesList()) {
+            if (!release.url.isEmpty() && !release.tagName.isEmpty()) {
+                m_releasesComboBox->addItem(release.tagName, release.url);
+            }
+        }
     }
 
-    bool listIsEmpty = m_releasesComboBox->count() == 0;
+    const bool listIsEmpty = m_releasesComboBox->count() == 0;
     m_protonSourceComboBox->setEnabled(true);
     m_releasesComboBox->setDisabled(listIsEmpty);
     m_refreshReleasesButton->setEnabled(true);
-    m_addToInstallationButton->setDisabled(listIsEmpty);
+    m_addToInstallationButton->setDisabled(listIsEmpty || m_installationLocationsComboBox->currentIndex() < 0);
     m_oldDeviceInfoWidget->setHidden(LegacyDeviceInfoWidget::isCompatibleProton(m_protonSourceComboBox->currentText()));
 
     if (!success) {
@@ -112,7 +117,16 @@ void NewProtonDialog::onReleasesUpdated(bool success, const QString& errorText)
 
 void NewProtonDialog::onInstallClicked()
 {
-    const QString installPath = AppSettings::protonsDirList().at(m_installationLocationsComboBox->currentIndex()).absoluteFilePath(m_releasesComboBox->currentText());
-    PROTON_INSTALLATION_MODEL->addToInstallation(m_releasesComboBox->currentData().toUrl(), installPath);
+    const int locationIndex = m_installationLocationsComboBox->currentIndex();
+    const QUrl url = m_releasesComboBox->currentData().toUrl();
+    const QString tagName = m_releasesComboBox->currentText();
+    if (locationIndex < 0 || locationIndex >= AppSettings::protonsDirList().size()
+        || url.isEmpty() || tagName.isEmpty()) {
+        QMessageBox::warning(this, tr("Error"), tr("Select a version and installation location."));
+        return;
+    }
+
+    const QString installPath = AppSettings::protonsDirList().at(locationIndex).absoluteFilePath(tagName);
+    PROTON_INSTALLATION_MODEL->addToInstallation(url, installPath);
     accept();
 }

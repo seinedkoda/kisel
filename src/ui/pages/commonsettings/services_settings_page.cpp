@@ -130,7 +130,7 @@ void ServicesSettingsPage::setGamescopeArgsEditError(const QString& message)
 void ServicesSettingsPage::clearGamescopeArgsEditError()
 {
     m_gamescopeArgsLineEdit->setPalette(m_normalEditPalette);
-    setToolTip(QString());
+    m_gamescopeArgsLineEdit->setToolTip(tr("Arguments"));
     QToolTip::hideText();
     m_settings.setGamescopeArgs(m_gamescopeArgsLineEdit->text().trimmed());
 }

@@ -78,8 +78,12 @@ CompatibilitySettingsPage::CompatibilitySettingsPage(BaseSettings& settings, QWi
     auto* hdrCheckBox = new QCheckBox("HDR"_L1, this);
     hdrCheckBox->setToolTip(tr("Enabling HDR auto-enables the wine-wayland driver as it is a requirement"));
     hdrCheckBox->setChecked(m_settings.getHdrEnabled());
-    connect(hdrCheckBox, &QCheckBox::clicked, this, [this](bool checked) {
+    connect(hdrCheckBox, &QCheckBox::clicked, this, [this, waylandCheckBox, hdrCheckBox](bool checked) {
         m_settings.setHdrEnabled(checked);
+        if (checked) {
+            m_settings.setWaylandEnabled(true);
+            waylandCheckBox->setChecked(true);
+        }
     });
     generalSettingsLayout->addWidget(hdrCheckBox);
 

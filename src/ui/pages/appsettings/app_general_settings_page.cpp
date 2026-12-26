@@ -114,7 +114,7 @@ AppSettingsGeneralPage::AppSettingsGeneralPage(QWidget* parent)
     m_deleteLogFileButton->setIcon(QIcon::fromTheme("entry-delete"));
     m_deleteLogFileButton->setToolTip(tr("Delete log file"));
     m_deleteLogFileButton->setEnabled(QFileInfo::exists(m_logFilePath));
-    connect(m_deleteLogFileButton, &QCheckBox::clicked, this, [this] {
+    connect(m_deleteLogFileButton, &QToolButton::clicked, this, [this] {
         QFile logFile(m_logFilePath);
         if (QFileInfo::exists(m_logFilePath) && !logFile.remove()) {
             QMessageBox::critical(this, tr("Failed to delete the file"), logFile.errorString());

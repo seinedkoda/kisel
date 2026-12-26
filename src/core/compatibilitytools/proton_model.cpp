@@ -105,13 +105,19 @@ void ProtonModel::removeIndexes(const QModelIndexList& indexes)
     std::vector<int> rows;
     rows.reserve(indexes.count());
     for (const QModelIndex& idx : indexes) {
-        rows.push_back(idx.row());
+        if (!idx.isValid()) {
+            continue;
+        }
+        if (idx.row() >= 0 && std::cmp_less(idx.row(), m_protons.size())) {
+            rows.push_back(idx.row());
+        }
     }
 
     std::ranges::sort(rows);
+    rows.erase(std::ranges::unique(rows).begin(), rows.end());
 
     for (int row : std::views::reverse(rows)) {
-        QDir protonDir = m_protons.at(row).dir();
+        QDir protonDir = m_protons.at(static_cast<size_t>(row)).dir();
         if (protonDir.exists() && !protonDir.removeRecursively()) {
             continue;
         }
@@ -160,7 +166,7 @@ QString ProtonModel::pathAtRow(int row) const
 QString ProtonModel::defaultProtonPath() const
 {
     QString defaultProtonPath = APP_SETTINGS->getProtonPath();
-    if (!defaultProtonPath.isEmpty() && QFileInfo::exists(defaultProtonPath)) {
+    if (!defaultProtonPath.isEmpty() && Proton::isValid(defaultProtonPath)) {
         return defaultProtonPath;
     }
 

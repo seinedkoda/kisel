@@ -128,16 +128,31 @@ void ProtonInstallationModel::fetchReleases(const QString& sourceName)
         return;
     }
 
+    if (m_releasesReply) {
+        m_releasesReply->disconnect(this);
+        m_releasesReply->abort();
+        m_releasesReply->deleteLater();
+        m_releasesReply = nullptr;
+    }
+    m_releasesList.clear();
+
     const QUrl sourceUrl(protonSourceMap().value(sourceName));
     QNetworkRequest request(sourceUrl);
     request.setHeader(QNetworkRequest::UserAgentHeader, "kisel");
     request.setRawHeader("Accept", "application/vnd.github+json");
     QNetworkReply* reply = m_networkManager.get(request);
+    m_releasesReply = reply;
 
     connect(reply, &QNetworkReply::finished, this, [this, reply] {
+        if (m_releasesReply != reply) {
+            reply->deleteLater();
+            return;
+        }
+        m_releasesReply = nullptr;
         reply->deleteLater();
 
         if (reply->error() != QNetworkReply::NoError) {
+            m_releasesList.clear();
             emit releasesUpdated(false, reply->errorString());
             return;
         }
@@ -145,6 +160,7 @@ void ProtonInstallationModel::fetchReleases(const QString& sourceName)
         QJsonDocument jsonDoc = QJsonDocument::fromJson(reply->readAll());
 
         if (!jsonDoc.isArray()) {
+            m_releasesList.clear();
             emit releasesUpdated(false, tr("Invalid response format from Server API"));
             return;
         }
@@ -195,8 +211,23 @@ void ProtonInstallationModel::addToInstallation(const QUrl& url, const QString& 
     });
 
     connect(process, &ProtonInstallationProcess::progressChanged, this, [this, process](int percent) {
-        QModelIndex idx = index(static_cast<int>(m_processes.indexOf(process)), 1);
+        Q_UNUSED(percent)
+        const int row = static_cast<int>(m_processes.indexOf(process));
+        if (row < 0) {
+            return;
+        }
+        QModelIndex idx = index(row, StatusColumn);
         emit dataChanged(idx, idx, { ProgressRole });
+    });
+
+    connect(process, &ProtonInstallationProcess::statusChanged, this, [this, process](ProtonInstallationProcess::Status status) {
+        Q_UNUSED(status)
+        const int row = static_cast<int>(m_processes.indexOf(process));
+        if (row < 0) {
+            return;
+        }
+        QModelIndex idx = index(row, StatusColumn);
+        emit dataChanged(idx, idx, { Qt::DisplayRole, StatusRole, ProgressRole });
     });
 
     connect(process, &ProtonInstallationProcess::finished, this, [this, process](bool success, const QString& errorText) {
