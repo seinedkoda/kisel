@@ -55,13 +55,13 @@ target_link_libraries(kisel
 
 file(MAKE_DIRECTORY ${CMAKE_BINARY_DIR}/packages)
 
+include(GNUInstallDirs)
+
 install(TARGETS kisel
     BUNDLE  DESTINATION .
     RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
     LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
 )
-
-include(GNUInstallDirs)
 
 if (INSTALL_UMU)
     include(FetchContent)
@@ -76,23 +76,19 @@ if (INSTALL_UMU)
 
     install(
         PROGRAMS "${umu_launcher_zipapp_SOURCE_DIR}/umu-run"
-        DESTINATION lib/kisel
+        DESTINATION ${CMAKE_INSTALL_LIBDIR}/kisel
     )
 endif()
 
-install(TARGETS kisel
-    RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
-)
-
 install(
     FILES ${CMAKE_SOURCE_DIR}/resources/icons/kisel.svg
-    DESTINATION share/icons/hicolor/scalable/apps
+    DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/scalable/apps
     RENAME io.github.seinedkoda.kisel.svg
 )
 
 install(
     FILES ${CMAKE_SOURCE_DIR}/resources/kisel.desktop
-    DESTINATION share/applications
+    DESTINATION ${CMAKE_INSTALL_DATADIR}/applications
     RENAME io.github.seinedkoda.kisel.desktop
 )
 
@@ -110,14 +106,25 @@ set(CPACK_PACKAGE_HOMEPAGE_URL "https://github.com/seinedkoda/kisel")
 set(CPACK_PACKAGE_LICENSE "GPLv3")
 set(CPACK_PACKAGE_FILE_NAME "${CPACK_PACKAGE_NAME}-${CPACK_PACKAGE_VERSION}-${CMAKE_SYSTEM_PROCESSOR}")
 
+if (CMAKE_SYSTEM_PROCESSOR MATCHES "^(aarch64|arm64)$")
+    set(CPACK_RPM_ARCH "aarch64")
+    set(CPACK_DEB_ARCH "arm64")
+elseif (CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|amd64)$")
+    set(CPACK_RPM_ARCH "x86_64")
+    set(CPACK_DEB_ARCH "amd64")
+else()
+    set(CPACK_RPM_ARCH "${CMAKE_SYSTEM_PROCESSOR}")
+    set(CPACK_DEB_ARCH "${CMAKE_SYSTEM_PROCESSOR}")
+endif()
+
 # .rpm (cpack -G RPM)
-set(CPACK_RPM_PACKAGE_ARCHITECTURE "x86_64")
+set(CPACK_RPM_PACKAGE_ARCHITECTURE "${CPACK_RPM_ARCH}")
 set(CPACK_RPM_PACKAGE_REQUIRES "qt6-qtbase, qt6-qtsvg, icoutils, python3")
 set(CPACK_RPM_PACKAGE_RECOMMENDS "mangohud")
 set(CPACK_RPM_PACKAGE_SUGGESTS "wine, winetricks, obs-studio-plugin-vkcapture, gamescope")
 
 # .deb (cpack -G DEB)
-set(CPACK_DEBIAN_PACKAGE_ARCHITECTURE "amd64")
+set(CPACK_DEBIAN_PACKAGE_ARCHITECTURE "${CPACK_DEB_ARCH}")
 set(CPACK_DEBIAN_PACKAGE_DEPENDS "libqt6widgets6, libqt6network6, qt6-svg-plugins, icoutils, python3, libvulkan-dev")
 set(CPACK_DEBIAN_PACKAGE_RECOMMENDS "mangohud")
 set(CPACK_DEBIAN_PACKAGE_SUGGESTS "wine, winetricks, obs-vkcapture, gamescope")
