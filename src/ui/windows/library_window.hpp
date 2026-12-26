@@ -6,6 +6,7 @@
 #include <QStackedWidget>
 #include <QToolButton>
 #include <QUrl>
+#include <optional>
 
 #include "core/run/run_manager.hpp"
 #include "core/shortcuts/shortcut_search_model.hpp"
@@ -40,14 +41,22 @@ private slots:
     void onSingleModeTriggered();
 
 private:
+    struct HistoryEntry {
+        bool isRoot = false;
+        QString path;
+        bool operator==(const HistoryEntry&) const = default;
+    };
+
     void navigateTo(const QModelIndex& index, bool addToHistory = true);
     void updateNavActions();
     void applyViewOptions(QListView::ViewMode mode, int iconExtent);
+    [[nodiscard]] QModelIndex indexForPath(const QString& path) const;
+    [[nodiscard]] std::optional<QModelIndex> resolveHistoryEntry(const HistoryEntry& entry) const;
 
     QPointer<RunItem> m_runItem;
     QUuid m_taskId;
     QString m_taskName;
-    QList<QModelIndex> m_history;
+    QList<HistoryEntry> m_history;
     int m_historyPos = -1;
     ShortcutSearchModel* m_searchModel;
     QString m_lastExeSearchPath;

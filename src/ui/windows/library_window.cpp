@@ -13,6 +13,7 @@
 #include <QStatusBar>
 #include <QTimer>
 #include <QVBoxLayout>
+#include <functional>
 
 #include "core/appsystem/app_system.hpp"
 #include "core/shortcuts/shortcut_model.hpp"
@@ -302,7 +303,7 @@ LibraryWindow::LibraryWindow(QPointer<RunItem> runItem)
 
     applyViewOptions(static_cast<QListView::ViewMode>(APP_SETTINGS->getLibraryViewMode()), APP_SETTINGS->getLibraryIconSize());
 
-    navigateTo(SHORTCUT_MODEL->libraryIndex(), false);
+    navigateTo(SHORTCUT_MODEL->libraryIndex(), true);
 
     onExecutableChanged(m_runItem->exeFile());
 }
@@ -325,40 +326,117 @@ void LibraryWindow::navigateTo(const QModelIndex& index, bool addToHistory)
         m_currentLocationButton->setText("/"_L1);
         m_currentLocationButton->setIcon(QIcon());
         m_currentLocationButton->setDisabled(true);
+        m_createFolderAction->setDisabled(true);
     }
 
     if (addToHistory) {
-        while (m_history.count() > m_historyPos + 1) {
-            m_history.removeLast();
+        HistoryEntry entry;
+        bool hasEntry = false;
+
+        if (!index.isValid()) {
+            entry.isRoot = true;
+            hasEntry = true;
+        } else if (currentNode != nullptr) {
+            entry.path = currentNode->path();
+            hasEntry = true;
         }
 
-        if (m_history.isEmpty() || m_history.last() != index) {
-            m_history.append(index);
-            m_historyPos = static_cast<int>(m_history.count()) - 1;
+        if (hasEntry) {
+            while (m_history.count() > m_historyPos + 1) {
+                m_history.removeLast();
+            }
+
+            if (m_history.isEmpty() || m_history.last() != entry) {
+                m_history.append(entry);
+                m_historyPos = static_cast<int>(m_history.count()) - 1;
+            }
         }
     }
 
     updateNavActions();
+}
+
+QModelIndex LibraryWindow::indexForPath(const QString& path) const
+{
+    std::function<QModelIndex(const QModelIndex&)> find;
+    find = [this, &find, &path](const QModelIndex& parent) -> QModelIndex {
+        const int rows = SHORTCUT_MODEL->rowCount(parent);
+        for (int row = 0; row < rows; ++row) {
+            const QModelIndex idx = SHORTCUT_MODEL->index(row, 0, parent);
+            const ShortcutNode* node = SHORTCUT_MODEL->node(idx);
+            if (node == nullptr || node->type() == ShortcutNode::Type::Shortcut) {
+                continue;
+            }
+            if (node->path() == path) {
+                return idx;
+            }
+            const QModelIndex child = find(idx);
+            if (child.isValid()) {
+                return child;
+            }
+        }
+        return { };
+    };
+    return find(QModelIndex());
+}
+
+std::optional<QModelIndex> LibraryWindow::resolveHistoryEntry(const HistoryEntry& entry) const
+{
+    if (entry.isRoot) {
+        return QModelIndex();
+    }
+
+    const QModelIndex index = indexForPath(entry.path);
+    if (!index.isValid()) {
+        return std::nullopt;
+    }
+    return index;
 }
 
 void LibraryWindow::onBack()
 {
-    if (m_historyPos <= 0) {
+    int targetPos = m_historyPos - 1;
+    QModelIndex targetIndex;
+    bool found = false;
+    while (targetPos >= 0) {
+        if (const auto resolved = resolveHistoryEntry(m_history.at(targetPos))) {
+            targetIndex = *resolved;
+            found = true;
+            break;
+        }
+        --targetPos;
+    }
+
+    if (!found) {
+        updateNavActions();
         return;
     }
-    --m_historyPos;
-    navigateTo(m_history.at(m_historyPos), false);
-    updateNavActions();
+
+    m_historyPos = targetPos;
+    navigateTo(targetIndex, false);
 }
 
 void LibraryWindow::onForward()
 {
-    if (m_historyPos >= m_history.count() - 1) {
+    int targetPos = m_historyPos + 1;
+    QModelIndex targetIndex;
+    bool found = false;
+    while (targetPos < m_history.count()) {
+        if (const auto resolved = resolveHistoryEntry(m_history.at(targetPos))) {
+            targetIndex = *resolved;
+            found = true;
+            break;
+        }
+        ++targetPos;
+    }
+
+    if (!found) {
+        updateNavActions();
         return;
     }
-    ++m_historyPos;
-    navigateTo(m_history.at(m_historyPos), false);
-    updateNavActions();
+
+    m_historyPos = targetPos;
+    navigateTo(targetIndex, false);
 }
 
 void LibraryWindow::onUp()
@@ -379,8 +457,24 @@ void LibraryWindow::onHome()
 
 void LibraryWindow::updateNavActions()
 {
-    m_backAction->setEnabled(m_historyPos > 0);
-    m_forwardAction->setEnabled(m_historyPos < m_history.count() - 1);
+    bool canGoBack = false;
+    for (int i = 0; i < m_historyPos && i < m_history.count(); ++i) {
+        if (resolveHistoryEntry(m_history.at(i)).has_value()) {
+            canGoBack = true;
+            break;
+        }
+    }
+
+    bool canGoForward = false;
+    for (int i = qMax(0, m_historyPos + 1); i < m_history.count(); ++i) {
+        if (resolveHistoryEntry(m_history.at(i)).has_value()) {
+            canGoForward = true;
+            break;
+        }
+    }
+
+    m_backAction->setEnabled(canGoBack);
+    m_forwardAction->setEnabled(canGoForward);
 
     QModelIndex rootIndex = m_listView->rootIndex();
     m_upAction->setDisabled(!rootIndex.isValid());

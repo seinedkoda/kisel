@@ -22,12 +22,12 @@
 <context>
     <name>executablefile</name>
     <message>
-        <location filename="../src/core/executablefile/executable_file.cpp" line="229"/>
+        <location filename="../src/core/executablefile/executable_file.cpp" line="230"/>
         <source>Select the executable file</source>
         <translation>Выберите исполняемый файл</translation>
     </message>
     <message>
-        <location filename="../src/core/executablefile/executable_file.cpp" line="231"/>
+        <location filename="../src/core/executablefile/executable_file.cpp" line="232"/>
         <source>Executable files (*.exe *.msi *.bat);;All files (*.*)</source>
         <translation>Исполняемыеф файлы (*.exe *.msi *.bat);;Все файлы (*.*)</translation>
     </message>
@@ -569,159 +569,159 @@ Priority:
 <context>
     <name>kisel::LibraryWindow</name>
     <message>
-        <location filename="../src/ui/windows/library_window.cpp" line="39"/>
+        <location filename="../src/ui/windows/library_window.cpp" line="40"/>
         <source>Back</source>
         <translation>Назад</translation>
     </message>
     <message>
-        <location filename="../src/ui/windows/library_window.cpp" line="40"/>
+        <location filename="../src/ui/windows/library_window.cpp" line="41"/>
         <source>Forward</source>
         <translation>Вперёд</translation>
     </message>
     <message>
-        <location filename="../src/ui/windows/library_window.cpp" line="41"/>
+        <location filename="../src/ui/windows/library_window.cpp" line="42"/>
         <source>Up</source>
         <translation>Вверх</translation>
     </message>
     <message>
-        <location filename="../src/ui/windows/library_window.cpp" line="42"/>
+        <location filename="../src/ui/windows/library_window.cpp" line="43"/>
         <source>Home</source>
         <translation>Домой</translation>
     </message>
     <message>
-        <location filename="../src/ui/windows/library_window.cpp" line="44"/>
+        <location filename="../src/ui/windows/library_window.cpp" line="45"/>
         <source>Create shortcut</source>
         <translation>Создать ярлык</translation>
     </message>
     <message>
-        <location filename="../src/ui/windows/library_window.cpp" line="45"/>
+        <location filename="../src/ui/windows/library_window.cpp" line="46"/>
         <source>Create folder</source>
         <translation>Создать папку</translation>
     </message>
     <message>
-        <location filename="../src/ui/windows/library_window.cpp" line="46"/>
+        <location filename="../src/ui/windows/library_window.cpp" line="47"/>
         <source>Open</source>
         <translation>Открыть</translation>
     </message>
     <message>
-        <location filename="../src/ui/windows/library_window.cpp" line="53"/>
+        <location filename="../src/ui/windows/library_window.cpp" line="54"/>
         <source>Run</source>
         <translation>Запустить</translation>
     </message>
     <message>
-        <location filename="../src/ui/windows/library_window.cpp" line="60"/>
+        <location filename="../src/ui/windows/library_window.cpp" line="61"/>
         <source>Library</source>
         <translation>Библиотека</translation>
     </message>
     <message>
-        <location filename="../src/ui/windows/library_window.cpp" line="180"/>
+        <location filename="../src/ui/windows/library_window.cpp" line="181"/>
         <source>Search by name</source>
         <translation>Поиск по имени</translation>
     </message>
     <message>
-        <location filename="../src/ui/windows/library_window.cpp" line="123"/>
+        <location filename="../src/ui/windows/library_window.cpp" line="124"/>
         <source>List</source>
         <translation>Список</translation>
     </message>
     <message>
-        <location filename="../src/ui/windows/library_window.cpp" line="128"/>
+        <location filename="../src/ui/windows/library_window.cpp" line="129"/>
         <source>Icons</source>
         <translation>Значки</translation>
     </message>
     <message>
-        <location filename="../src/ui/windows/library_window.cpp" line="261"/>
+        <location filename="../src/ui/windows/library_window.cpp" line="262"/>
         <source>Select executable file</source>
         <translation>Выбрать исполняемый файл</translation>
     </message>
     <message>
-        <location filename="../src/ui/windows/library_window.cpp" line="55"/>
+        <location filename="../src/ui/windows/library_window.cpp" line="56"/>
         <source>Clear</source>
         <translation>Очистить</translation>
     </message>
     <message>
-        <location filename="../src/ui/windows/library_window.cpp" line="291"/>
+        <location filename="../src/ui/windows/library_window.cpp" line="292"/>
         <source>Application settings</source>
         <translation>Настройки приложения</translation>
     </message>
     <message>
-        <location filename="../src/ui/windows/library_window.cpp" line="278"/>
+        <location filename="../src/ui/windows/library_window.cpp" line="279"/>
         <source>Version: %1</source>
         <translation>Версия: %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/windows/library_window.cpp" line="415"/>
+        <location filename="../src/ui/windows/library_window.cpp" line="509"/>
         <source>Error</source>
         <translation>Ошибка</translation>
     </message>
     <message>
-        <location filename="../src/ui/windows/library_window.cpp" line="415"/>
+        <location filename="../src/ui/windows/library_window.cpp" line="509"/>
         <source>An unsuitable executable file has been selected</source>
         <translation>Выбран неподходящий исполняемый файл</translation>
     </message>
     <message>
-        <location filename="../src/ui/windows/library_window.cpp" line="422"/>
+        <location filename="../src/ui/windows/library_window.cpp" line="516"/>
         <source>New folder</source>
         <translation>Новая папка</translation>
     </message>
     <message>
-        <location filename="../src/ui/windows/library_window.cpp" line="422"/>
+        <location filename="../src/ui/windows/library_window.cpp" line="516"/>
         <source>Name:</source>
         <translation>Имя:</translation>
     </message>
     <message>
-        <location filename="../src/ui/windows/library_window.cpp" line="512"/>
+        <location filename="../src/ui/windows/library_window.cpp" line="606"/>
         <source>Run executable file: %1
 Prefix: %2</source>
         <translation>Запустить исполянемый файл: %1
 Префикс: %2</translation>
     </message>
     <message>
-        <location filename="../src/ui/windows/library_window.cpp" line="517"/>
+        <location filename="../src/ui/windows/library_window.cpp" line="611"/>
         <source>Invalid executable file</source>
         <translation>Недопустимый исполняемый файл</translation>
     </message>
     <message>
-        <location filename="../src/ui/windows/library_window.cpp" line="518"/>
+        <location filename="../src/ui/windows/library_window.cpp" line="612"/>
         <source>Select an item to launch</source>
         <translation>Выберите элемент для запуска</translation>
     </message>
     <message>
-        <location filename="../src/ui/windows/library_window.cpp" line="271"/>
+        <location filename="../src/ui/windows/library_window.cpp" line="272"/>
         <source>Switch the window to single mode</source>
         <translation>Переключить окно в одиночный режим</translation>
     </message>
     <message>
-        <location filename="../src/ui/windows/library_window.cpp" line="453"/>
+        <location filename="../src/ui/windows/library_window.cpp" line="547"/>
         <source>Shortcut selected: %1</source>
         <translation>Выбран ярлык: %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/windows/library_window.cpp" line="458"/>
+        <location filename="../src/ui/windows/library_window.cpp" line="552"/>
         <source>Folder selected: %1</source>
         <translation>Выбрана папка: %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/windows/library_window.cpp" line="47"/>
+        <location filename="../src/ui/windows/library_window.cpp" line="48"/>
         <source>Refresh</source>
         <translation>Обновить</translation>
     </message>
     <message>
-        <location filename="../src/ui/windows/library_window.cpp" line="515"/>
+        <location filename="../src/ui/windows/library_window.cpp" line="609"/>
         <source>Selected file: %1</source>
         <translation>Выбран файл: %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/windows/library_window.cpp" line="541"/>
+        <location filename="../src/ui/windows/library_window.cpp" line="635"/>
         <source>In progress: %1</source>
         <translation>В процессе: %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/windows/library_window.cpp" line="556"/>
+        <location filename="../src/ui/windows/library_window.cpp" line="650"/>
         <source>Process finished: %1</source>
         <translation>Процесс завершён: %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/windows/library_window.cpp" line="54"/>
+        <location filename="../src/ui/windows/library_window.cpp" line="55"/>
         <source>Stop</source>
         <translation>Остановить</translation>
     </message>
@@ -1305,42 +1305,42 @@ Prefix: %2</source>
 <context>
     <name>kisel::ProtonInstallationModel</name>
     <message>
-        <location filename="../src/core/compatibilitytools/proton_installation_model.cpp" line="58"/>
+        <location filename="../src/core/compatibilitytools/proton_installation_model.cpp" line="59"/>
         <source>Downloading</source>
         <translation>Загружается</translation>
     </message>
     <message>
-        <location filename="../src/core/compatibilitytools/proton_installation_model.cpp" line="60"/>
+        <location filename="../src/core/compatibilitytools/proton_installation_model.cpp" line="61"/>
         <source>Unpacking</source>
         <translation>Распаковывается</translation>
     </message>
     <message>
-        <location filename="../src/core/compatibilitytools/proton_installation_model.cpp" line="62"/>
+        <location filename="../src/core/compatibilitytools/proton_installation_model.cpp" line="63"/>
         <source>Installed</source>
         <translation>Установленные</translation>
     </message>
     <message>
-        <location filename="../src/core/compatibilitytools/proton_installation_model.cpp" line="64"/>
+        <location filename="../src/core/compatibilitytools/proton_installation_model.cpp" line="65"/>
         <source>Error</source>
         <translation>Ошибка</translation>
     </message>
     <message>
-        <location filename="../src/core/compatibilitytools/proton_installation_model.cpp" line="90"/>
+        <location filename="../src/core/compatibilitytools/proton_installation_model.cpp" line="91"/>
         <source>Name</source>
         <translation>Название</translation>
     </message>
     <message>
-        <location filename="../src/core/compatibilitytools/proton_installation_model.cpp" line="92"/>
+        <location filename="../src/core/compatibilitytools/proton_installation_model.cpp" line="93"/>
         <source>Status</source>
         <translation>Статус</translation>
     </message>
     <message>
-        <location filename="../src/core/compatibilitytools/proton_installation_model.cpp" line="147"/>
+        <location filename="../src/core/compatibilitytools/proton_installation_model.cpp" line="148"/>
         <source>Invalid response format from Server API</source>
         <translation>Неверный формат ответа от API сервера</translation>
     </message>
     <message>
-        <location filename="../src/core/compatibilitytools/proton_installation_model.cpp" line="169"/>
+        <location filename="../src/core/compatibilitytools/proton_installation_model.cpp" line="170"/>
         <source>Failed to create the installation directory: %1</source>
         <translation>Не удалось создать директорию установки: %1</translation>
     </message>
@@ -1348,17 +1348,22 @@ Prefix: %2</source>
 <context>
     <name>kisel::ProtonInstallationProcess</name>
     <message>
-        <location filename="../src/core/compatibilitytools/proton_installation_process.cpp" line="97"/>
+        <location filename="../src/core/compatibilitytools/proton_installation_process.cpp" line="82"/>
+        <source>Network request was cancelled</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/compatibilitytools/proton_installation_process.cpp" line="104"/>
         <source>Cannot create temporary file</source>
         <translation>Не удалось создать временный файл</translation>
     </message>
     <message>
-        <location filename="../src/core/compatibilitytools/proton_installation_process.cpp" line="111"/>
+        <location filename="../src/core/compatibilitytools/proton_installation_process.cpp" line="118"/>
         <source>Cannot create directory: %1</source>
         <translation>Не удалось создать директорию: %1</translation>
     </message>
     <message>
-        <location filename="../src/core/compatibilitytools/proton_installation_process.cpp" line="128"/>
+        <location filename="../src/core/compatibilitytools/proton_installation_process.cpp" line="135"/>
         <source>Archive extraction error: %1</source>
         <translation>Ошибка извлечения архива: %1</translation>
     </message>
@@ -1396,33 +1401,33 @@ Prefix: %2</source>
         <translation>Ошибка установки</translation>
     </message>
     <message>
-        <location filename="../src/ui/lists/proton_list_widget.cpp" line="86"/>
+        <location filename="../src/ui/lists/proton_list_widget.cpp" line="96"/>
         <source>Open in files</source>
         <translation>Открыть в файлах</translation>
     </message>
     <message>
-        <location filename="../src/ui/lists/proton_list_widget.cpp" line="89"/>
+        <location filename="../src/ui/lists/proton_list_widget.cpp" line="99"/>
         <source>Delete</source>
         <translation>Удалить</translation>
     </message>
     <message>
-        <location filename="../src/ui/lists/proton_list_widget.cpp" line="91"/>
-        <location filename="../src/ui/lists/proton_list_widget.cpp" line="107"/>
+        <location filename="../src/ui/lists/proton_list_widget.cpp" line="101"/>
+        <location filename="../src/ui/lists/proton_list_widget.cpp" line="117"/>
         <source>Confirmation required</source>
         <translation>Требуется подтверждение</translation>
     </message>
     <message>
-        <location filename="../src/ui/lists/proton_list_widget.cpp" line="91"/>
+        <location filename="../src/ui/lists/proton_list_widget.cpp" line="101"/>
         <source>Delete selected items?</source>
         <translation>Удалить выбранные элементы?</translation>
     </message>
     <message>
-        <location filename="../src/ui/lists/proton_list_widget.cpp" line="105"/>
+        <location filename="../src/ui/lists/proton_list_widget.cpp" line="115"/>
         <source>Cancel</source>
         <translation>Отменить</translation>
     </message>
     <message>
-        <location filename="../src/ui/lists/proton_list_widget.cpp" line="107"/>
+        <location filename="../src/ui/lists/proton_list_widget.cpp" line="117"/>
         <source>Cancel the selected installation processes?</source>
         <translation>Отменить выбранные процессы установки?</translation>
     </message>
@@ -1572,12 +1577,12 @@ Prefix: %2</source>
         <translation>&lt;h3&gt;Ярлыки&lt;/h3&gt;</translation>
     </message>
     <message>
-        <location filename="../src/ui/lists/shortcuts_list_widget.cpp" line="193"/>
+        <location filename="../src/ui/lists/shortcuts_list_widget.cpp" line="194"/>
         <source>Shortcut file</source>
         <translation>Файл ярлыка</translation>
     </message>
     <message>
-        <location filename="../src/ui/lists/shortcuts_list_widget.cpp" line="119"/>
+        <location filename="../src/ui/lists/shortcuts_list_widget.cpp" line="120"/>
         <source>Edit</source>
         <translation>Редактировать</translation>
     </message>
@@ -1597,88 +1602,88 @@ Prefix: %2</source>
         <translation>Создать ярлык</translation>
     </message>
     <message>
-        <location filename="../src/ui/lists/shortcuts_list_widget.cpp" line="99"/>
+        <location filename="../src/ui/lists/shortcuts_list_widget.cpp" line="98"/>
         <source>Refresh</source>
         <translation>Обновить</translation>
     </message>
     <message>
-        <location filename="../src/ui/lists/shortcuts_list_widget.cpp" line="128"/>
+        <location filename="../src/ui/lists/shortcuts_list_widget.cpp" line="129"/>
         <source>Rename folder</source>
         <translation>Переименовать папку</translation>
     </message>
     <message>
-        <location filename="../src/ui/lists/shortcuts_list_widget.cpp" line="128"/>
+        <location filename="../src/ui/lists/shortcuts_list_widget.cpp" line="129"/>
         <source>New name:</source>
         <translation>Новое имя:</translation>
     </message>
     <message>
-        <location filename="../src/ui/lists/shortcuts_list_widget.cpp" line="191"/>
-        <location filename="../src/ui/lists/shortcuts_list_widget.cpp" line="208"/>
+        <location filename="../src/ui/lists/shortcuts_list_widget.cpp" line="192"/>
+        <location filename="../src/ui/lists/shortcuts_list_widget.cpp" line="209"/>
         <source>Open </source>
         <translation>Открыть </translation>
     </message>
     <message>
-        <location filename="../src/ui/lists/shortcuts_list_widget.cpp" line="198"/>
+        <location filename="../src/ui/lists/shortcuts_list_widget.cpp" line="199"/>
         <source>Executable file</source>
         <translation>Исполняемый файл</translation>
     </message>
     <message>
-        <location filename="../src/ui/lists/shortcuts_list_widget.cpp" line="203"/>
+        <location filename="../src/ui/lists/shortcuts_list_widget.cpp" line="204"/>
         <source>Prefix folder</source>
         <translation>Папка префикса</translation>
     </message>
     <message>
-        <location filename="../src/ui/lists/shortcuts_list_widget.cpp" line="220"/>
+        <location filename="../src/ui/lists/shortcuts_list_widget.cpp" line="221"/>
         <source>Delete...</source>
         <translation>Удалить...</translation>
     </message>
     <message>
-        <location filename="../src/ui/lists/shortcuts_list_widget.cpp" line="222"/>
+        <location filename="../src/ui/lists/shortcuts_list_widget.cpp" line="223"/>
         <source>Confirm</source>
         <translation>Подтвердить</translation>
     </message>
     <message>
-        <location filename="../src/ui/lists/shortcuts_list_widget.cpp" line="222"/>
+        <location filename="../src/ui/lists/shortcuts_list_widget.cpp" line="223"/>
         <source>Delete selected items?</source>
         <translation>Удалить выбранные элементы?</translation>
     </message>
     <message>
-        <location filename="../src/ui/lists/shortcuts_list_widget.cpp" line="155"/>
+        <location filename="../src/ui/lists/shortcuts_list_widget.cpp" line="156"/>
         <source>Create </source>
         <translation>Создать </translation>
     </message>
     <message>
-        <location filename="../src/ui/lists/shortcuts_list_widget.cpp" line="140"/>
+        <location filename="../src/ui/lists/shortcuts_list_widget.cpp" line="141"/>
         <source>Configure prefix</source>
         <translation>Настроить префикс</translation>
     </message>
     <message>
-        <location filename="../src/ui/lists/shortcuts_list_widget.cpp" line="158"/>
+        <location filename="../src/ui/lists/shortcuts_list_widget.cpp" line="159"/>
         <source>Folder...</source>
         <translation>Папка...</translation>
     </message>
     <message>
-        <location filename="../src/ui/lists/shortcuts_list_widget.cpp" line="161"/>
+        <location filename="../src/ui/lists/shortcuts_list_widget.cpp" line="162"/>
         <source>New folder</source>
         <translation>Новая папка</translation>
     </message>
     <message>
-        <location filename="../src/ui/lists/shortcuts_list_widget.cpp" line="161"/>
+        <location filename="../src/ui/lists/shortcuts_list_widget.cpp" line="162"/>
         <source>Name:</source>
         <translation>Имя:</translation>
     </message>
     <message>
-        <location filename="../src/ui/lists/shortcuts_list_widget.cpp" line="168"/>
+        <location filename="../src/ui/lists/shortcuts_list_widget.cpp" line="169"/>
         <source>Shortcut...</source>
         <translation>Ярлык...</translation>
     </message>
     <message>
-        <location filename="../src/ui/lists/shortcuts_list_widget.cpp" line="182"/>
+        <location filename="../src/ui/lists/shortcuts_list_widget.cpp" line="183"/>
         <source>Error</source>
         <translation>Ошибка</translation>
     </message>
     <message>
-        <location filename="../src/ui/lists/shortcuts_list_widget.cpp" line="182"/>
+        <location filename="../src/ui/lists/shortcuts_list_widget.cpp" line="183"/>
         <source>An unsuitable executable file has been selected</source>
         <translation>Выбран неподходящий исполняемый файл</translation>
     </message>
