@@ -5,6 +5,7 @@
 #include <QCryptographicHash>
 #include <QDir>
 #include <QFileDialog>
+#include <QImageReader>
 #include <QProcess>
 #include <QRegularExpression>
 #include <QTemporaryFile>
@@ -22,7 +23,9 @@ void ExecutableFile::setPath(const QString& newPath, bool updateIcon)
     m_fileInfo.setFile(newPath);
     updateId();
     if (updateIcon) {
-        loadIcon();
+        if (!loadIcon()) {
+            m_icon = QIcon();
+        }
     }
 }
 
@@ -47,7 +50,9 @@ QString ExecutableFile::cleanName() const
     QString cleanName = m_fileInfo.baseName().toLower();
 
     // Replace any special characters and spaces with a hyphen
-    static const QRegularExpression nonAlphaNum("[^a-z0-9-]+"_L1);
+    static const QRegularExpression nonAlphaNum(
+        "[^\\p{L}\\p{N}-]+"_L1,
+        QRegularExpression::UseUnicodePropertiesOption);
     cleanName.replace(nonAlphaNum, "-"_L1);
 
     // Removing duplicate and hanging hyphens
@@ -116,11 +121,11 @@ const QIcon& ExecutableFile::icon() const
     return m_icon;
 }
 
-void ExecutableFile::loadIcon()
+bool ExecutableFile::loadIcon()
 {
     if (!isValid()) {
         m_icon = QIcon();
-        return;
+        return false;
     }
 
     QString bestIconGroupName = findBestIconGroupName();
@@ -128,15 +133,39 @@ void ExecutableFile::loadIcon()
     QTemporaryFile tempIconGroupFile(QDir::tempPath() % "/"_L1 % name() % "_icon_group_XXXXXX.ico"_L1);
     if (!tempIconGroupFile.open()) {
         qCritical() << "Failed to open temporary icon group file";
-        return;
+        return false;
     }
 
     if (!extractIconGroup(bestIconGroupName, tempIconGroupFile.fileName())) {
-        return;
+        return false;
     }
 
-    // Stores a group of icons and automatically selects the highest quality one
-    m_icon = QIcon(tempIconGroupFile.fileName());
+    // Load all images from the temporary file before it is removed.
+    QIcon icon;
+    QImageReader reader(tempIconGroupFile.fileName());
+    const int imageCount = reader.imageCount();
+    for (int i = 0; i < qMax(1, imageCount); ++i) {
+        if (imageCount > 1) {
+            reader.jumpToImage(i);
+        }
+        const QImage image = reader.read();
+        if (!image.isNull()) {
+            icon.addPixmap(QPixmap::fromImage(image));
+        }
+    }
+    if (icon.isNull()) {
+        const QPixmap pixmap(tempIconGroupFile.fileName());
+        if (!pixmap.isNull()) {
+            icon = QIcon(pixmap);
+        }
+    }
+    if (icon.isNull()) {
+        qCritical() << "Failed to load extracted icon from the temporary file";
+        return false;
+    }
+
+    m_icon = std::move(icon);
+    return true;
 }
 
 QString ExecutableFile::findBestIconGroupName() const
@@ -229,7 +258,7 @@ QFileInfo ExecutableFile::getExecutableFileInfo(QWidget* parent, const QString& 
         parent,
         QCoreApplication::translate("executablefile", "Select the executable file"),
         dirPath,
-        QCoreApplication::translate("executablefile", "Executable files (*.exe *.msi *.bat);;All files (*.*)")));
+        QCoreApplication::translate("executablefile", "Executable files (*.exe *.msi *.bat *.cmd);;All files (*.*)")));
 }
 
 QString ExecutableFile::getSteamAppIdFromFile() const
