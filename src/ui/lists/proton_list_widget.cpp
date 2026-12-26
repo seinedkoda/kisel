@@ -78,13 +78,23 @@ void ProtonListWidget::onInstallationError(const QString& errorText)
 
 void ProtonListWidget::onInstalledListContextMenuRequested(const QPoint& pos)
 {
+    const QModelIndex selectedIndex = m_protonListView->indexAt(pos);
+    if (!selectedIndex.isValid()) {
+        return;
+    }
+
+    const Proton* currentProton = PROTON_MODEL->protonAtRow(selectedIndex.row());
+    if (currentProton == nullptr) {
+        return;
+    }
+
     const QModelIndexList selectedIndexes = m_protonListView->selectionModel()->selection().indexes();
-    const Proton* currentProton = PROTON_MODEL->protonAtRow(m_protonListView->currentIndex().row());
+    const QString protonPath = currentProton->path();
 
     QMenu menu(this);
 
     QAction* openAction = menu.addAction(QIcon::fromTheme("document-open-folder"), tr("Open in files"));
-    connect(openAction, &QAction::triggered, this, [currentProton] { QDesktopServices::openUrl(QUrl::fromLocalFile(currentProton->path())); });
+    connect(openAction, &QAction::triggered, this, [protonPath] { QDesktopServices::openUrl(QUrl::fromLocalFile(protonPath)); });
 
     QAction* deleteAction = menu.addAction(QIcon::fromTheme("entry-delete"), tr("Delete"));
     connect(deleteAction, &QAction::triggered, this, [this, selectedIndexes] {
