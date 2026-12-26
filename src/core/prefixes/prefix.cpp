@@ -59,5 +59,8 @@ bool Prefix::makeMinimalFiles() const
 
 QDir Prefix::iconsDir() const
 {
-    return m_dir.absoluteFilePath(".kisel/icons"_L1);
+    if (m_dir.path().isEmpty()) {
+        return { };
+    }
+    return { m_dir.absoluteFilePath(".kisel/icons"_L1) };
 }
