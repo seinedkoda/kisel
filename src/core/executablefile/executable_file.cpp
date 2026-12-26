@@ -30,6 +30,7 @@ void ExecutableFile::updateId()
 {
     if (!m_fileInfo.exists()) {
         m_id.clear();
+        return;
     }
 
     const QString name = cleanName();

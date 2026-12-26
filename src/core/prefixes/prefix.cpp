@@ -45,7 +45,7 @@ bool Prefix::isValid() const
 
 bool Prefix::makeMinimalFiles() const
 {
-    if (m_dir.path().isEmpty() || !m_dir.mkpath(".")) {
+    if (m_dir.path().isEmpty() || !m_dir.mkpath(".") || !m_dir.mkpath(".kisel"_L1)) {
         return false;
     }
 

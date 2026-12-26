@@ -229,7 +229,7 @@ PlatformSettingsPage::PlatformSettingsPage(BaseSettings* settings, QWidget* pare
 
     auto* winePathButtonGroup = new QButtonGroup(this);
 
-    if (m_settings->getWinePath().isEmpty()) {
+    if (m_settings->getUseSystemWine()) {
         m_systemWinePathButton->setChecked(true);
         m_customWinePathEdit->setDisabled(true);
         m_browseCustomWinePathButton->setDisabled(true);
