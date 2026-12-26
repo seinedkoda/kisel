@@ -32,6 +32,7 @@ CreateShortcutsDialog::CreateShortcutsDialog(const RunItem& runItem, QWidget* pa
 {
     m_shortcut.setExeFilePath(runItem.exePath());
     m_shortcut.setPrefixPath(runItem.prefixPath());
+    m_libraryCheckBox->setChecked(true);
 
     setupUi();
 }
@@ -87,25 +88,47 @@ void CreateShortcutsDialog::setupUi()
 
 void CreateShortcutsDialog::accept()
 {
+    if (!m_desktopCheckBox->isChecked() && !m_startMenuCheckBox->isChecked() && !m_libraryCheckBox->isChecked()) {
+        QMessageBox::warning(this, tr("No location selected"), tr("Select at least one location to save the shortcut."));
+        return;
+    }
+
     m_editWidget->apply();
 
+    int requested = 0;
+    int saved = 0;
+
     if (m_desktopCheckBox->isChecked()) {
-        SHORTCUT_MODEL->saveShortcut(m_shortcut, SHORTCUT_MODEL->desktopIndex());
+        ++requested;
+        if (SHORTCUT_MODEL->saveShortcut(m_shortcut, SHORTCUT_MODEL->desktopIndex()).isValid()) {
+            ++saved;
+        }
     }
 
     if (m_startMenuCheckBox->isChecked()) {
-        SHORTCUT_MODEL->saveShortcut(m_shortcut, SHORTCUT_MODEL->startMenuIndex());
+        ++requested;
+        if (SHORTCUT_MODEL->saveShortcut(m_shortcut, SHORTCUT_MODEL->startMenuIndex()).isValid()) {
+            ++saved;
+        }
     }
 
     if (m_libraryCheckBox->isChecked()) {
+        ++requested;
         bool isLibraryChild = m_parentIndex.isValid()
             && m_parentIndex != SHORTCUT_MODEL->desktopIndex()
             && m_parentIndex != SHORTCUT_MODEL->startMenuIndex();
-        if (isLibraryChild) {
-            SHORTCUT_MODEL->saveShortcut(m_shortcut, m_parentIndex);
-        } else {
-            SHORTCUT_MODEL->saveShortcut(m_shortcut, SHORTCUT_MODEL->libraryIndex());
+        const QModelIndex libraryParent = isLibraryChild ? m_parentIndex : SHORTCUT_MODEL->libraryIndex();
+        if (SHORTCUT_MODEL->saveShortcut(m_shortcut, libraryParent).isValid()) {
+            ++saved;
         }
+    }
+
+    if (saved == 0) {
+        QMessageBox::critical(this, tr("Error"), tr("Failed to save the shortcut. Make sure its name is valid and does not duplicate an existing shortcut."));
+        return;
+    }
+    if (saved < requested) {
+        QMessageBox::warning(this, tr("Warning"), tr("Some shortcuts could not be saved: the name may be invalid or already exist."));
     }
 
     QDialog::accept();

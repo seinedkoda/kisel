@@ -220,7 +220,10 @@ LibraryWindow::LibraryWindow(QPointer<RunItem> runItem)
     connect(m_listView, &QListView::customContextMenuRequested, this, &LibraryWindow::onContextMenuRequested);
     connect(m_listView->selectionModel(), &QItemSelectionModel::currentChanged, this, &LibraryWindow::onCurrentChanged);
     connect(m_listView, &QListView::activated, this, [this](const QModelIndex& index) {
-        auto* node = SHORTCUT_MODEL->node(index);
+        const ShortcutNode* node = SHORTCUT_MODEL->node(index);
+        if (node == nullptr) {
+            return;
+        }
         if (node->type() == ShortcutNode::Type::Shortcut) {
             onRun();
         } else {
@@ -534,6 +537,7 @@ void LibraryWindow::onCurrentChanged(const QModelIndex& current, const QModelInd
 {
     const ShortcutNode* currentNode = SHORTCUT_MODEL->node(current);
     if (currentNode == nullptr) {
+        m_runAction->setEnabled(false);
         return;
     }
 
@@ -565,6 +569,7 @@ void LibraryWindow::onContextMenuRequested(const QPoint& pos)
 
     QMenu* menu = ShortcutsListWidget::createContextMenu(this, selectedIndexes, index);
     menu->exec(QCursor::pos());
+    menu->deleteLater();
 
     const QModelIndex currentIndex = m_listView->currentIndex();
     onCurrentChanged(currentIndex, currentIndex);

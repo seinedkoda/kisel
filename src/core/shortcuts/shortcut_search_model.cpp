@@ -10,7 +10,10 @@ ShortcutSearchModel::ShortcutSearchModel(QObject* parent)
     , m_shortcutModel(SHORTCUT_MODEL)
 {
     connect(m_shortcutModel, &QAbstractItemModel::modelReset, this, [this] { setFilter(m_filter); });
+    connect(m_shortcutModel, &QAbstractItemModel::rowsInserted, this, [this] { setFilter(m_filter); });
     connect(m_shortcutModel, &QAbstractItemModel::rowsRemoved, this, [this] { setFilter(m_filter); });
+    connect(m_shortcutModel, &QAbstractItemModel::rowsMoved, this, [this] { setFilter(m_filter); });
+    connect(m_shortcutModel, &QAbstractItemModel::layoutChanged, this, [this] { setFilter(m_filter); });
     connect(m_shortcutModel, &QAbstractItemModel::dataChanged, this, [this] { setFilter(m_filter); });
 }
 
