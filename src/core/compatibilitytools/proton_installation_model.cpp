@@ -1,5 +1,6 @@
 #include "proton_installation_model.hpp"
 
+#include <QDateTime>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -213,10 +214,16 @@ void ProtonInstallationModel::removeIndexes(const QModelIndexList& indexes)
     std::vector<int> rows;
     rows.reserve(indexes.count());
     for (const QModelIndex& idx : indexes) {
-        rows.push_back(idx.row());
+        if (!idx.isValid()) {
+            continue;
+        }
+        if (idx.row() >= 0 && std::cmp_less(idx.row(), m_processes.size())) {
+            rows.push_back(idx.row());
+        }
     }
 
     std::ranges::sort(rows);
+    rows.erase(std::ranges::unique(rows).begin(), rows.end());
 
     for (int row : std::views::reverse(rows)) {
         beginRemoveRows({ }, row, row);
@@ -241,6 +248,7 @@ void ProtonInstallationModel::parseReleasesArray(const QJsonArray& releasesArray
         ProtonRelease release;
         release.tagName = releaseJsonObject.value("tag_name"_L1).toString();
         release.url = findBestAssetUrl(releaseJsonObject.value("assets"_L1).toArray());
+        release.publishedAt = QDateTime::fromString(releaseJsonObject.value("published_at"_L1).toString(), Qt::ISODate);
 
         m_releasesList.append(release);
     }

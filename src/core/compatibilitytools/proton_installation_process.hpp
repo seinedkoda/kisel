@@ -1,6 +1,7 @@
 #pragma once
 
 #include <QNetworkReply>
+#include <QPointer>
 #include <QProcess>
 
 #include "proton.hpp"
@@ -40,7 +41,7 @@ private:
 
     std::unique_ptr<Proton> m_proton;
     const QString m_name;
-    QNetworkReply* m_reply;
+    QPointer<QNetworkReply> m_reply;
     QProcess* m_tarProcess;
     int m_progress = 0;
     Status m_status;

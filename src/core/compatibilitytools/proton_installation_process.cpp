@@ -36,7 +36,8 @@ ProtonInstallationProcess::ProtonInstallationProcess(const QString& protonPath, 
 
 ProtonInstallationProcess::~ProtonInstallationProcess()
 {
-    if (m_reply != nullptr) {
+    if (m_reply) {
+        m_reply->disconnect(this);
         m_reply->abort();
         m_reply->deleteLater();
     }
@@ -76,6 +77,12 @@ std::unique_ptr<Proton> ProtonInstallationProcess::takeProton()
 
 void ProtonInstallationProcess::onDownloadFinished()
 {
+    if (!m_reply) {
+        m_status = Error;
+        emit finished(false, tr("Network request was cancelled"));
+        return;
+    }
+
     if (m_reply->error() != QNetworkReply::NoError) {
         m_status = Error;
         emit finished(false, m_reply->errorString());
