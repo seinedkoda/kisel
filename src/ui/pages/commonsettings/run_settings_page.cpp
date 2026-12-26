@@ -60,7 +60,7 @@ RunSettingsPage::RunSettingsPage(BaseSettings* settings, QWidget* parent)
     auto* delegate = new EnvDelegate(m_tableWidget);
     m_tableWidget->setItemDelegate(delegate);
 
-    connect(delegate, &EnvDelegate::closeEditor, this, &RunSettingsPage::onCloseEditor);
+    connect(delegate, &EnvDelegate::editFinished, this, &RunSettingsPage::onEnvEditFinished, Qt::QueuedConnection);
 
     auto* addVarButton = new QPushButton(QIcon::fromTheme("list-add"), tr("Add"), this);
     connect(addVarButton, &QPushButton::clicked, this, &RunSettingsPage::addEditRow);
@@ -76,8 +76,12 @@ void RunSettingsPage::loadVariables()
     m_tableWidget->setRowCount(0);
     for (auto [key, value] : map.asKeyValueRange()) {
         m_tableWidget->insertRow(++row);
-        m_tableWidget->setItem(row, 0, new QTableWidgetItem(key));
+        auto* keyItem = new QTableWidgetItem(key);
+        keyItem->setData(Qt::UserRole, key);
+        m_tableWidget->setItem(row, 0, keyItem);
         m_tableWidget->setItem(row, 1, new QTableWidgetItem(value.toString()));
+    }
+    if (row >= 0) {
         m_tableWidget->setCurrentCell(row, 0);
     }
 }
@@ -138,7 +142,7 @@ void RunSettingsPage::setCustomRunCommandEditError(const QString& message)
 void RunSettingsPage::clearCustomRunCommandEditError()
 {
     m_customRunCommandEdit->setPalette(m_normalEditPalette);
-    setToolTip(QString());
+    m_customRunCommandEdit->setToolTip(tr("Edit the launch command"));
     QToolTip::hideText();
     m_settings->setCustomRunCommand(m_customRunCommandEdit->text().trimmed());
 }
@@ -178,7 +182,13 @@ void RunSettingsPage::removeSelectedRows()
     QList<QPair<int, QString>> items;
     items.reserve(rows.size());
     for (const QModelIndex& idx : rows) {
-        items.append({ idx.row(), idx.data().toString() });
+        const int row = idx.row();
+        const QTableWidgetItem* keyItem = m_tableWidget->item(row, 0);
+        if (keyItem == nullptr) {
+            continue;
+        }
+        const QString key = keyItem->data(Qt::UserRole).toString();
+        items.append({ row, key.isEmpty() ? keyItem->text().trimmed() : key });
     }
 
     std::ranges::sort(items, [](const auto& a, const auto& b) {
@@ -186,8 +196,12 @@ void RunSettingsPage::removeSelectedRows()
     });
 
     for (const auto& [row, key] : std::as_const(items)) {
-        m_settings->removeEnvVariable(key);
-        m_tableWidget->removeRow(row);
+        if (!key.isEmpty()) {
+            m_settings->removeEnvVariable(key);
+        }
+        if (row >= 0 && row < m_tableWidget->rowCount()) {
+            m_tableWidget->removeRow(row);
+        }
     }
 }
 
@@ -203,36 +217,65 @@ QWidget* EnvDelegate::createEditor(QWidget* parent, const QStyleOptionViewItem& 
     return lineEdit;
 }
 
-void RunSettingsPage::onCloseEditor(QWidget* editor, QAbstractItemDelegate::EndEditHint hint)
+void RunSettingsPage::onEnvEditFinished(const QPersistentModelIndex& persistentIndex)
 {
-    const auto index = m_tableWidget->currentIndex();
-    const int row = index.row();
-    const QString text = index.data().toString();
-
-    if (index.column() == 0) {
-        if (text.isEmpty()) {
-            m_tableWidget->removeRow(index.row());
-            return;
-        }
-
-        m_settings->insertEnvVariable(text, { });
-    } else {
-        QString varName = m_tableWidget->model()->index(row, 0).data().toString();
-        m_settings->insertEnvVariable(varName, { text });
+    if (!persistentIndex.isValid()) {
+        return;
     }
+
+    const QModelIndex index(persistentIndex);
+    const int row = index.row();
+    QTableWidgetItem* keyItem = m_tableWidget->item(row, 0);
+    QTableWidgetItem* valueItem = m_tableWidget->item(row, 1);
+    if (keyItem == nullptr || valueItem == nullptr) {
+        return;
+    }
+
+    const QString oldKey = keyItem->data(Qt::UserRole).toString();
+    const QString newKey = keyItem->text().trimmed();
+    const QString value = valueItem->text();
+
+    if (newKey.isEmpty()) {
+        if (!oldKey.isEmpty()) {
+            m_settings->removeEnvVariable(oldKey);
+        }
+        m_tableWidget->removeRow(row);
+        return;
+    }
+
+    if (!oldKey.isEmpty() && oldKey != newKey) {
+        m_settings->removeEnvVariable(oldKey);
+    }
+    m_settings->insertEnvVariable(newKey, value);
+    keyItem->setData(Qt::UserRole, newKey);
 }
 
 void EnvDelegate::setModelData(QWidget* editor, QAbstractItemModel* model, const QModelIndex& index) const
 {
     auto* edit = dynamic_cast<QLineEdit*>(editor);
+    if (edit == nullptr) {
+        return;
+    }
+
     const QString text = edit->text().trimmed();
 
     if (index.column() == 0) {
+        static const QRegularExpression keyPattern("[A-Za-z_][A-Za-z0-9_]*"_L1);
+        if (!text.isEmpty() && !keyPattern.match(text).hasMatch()) {
+            return;
+        }
         for (int row = 0; row < model->rowCount(); ++row) {
-            if (row != index.row() && model->index(row, 0).data().toString() == text) {
+            if (row != index.row() && model->index(row, 0).data().toString() == text && !text.isEmpty()) {
                 return;
             }
         }
+        model->setData(index, text, Qt::EditRole);
+        emit editFinished(QPersistentModelIndex(index));
+        return;
     }
+
     model->setData(index, text, Qt::EditRole);
+    if (!model->index(index.row(), 0).data().toString().isEmpty()) {
+        emit editFinished(QPersistentModelIndex(index));
+    }
 }
