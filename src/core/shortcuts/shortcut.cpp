@@ -268,7 +268,8 @@ void Shortcut::setWmClass(PrefixSettings* prefixSettings)
         }
     } else {
         const QString gameId = prefixSettings->getGameId();
-        if (gameId.isEmpty()) {
+        static QString prefix = "umu-"_L1;
+        if (gameId.isEmpty() || !gameId.startsWith(prefix)) {
             const QString steamAppId = exeFile.getSteamAppIdFromFile();
             if (steamAppId.isEmpty()) {
                 m_wmClass = QStringLiteral("steam_app_%1").arg(exeFile.cleanName());
@@ -276,11 +277,6 @@ void Shortcut::setWmClass(PrefixSettings* prefixSettings)
                 m_wmClass = QStringLiteral("steam_app_%1").arg(steamAppId);
             }
         } else {
-            const QString prefix = "umu-"_L1;
-            if (!gameId.startsWith(prefix)) {
-                m_wmClass.clear(); // invalid umu-id
-            }
-
             const QString appId = gameId.mid(prefix.size());
             m_wmClass = QStringLiteral("steam_app_%1").arg(appId);
         }

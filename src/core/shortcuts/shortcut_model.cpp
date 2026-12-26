@@ -317,6 +317,9 @@ bool ShortcutModel::dropMimeData(
     const QString destCanonical = destDir.canonicalPath();
 
     const auto* nodeMime = qobject_cast<const NodeMimeData*>(data);
+    if (nodeMime == nullptr) {
+        return false;
+    }
 
     QList<ShortcutNode*> sourceNodes;
     sourceNodes.reserve(nodeMime->indexes.size());

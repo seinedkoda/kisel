@@ -93,13 +93,14 @@ QMenu* ShortcutsListWidget::createContextMenu(QWidget* parent, const QModelIndex
     auto* menu = new QMenu(parent);
 
     const ShortcutNode* node = SHORTCUT_MODEL->node(currentIndex);
-    ShortcutNode::Type type = node->type();
 
     if (indexes.isEmpty() || node == nullptr) {
         QAction* refreshAction = menu->addAction(QIcon::fromTheme("view-refresh"), tr("Refresh"));
         connect(refreshAction, &QAction::triggered, parent, [] { SHORTCUT_MODEL->reload(); });
         return menu;
     }
+
+    const ShortcutNode::Type type = node->type();
 
     addEditAction(menu, currentIndex, node);
     addPrefixSettingsAction(menu, currentIndex, node);
