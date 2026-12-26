@@ -2,6 +2,7 @@
 
 #include <QDateTime>
 #include <QLocale>
+#include <QLoggingCategory>
 #include <QSysInfo>
 #include <cstdio>
 #include <mutex>
@@ -45,18 +46,21 @@ void kisel::logSystemInfo()
 void kisel::setupLogging()
 {
     const QString& logFilePath = APP_SETTINGS->logFilePath();
-    const std::lock_guard<std::mutex> lock(g_logMutex);
-    if (g_logFile != nullptr) {
-        fclose(g_logFile);
-        g_logFile = nullptr;
-    }
-    g_logFile = fopen(qPrintable(logFilePath), "w");
-    if (g_logFile == nullptr) {
-        fprintf(stderr, "Failed to open the log file: %s\n", qPrintable(logFilePath));
-        return;
+    {
+        const std::lock_guard<std::mutex> lock(g_logMutex);
+        if (g_logFile != nullptr) {
+            fclose(g_logFile);
+            g_logFile = nullptr;
+        }
+        g_logFile = fopen(qPrintable(logFilePath), "w");
+        if (g_logFile == nullptr) {
+            fprintf(stderr, "Failed to open the log file: %s\n", qPrintable(logFilePath));
+            return;
+        }
     }
 
     qSetMessagePattern("[%{time hh:mm:ss}|%{type}]: %{message}");
+    QLoggingCategory::setFilterRules(QStringLiteral("default.debug=true"));
 
     originalHandler = qInstallMessageHandler(logToFile);
 
