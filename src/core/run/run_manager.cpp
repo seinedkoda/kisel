@@ -335,7 +335,7 @@ QStringList RunManager::finalizeRunCommand(const QStringList& runnerCommandParts
     QStringList customRunCommandParts = QProcess::splitCommand(prefixSettings->getCustomRunCommand());
     const qsizetype commandIdx = customRunCommandParts.indexOf("%command%"_L1);
 
-    if (commandIdx > 0) {
+    if (commandIdx >= 0) {
         QStringList leftCustomRunCommand = customRunCommandParts.mid(0, commandIdx);
         QStringList rightCustomRunCommand = customRunCommandParts.mid(commandIdx + 1);
         finalCommandParts << leftCustomRunCommand << baseCommandParts << rightCustomRunCommand;
