@@ -105,7 +105,6 @@ SingleModeWindow::SingleModeWindow(QPointer<RunItem> runItem)
 
     auto* prefixWidget = new PrefixWidget(m_runItem, this);
     environmentLayout->addWidget(prefixWidget);
-    connect(prefixWidget, &PrefixWidget::prefixPlatformChanged, this, &SingleModeWindow::onPrefixPlatformChanged);
 
     environmentLayout->addWidget(new Line(this));
 
@@ -158,15 +157,19 @@ SingleModeWindow::SingleModeWindow(QPointer<RunItem> runItem)
     bottomLayout->addWidget(appSettingsWindowButton);
     connect(appSettingsWindowButton, &QToolButton::clicked, this, &SingleModeWindow::onAppSettingsClicked);
 
+    onExecutableChanged(m_runItem->exeFile());
+    onPrefixChanged(m_runItem->prefix());
+    onProtonChanged(m_runItem->proton());
+    onPrefixPlatformChanged(m_runItem->platformType());
+
+    connect(m_runItem, &RunItem::executableChanged, this, &SingleModeWindow::onExecutableChanged);
+    connect(m_runItem, &RunItem::prefixChanged, this, &SingleModeWindow::onPrefixChanged);
+    connect(m_runItem, &RunItem::protonChanged, this, &SingleModeWindow::onProtonChanged);
+    connect(prefixWidget, &PrefixWidget::prefixPlatformChanged, this, &SingleModeWindow::onPrefixPlatformChanged);
+
     connect(RUN_MANAGER, &RunManager::processStarted, this, &SingleModeWindow::onProcessStarted);
     connect(RUN_MANAGER, &RunManager::processFinished, this, &SingleModeWindow::onProcessFinished);
     connect(RUN_MANAGER, &RunManager::runError, this, &SingleModeWindow::onRunError);
-
-    connect(m_runItem, &RunItem::executableChanged, this, &SingleModeWindow::onExecutableChanged);
-    connect(m_runItem, &RunItem::protonChanged, this, &SingleModeWindow::onProtonChanged);
-
-    onExecutableChanged(m_runItem->exeFile());
-    onPrefixPlatformChanged(m_runItem->platformType());
 }
 
 void SingleModeWindow::onExecutableChanged(const kisel::ExecutableFile& exeFile)
@@ -189,6 +192,26 @@ void SingleModeWindow::onExecutableChanged(const kisel::ExecutableFile& exeFile)
     m_runItem->setPreferredPrefix();
 }
 
+void SingleModeWindow::onPrefixChanged(const kisel::Prefix& prefix)
+{
+    if (m_runItem->platformType() != PrefixSettings::Wine) {
+        // Auto-select proton for prefix
+        m_runItem->setPreferredProton();
+    }
+}
+
+void SingleModeWindow::onProtonChanged(const Proton& proton)
+{
+    int index = PROTON_MODEL->indexOfPath(proton.path());
+    m_ctComboBox->setCurrentIndex(index);
+
+    if (index == -1 && m_ctComboBox->count() > 0) {
+        m_ctComboBox->setPlaceholderText(proton.name());
+    } else {
+        m_ctComboBox->setPlaceholderText(tr("Install a new one →"));
+    }
+}
+
 void SingleModeWindow::onPrefixPlatformChanged(kisel::PrefixSettings::Platform platform)
 {
     if (platform == PrefixSettings::Wine) {
@@ -206,18 +229,8 @@ void SingleModeWindow::onPrefixPlatformChanged(kisel::PrefixSettings::Platform p
         m_ctComboBox->setCurrentIndex(-1);
         m_ctComboBox->setDisabled(true);
     } else {
-        m_ctComboBox->setPlaceholderText(tr("Install a new one →"));
         m_ctComboBox->setEnabled(true);
-
-        // Auto-select proton for prefix
-        m_runItem->setPreferredProton();
     }
-}
-
-void SingleModeWindow::onProtonChanged(const Proton& proton)
-{
-    int index = PROTON_MODEL->indexOfPath(proton.path());
-    m_ctComboBox->setCurrentIndex(index);
 }
 
 void SingleModeWindow::onRunTriggered()

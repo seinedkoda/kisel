@@ -20,7 +20,8 @@ public:
 
 private slots:
     void onExecutableChanged(const kisel::ExecutableFile& exeFile);
-    void onPrefixPlatformChanged(kisel::PrefixSettings::Platform platform);
+    void onPrefixChanged(const kisel::Prefix& prefix);
+    void onPrefixPlatformChanged(kisel::BaseSettings::Platform platform);
     void onProtonChanged(const kisel::Proton& proton);
     void onRunTriggered();
     void onStopTriggered();

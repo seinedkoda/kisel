@@ -71,7 +71,6 @@ protected:
     [[nodiscard]] QSettings* settings() const;
 
 private:
-    static QString ensureSettingsParentDir(const QString& path);
     void upgradeOldData();
 
     QSettings* m_settings;

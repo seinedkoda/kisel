@@ -29,7 +29,7 @@
     <message>
         <location filename="../src/core/executablefile/executable_file.cpp" line="261"/>
         <source>Executable files (*.exe *.msi *.bat *.cmd);;All files (*.*)</source>
-        <translation>Исполняемый файл (*.exe *.msi *.bat *.cmd);;Все файлы (*.*)</translation>
+        <translation>Исполняемые файлы (*.exe *.msi *.bat *.cmd);;Все файлы (*.*)</translation>
     </message>
 </context>
 <context>
@@ -1735,7 +1735,7 @@ Prefix: %2</source>
     <name>kisel::SingleModeWindow</name>
     <message>
         <location filename="../src/ui/windows/single_mode_window.cpp" line="36"/>
-        <location filename="../src/ui/windows/single_mode_window.cpp" line="179"/>
+        <location filename="../src/ui/windows/single_mode_window.cpp" line="182"/>
         <source>The program is not selected</source>
         <translation>Программа не выбрана</translation>
     </message>
@@ -1770,38 +1770,38 @@ Prefix: %2</source>
         <translation>Окружение</translation>
     </message>
     <message>
-        <location filename="../src/ui/windows/single_mode_window.cpp" line="112"/>
+        <location filename="../src/ui/windows/single_mode_window.cpp" line="111"/>
         <source>Compatibility tool</source>
         <translation>Средство совместимости</translation>
     </message>
     <message>
-        <location filename="../src/ui/windows/single_mode_window.cpp" line="122"/>
-        <location filename="../src/ui/windows/single_mode_window.cpp" line="209"/>
+        <location filename="../src/ui/windows/single_mode_window.cpp" line="121"/>
+        <location filename="../src/ui/windows/single_mode_window.cpp" line="211"/>
         <source>Install a new one →</source>
         <translation>Установите новый →</translation>
     </message>
     <message>
-        <location filename="../src/ui/windows/single_mode_window.cpp" line="128"/>
+        <location filename="../src/ui/windows/single_mode_window.cpp" line="127"/>
         <source>Open the Compatibility Tools window</source>
         <translation>Открыть окно управления средствами совместимости</translation>
     </message>
     <message>
-        <location filename="../src/ui/windows/single_mode_window.cpp" line="140"/>
+        <location filename="../src/ui/windows/single_mode_window.cpp" line="139"/>
         <source>Switch the window to library mode</source>
         <translation>Переключить окно в режим библиотеки</translation>
     </message>
     <message>
-        <location filename="../src/ui/windows/single_mode_window.cpp" line="146"/>
+        <location filename="../src/ui/windows/single_mode_window.cpp" line="145"/>
         <source>Version: %1</source>
         <translation>Версия: %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/windows/single_mode_window.cpp" line="156"/>
+        <location filename="../src/ui/windows/single_mode_window.cpp" line="155"/>
         <source>Application settings</source>
         <translation>Настройки приложения</translation>
     </message>
     <message>
-        <location filename="../src/ui/windows/single_mode_window.cpp" line="201"/>
+        <location filename="../src/ui/windows/single_mode_window.cpp" line="224"/>
         <source>Wine not found!</source>
         <translation>Wine не найден!</translation>
     </message>
