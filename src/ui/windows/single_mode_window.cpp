@@ -272,7 +272,7 @@ void SingleModeWindow::onRunError(const QUuid& taskId, kisel::RunManager::RunErr
         return;
     }
 
-    showRunError(this, error, errorText);
+    showRunErrorDialog(this, error, errorText);
 }
 
 void SingleModeWindow::onBrowseExePath()

@@ -664,7 +664,7 @@ void LibraryWindow::onRunError(const QUuid& taskId, kisel::RunManager::RunError 
         return;
     }
 
-    showRunError(this, error, errorText);
+    showRunErrorDialog(this, error, errorText);
 }
 
 void LibraryWindow::onSingleModeTriggered()

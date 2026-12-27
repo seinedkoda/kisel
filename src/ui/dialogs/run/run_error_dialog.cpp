@@ -5,7 +5,7 @@
 #include "ui/lists/proton_list_widget.hpp"
 
 using namespace kisel;
-void kisel::showRunError(QWidget* parent, RunManager::RunError error, const QString& errorText)
+void kisel::showRunErrorDialog(QWidget* parent, RunManager::RunError error, const QString& errorText)
 {
     QMessageBox messageBox(parent);
     messageBox.setIcon(QMessageBox::Critical);

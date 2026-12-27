@@ -164,6 +164,7 @@
           <li>Thread-safe log writing</li>
           <li>Improved library navigation</li>
           <li>Escaping shortcut data</li>
+          <li>Displaying error messages in a dialog box during instant launch</li>
         </ul>
       </description>
     </release>

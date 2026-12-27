@@ -1852,7 +1852,7 @@ Prefix: %2</source>
 <context>
     <name>main</name>
     <message>
-        <location filename="../src/main.cpp" line="28"/>
+        <location filename="../src/main.cpp" line="39"/>
         <source>Kisel</source>
         <translation>Кисель</translation>
     </message>
