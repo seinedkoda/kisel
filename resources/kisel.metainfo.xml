@@ -150,6 +150,23 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release version="1.6.1" date="2026-12-27">
+      <description translate="no">
+        <ul>
+          <li>Downloading Proton into a temporary disk file instead of into RAM</li>
+          <li>Fixed the usage of the global "UseSystemWine"</li>
+          <li>Fixed the use of %command%</li>
+          <li>Fixed the use of an incorrect GAMEID</li>
+          <li>Fixed some pop-up menus memory leaks</li>
+          <li>Fixed ENV editing</li>
+          <li>Fixed the reading of the executable file's icon</li>
+          <li>Fixed the reading of command-line parameters</li>
+          <li>Thread-safe log writing</li>
+          <li>Improved library navigation</li>
+          <li>Escaping shortcut data</li>
+        </ul>
+      </description>
+    </release>
     <release version="1.6.0" date="2026-12-23">
       <description translate="no">
         <ul>
