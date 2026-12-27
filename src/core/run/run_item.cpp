@@ -70,8 +70,9 @@ void RunItem::setPreferredPrefix()
         // 3. If the executable file is inside the prefix, then prefer it
         const QString executablePath = m_exeFile.path();
         for (const auto& prefix : PREFIX_MODEL->list()) {
-            QString prefixPath = prefix.path();
-            if (executablePath.startsWith(prefixPath)) {
+            const QString prefixPath = prefix.path();
+            const QString prefixWithSlash = prefixPath.endsWith('/'_L1) ? prefixPath : prefixPath % '/'_L1;
+            if (executablePath.startsWith(prefixWithSlash)) {
                 setPrefixPath(prefixPath);
                 return;
             }

@@ -2,6 +2,7 @@
 
 #include <QAbstractTableModel>
 #include <QNetworkAccessManager>
+#include <QPointer>
 
 #include "core/compatibilitytools/proton_installation_process.hpp"
 
@@ -51,6 +52,7 @@ private:
     static QString architectureFromAssetName(QStringView assetName);
 
     QList<ProtonInstallationProcess*> m_processes;
+    QPointer<QNetworkReply> m_releasesReply;
     QNetworkAccessManager m_networkManager;
     QList<ProtonRelease> m_releasesList;
 };

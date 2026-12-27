@@ -43,6 +43,7 @@ public:
     PREFIX_SETTING_OR_GLOBAL(bool, SteamOverlayEnabled)
     PREFIX_SETTING_OR_GLOBAL(bool, OnlineFixEnabled)
     PREFIX_SETTING_OR_GLOBAL(bool, DisableProtonSandbox)
+    PREFIX_SETTING_OR_GLOBAL(bool, UseSystemWine)
     PREFIX_SETTING_OR_GLOBAL(QString, WinePath)
 
 private:

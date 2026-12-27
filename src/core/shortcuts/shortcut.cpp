@@ -34,6 +34,8 @@ bool Shortcut::load()
         m_prefixPath.clear();
         m_exeFilePath.clear();
         m_category.clear();
+        m_iconPath.clear();
+        m_wmClass.clear();
         m_icon = QIcon();
         return false;
     }
@@ -77,18 +79,20 @@ bool Shortcut::parseData()
         }
 
         const QString key = line.left(equalPos).trimmed();
-        QString value = line.mid(equalPos + 1).trimmed();
+        const QString value = line.mid(equalPos + 1).trimmed();
 
         if (key == "Name"_L1) {
-            m_name = value;
-        } else if (key == "Exec"_L1 && !parseExecValue(value)) {
-            return false;
+            m_name = unescapeDesktopString(value);
+        } else if (key == "Exec"_L1) {
+            if (!parseExecValue(value)) {
+                return false;
+            }
         } else if (key == "Categories"_L1) {
-            m_category = value.section(';', 0, 0);
+            m_category = unescapeDesktopString(value.section(';', 0, 0));
         } else if (key == "Icon"_L1) {
-            setIconPath(value);
+            setIconPath(unescapeDesktopString(value));
         } else if (key == "StartupWMClass"_L1) {
-            m_wmClass = value;
+            m_wmClass = unescapeDesktopString(value);
         }
     }
 
@@ -97,41 +101,115 @@ bool Shortcut::parseData()
 
 bool Shortcut::parseExecValue(QStringView value)
 {
-    QStringList tokens = QProcess::splitCommand(value);
+    const QStringList tokens = QProcess::splitCommand(value);
     if (tokens.isEmpty()) {
         return false;
     }
 
     const QDir prefixesDir(APP_SETTINGS->getPrefixesPath());
 
+    auto decodeArg = [](QString arg) {
+        arg.replace("%%"_L1, "%"_L1);
+        return arg;
+    };
+
+    auto setPrefixValue = [&](const QString& rawValue) {
+        const QString prefixValue = decodeArg(rawValue);
+        if (prefixValue.isEmpty()) {
+            return false;
+        }
+        if (QFileInfo(prefixValue).isAbsolute()) {
+            m_prefixPath = prefixValue;
+        } else {
+            m_prefixPath = prefixesDir.filePath(prefixValue);
+        }
+        return true;
+    };
+
+    bool hasExe = false;
     for (int i = 0; i < tokens.size(); ++i) {
         const QString& token = tokens.at(i);
-        bool isFile = token.startsWith(u'/');
 
-        if (!isFile) {
-            if (token.startsWith("-p"_L1) || token.startsWith("--prefix"_L1)) {
-                qsizetype equalPos = token.indexOf(u'=');
-                QString prefixValue;
-                if (equalPos == -1 && i + 1 < tokens.size() && !tokens.at(i + 1).startsWith('-')) {
-                    // --param value
-                    prefixValue = tokens.at(i + 1);
-                } else {
-                    // --param=value
-                    prefixValue = token.mid(equalPos + 1);
-                }
-
-                if (QFileInfo(prefixValue).isAbsolute()) {
-                    m_prefixPath = prefixValue;
-                } else {
-                    m_prefixPath = prefixesDir.filePath(prefixValue);
-                }
+        if (token == "-p"_L1 || token == "--prefix"_L1) {
+            if (i + 1 >= tokens.size() || tokens.at(i + 1).startsWith('-'_L1)) {
+                return false;
             }
-        } else {
-            m_exeFilePath = token;
+            if (!setPrefixValue(tokens.at(++i))) {
+                return false;
+            }
+            continue;
+        }
+
+        if (token.startsWith("--prefix="_L1)) {
+            if (!setPrefixValue(token.mid("--prefix="_L1.size()))) {
+                return false;
+            }
+            continue;
+        }
+
+        if (token.startsWith("-p="_L1)) {
+            if (!setPrefixValue(token.mid(3))) {
+                return false;
+            }
+            continue;
+        }
+
+        if (token.startsWith('-'_L1)) {
+            continue;
+        }
+
+        if (!hasExe && QFileInfo(token).isAbsolute()) {
+            m_exeFilePath = decodeArg(token);
+            hasExe = true;
         }
     }
 
-    return true;
+    return hasExe;
+}
+
+QString Shortcut::escapeDesktopString(QString value)
+{
+    value.replace('\\'_L1, "\\\\"_L1);
+    value.replace('\n'_L1, "\\n"_L1);
+    value.replace('\r'_L1, "\\r"_L1);
+    value.replace('\t'_L1, "\\t"_L1);
+    return value;
+}
+
+QString Shortcut::unescapeDesktopString(const QString& value)
+{
+    QString result;
+    result.reserve(value.size());
+    for (qsizetype i = 0; i < value.size(); ++i) {
+        const QChar ch = value.at(i);
+        if (ch == '\\' && i + 1 < value.size()) {
+            const QChar next = value.at(++i);
+            switch (next.unicode()) {
+            case 'n':
+                result.append('\n');
+                break;
+            case 'r':
+                result.append('\r');
+                break;
+            case 't':
+                result.append('\t');
+                break;
+            case 's':
+                result.append(' ');
+                break;
+            case '\\':
+                result.append('\\');
+                break;
+            default:
+                result.append(ch);
+                result.append(next);
+                break;
+            }
+        } else {
+            result.append(ch);
+        }
+    }
+    return result;
 }
 
 QString Shortcut::path() const
@@ -236,7 +314,8 @@ bool Shortcut::save()
         "StartupNotify=true\n"
         "Terminal=false\n"
         "StartupWMClass=%5\n")
-                       .arg(m_name, exec, m_iconPath, m_category, m_wmClass);
+                       .arg(escapeDesktopString(m_name), exec, escapeDesktopString(m_iconPath),
+                           escapeDesktopString(m_category), escapeDesktopString(m_wmClass));
 
     QTextStream out(&file);
     out << data;
@@ -268,7 +347,8 @@ void Shortcut::setWmClass(PrefixSettings* prefixSettings)
         }
     } else {
         const QString gameId = prefixSettings->getGameId();
-        if (gameId.isEmpty()) {
+        static QString prefix = "umu-"_L1;
+        if (gameId.isEmpty() || !gameId.startsWith(prefix)) {
             const QString steamAppId = exeFile.getSteamAppIdFromFile();
             if (steamAppId.isEmpty()) {
                 m_wmClass = QStringLiteral("steam_app_%1").arg(exeFile.cleanName());
@@ -276,11 +356,6 @@ void Shortcut::setWmClass(PrefixSettings* prefixSettings)
                 m_wmClass = QStringLiteral("steam_app_%1").arg(steamAppId);
             }
         } else {
-            const QString prefix = "umu-"_L1;
-            if (!gameId.startsWith(prefix)) {
-                m_wmClass.clear(); // invalid umu-id
-            }
-
             const QString appId = gameId.mid(prefix.size());
             m_wmClass = QStringLiteral("steam_app_%1").arg(appId);
         }

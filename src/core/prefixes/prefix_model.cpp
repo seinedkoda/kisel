@@ -1,9 +1,11 @@
 #include "prefix_model.hpp"
 
 #include <QRegularExpression>
+#include <algorithm>
 
 #include "core/settings/app_settings.hpp"
 
+using namespace Qt::StringLiterals;
 using namespace kisel;
 
 SharedPrefixModel::SharedPrefixModel(QObject* parent)
@@ -25,11 +27,11 @@ void SharedPrefixModel::reload()
         addFromName(dirName);
     }
 
+    endResetModel();
+
     if (m_prefixes.empty()) {
         createFromName(APP_SETTINGS->getDefaultSharedPrefixName());
     }
-
-    endResetModel();
 }
 
 bool SharedPrefixModel::containsName(QStringView name)
@@ -49,7 +51,13 @@ void SharedPrefixModel::addFromName(const QString& prefixName)
 
 Prefix* SharedPrefixModel::createFromName(const QString& prefixName)
 {
-    Prefix prefix(prefixPath(prefixName));
+    const QString trimmed = prefixName.trimmed();
+    if (trimmed.isEmpty() || trimmed.contains('/'_L1) || trimmed.contains('\\'_L1)
+        || trimmed == "."_L1 || trimmed == ".."_L1 || containsName(trimmed)) {
+        return nullptr;
+    }
+
+    Prefix prefix(prefixPath(trimmed));
     if (!prefix.makeMinimalFiles()) {
         return nullptr;
     }
@@ -63,14 +71,23 @@ Prefix* SharedPrefixModel::createFromName(const QString& prefixName)
 
 QString SharedPrefixModel::renamePrefix(const QModelIndex& index, const QString& newName)
 {
-    const QString trimmed = newName.trimmed();
-    if (!isValidPrefixName(newName)) {
+    Prefix* prefix = prefixAtRow(index.row());
+    if (prefix == nullptr) {
         return { };
     }
 
-    Prefix* prefix = prefixAtRow(index.row());
+    const QString trimmed = newName.trimmed();
+    if (trimmed == prefix->name()) {
+        return prefix->path();
+    }
+    if (!isValidPrefixName(trimmed)) {
+        return { };
+    }
 
-    const QString newPath = QFileInfo(prefix->path()).dir().filePath(trimmed);
+    QString newPath = QFileInfo(prefix->path()).dir().filePath(trimmed);
+    if (QFileInfo::exists(newPath)) {
+        return { };
+    }
     if (!QDir().rename(prefix->path(), newPath)) {
         return { };
     }
@@ -128,7 +145,7 @@ Qt::ItemFlags SharedPrefixModel::flags(const QModelIndex& index) const
 QVariant SharedPrefixModel::data(const QModelIndex& index, int role) const
 {
     int row = index.row();
-    if (!index.isValid() || row >= m_prefixes.size()) {
+    if (!index.isValid() || row < 0 || std::cmp_greater_equal(row, m_prefixes.size())) {
         return { };
     }
 
@@ -143,17 +160,21 @@ QVariant SharedPrefixModel::data(const QModelIndex& index, int role) const
 
 bool SharedPrefixModel::removeRows(int row, int count, const QModelIndex& parent)
 {
-    if (row < 0 || row >= m_prefixes.size()) {
+    Q_UNUSED(parent)
+    if (row < 0 || count <= 0 || std::cmp_greater_equal(row, m_prefixes.size())) {
         return false;
     }
 
-    Prefix& prefix = m_prefixes.at(row);
-    if (prefix.isValid() && !prefix.dir().removeRecursively()) {
-        return false;
+    const int end = std::min(row + count, static_cast<int>(m_prefixes.size()));
+    for (int i = row; i < end; ++i) {
+        QDir dir = m_prefixes.at(static_cast<size_t>(i)).dir();
+        if (dir.exists() && !dir.removeRecursively()) {
+            return false;
+        }
     }
 
-    beginRemoveRows(QModelIndex(), row, row);
-    m_prefixes.erase(m_prefixes.begin() + row);
+    beginRemoveRows(QModelIndex(), row, end - 1);
+    m_prefixes.erase(m_prefixes.begin() + row, m_prefixes.begin() + end);
     endRemoveRows();
     return true;
 }

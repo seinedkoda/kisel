@@ -31,6 +31,8 @@ public:
 private:
     bool parseExecValue(QStringView value);
     bool parseData();
+    static QString escapeDesktopString(QString value);
+    static QString unescapeDesktopString(const QString& value);
 
     QFileInfo m_fileInfo;
     QString m_name;

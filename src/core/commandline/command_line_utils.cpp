@@ -29,12 +29,12 @@ QPointer<RunItem> kisel::parseCommandLine(const QStringList& args)
     parser.process(args);
 
     if (parser.isSet(prefixOption)) {
-        const QString prefixValue = parser.value(prefixOption);
+        const QString prefixValue = parser.value(prefixOption).trimmed();
         const QDir prefixDir(prefixValue);
-        if (PREFIX_MODEL->containsName(prefixValue)) { // By name
+        if (!prefixValue.isEmpty() && PREFIX_MODEL->containsName(prefixValue)) { // By name
             runItem->setPrefixPath(PREFIX_MODEL->prefixPath(prefixValue));
             qInfo() << "Used the prefix name from the argument:" << prefixValue;
-        } else if (prefixDir.exists()) { // By path
+        } else if (!prefixValue.isEmpty() && prefixDir.exists()) { // By path
             const QString absolutePrefixPath = prefixDir.absolutePath();
             runItem->setPrefixPath(absolutePrefixPath);
             qInfo() << "Used the prefix path from the argument:" << absolutePrefixPath;
@@ -44,7 +44,7 @@ QPointer<RunItem> kisel::parseCommandLine(const QStringList& args)
                 QCoreApplication::translate("launch", "Prefix with name/path \"%1\" not found, use the default prefix?").arg(prefixValue));
             if (answer == QMessageBox::Yes) {
                 qWarning() << "Prefix with name/path" << prefixValue << "not found, using default prefix";
-                runItem->setPrefixByType(static_cast<AppSettings::PrefixType>(APP_SETTINGS->getDefaultPrefixType()));;
+                runItem->setPrefixByType(static_cast<AppSettings::PrefixType>(APP_SETTINGS->getDefaultPrefixType()));
             }
         }
     }

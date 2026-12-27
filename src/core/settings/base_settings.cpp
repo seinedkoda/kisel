@@ -24,7 +24,7 @@ void BaseSettings::upgradeOldData()
 {
     // 1.5 -> 1.6
     if (m_settings->contains("steam"_L1)) {
-        qInfo() << "Settings upgrade: \"steam\"";
+        qInfo() << "[UPGRADE 1.5 -> 1.6]: Updating the \"steam\" value";
         bool steam = m_settings->value("steam"_L1).toBool();
         Platform platform = steam ? Platform::Steam : Platform::Umu;
         setPlatformType(platform);

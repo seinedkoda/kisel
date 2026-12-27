@@ -208,6 +208,7 @@ void PrefixComponentsDialog::onInstallationComponentsFinished(int exitCode, QPro
     m_installComponentsTaskId = QUuid();
 
     resetWidgetsState();
+    m_installButton->setEnabled(true);
 
     if (m_installationCancelled) {
         m_installationCancelled = false;

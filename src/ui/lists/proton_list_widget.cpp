@@ -78,18 +78,40 @@ void ProtonListWidget::onInstallationError(const QString& errorText)
 
 void ProtonListWidget::onInstalledListContextMenuRequested(const QPoint& pos)
 {
+    const QModelIndex selectedIndex = m_protonListView->indexAt(pos);
+    if (!selectedIndex.isValid()) {
+        return;
+    }
+
+    const Proton* currentProton = PROTON_MODEL->protonAtRow(selectedIndex.row());
+    if (currentProton == nullptr) {
+        return;
+    }
+
     const QModelIndexList selectedIndexes = m_protonListView->selectionModel()->selection().indexes();
-    const Proton* currentProton = PROTON_MODEL->protonAtRow(m_protonListView->currentIndex().row());
+    QList<QPersistentModelIndex> persistentIndexes;
+    for (const QModelIndex& idx : selectedIndexes) {
+        if (idx.isValid()) {
+            persistentIndexes.append(QPersistentModelIndex(idx));
+        }
+    }
+    const QString protonPath = currentProton->path();
 
     QMenu menu(this);
 
     QAction* openAction = menu.addAction(QIcon::fromTheme("document-open-folder"), tr("Open in files"));
-    connect(openAction, &QAction::triggered, this, [currentProton] { QDesktopServices::openUrl(QUrl::fromLocalFile(currentProton->path())); });
+    connect(openAction, &QAction::triggered, this, [protonPath] { QDesktopServices::openUrl(QUrl::fromLocalFile(protonPath)); });
 
     QAction* deleteAction = menu.addAction(QIcon::fromTheme("entry-delete"), tr("Delete"));
-    connect(deleteAction, &QAction::triggered, this, [this, selectedIndexes] {
+    connect(deleteAction, &QAction::triggered, this, [this, persistentIndexes] {
         if (QMessageBox::question(this, tr("Confirmation required"), tr("Delete selected items?")) == QMessageBox::Yes) {
-            PROTON_MODEL->removeIndexes(selectedIndexes);
+            QModelIndexList currentIndexes;
+            for (const QPersistentModelIndex& persistentIndex : persistentIndexes) {
+                if (persistentIndex.isValid()) {
+                    currentIndexes.append(QModelIndex(persistentIndex));
+                }
+            }
+            PROTON_MODEL->removeIndexes(currentIndexes);
         }
     });
 
@@ -99,14 +121,26 @@ void ProtonListWidget::onInstalledListContextMenuRequested(const QPoint& pos)
 void ProtonListWidget::onInstallationProcessContextMenuRequested(const QPoint& pos)
 {
     const QModelIndexList selectedIndexes = m_protonInstallTableView->selectionModel()->selection().indexes();
+    QList<QPersistentModelIndex> persistentIndexes;
+    for (const QModelIndex& idx : selectedIndexes) {
+        if (idx.isValid()) {
+            persistentIndexes.append(QPersistentModelIndex(idx));
+        }
+    }
 
     QMenu menu(this);
 
     QAction* stopAction = menu.addAction(QIcon::fromTheme("media-playback-stop"), tr("Cancel"));
-    connect(stopAction, &QAction::triggered, this, [this, selectedIndexes] {
+    connect(stopAction, &QAction::triggered, this, [this, persistentIndexes] {
         auto answer = QMessageBox::question(this, tr("Confirmation required"), tr("Cancel the selected installation processes?"));
         if (answer == QMessageBox::Yes) {
-            PROTON_INSTALLATION_MODEL->removeIndexes(selectedIndexes);
+            QModelIndexList currentIndexes;
+            for (const QPersistentModelIndex& persistentIndex : persistentIndexes) {
+                if (persistentIndex.isValid()) {
+                    currentIndexes.append(QModelIndex(persistentIndex));
+                }
+            }
+            PROTON_INSTALLATION_MODEL->removeIndexes(currentIndexes);
         }
     });
 

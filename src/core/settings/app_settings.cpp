@@ -110,8 +110,17 @@ QString AppSettings::deviceArchitecture()
 
 bool AppSettings::deviceHasV3Exstensions()
 {
-    static QString arch = deviceArchitecture();
-    return arch == "x86_64"_L1 && __builtin_cpu_supports("avx2") && __builtin_cpu_supports("fma") && __builtin_cpu_supports("bmi2");
+    static const bool hasV3Extensions = [] {
+        if (deviceArchitecture() != "x86_64"_L1) {
+            return false;
+        }
+#if (defined(__x86_64__) || defined(_M_X64)) && (defined(__GNUC__) || defined(__clang__))
+        return __builtin_cpu_supports("avx2") && __builtin_cpu_supports("fma") && __builtin_cpu_supports("bmi2");
+#else
+        return false;
+#endif
+    }();
+    return hasV3Extensions;
 }
 
 bool AppSettings::deviceSupportsVulkan()
@@ -123,8 +132,13 @@ bool AppSettings::deviceSupportsVulkan()
 
 QVersionNumber AppSettings::vulkanApiVersion()
 {
-    QVulkanInstance vulkanInstance;
-    static QVersionNumber vulkanApiVersion = vulkanInstance.supportedApiVersion();
+    static const QVersionNumber vulkanApiVersion = [] {
+        QVulkanInstance vulkanInstance;
+        if (!vulkanInstance.create()) {
+            return QVersionNumber();
+        }
+        return vulkanInstance.supportedApiVersion();
+    }();
     return vulkanApiVersion;
 }
 
@@ -236,8 +250,11 @@ void AppSettings::installLocale(QString localeName)
 
     QLocale locale(localeName);
     if (m_qTranslator.load(locale, "kisel"_L1, "_"_L1, ":/i18n"_L1)) {
-        if (qApp->installTranslator(&m_qTranslator)) {
-            m_currentLanguageName = locale.nativeLanguageName();
+        if (qApp != nullptr) {
+            qApp->removeTranslator(&m_qTranslator);
+            if (qApp->installTranslator(&m_qTranslator)) {
+                m_currentLanguageName = locale.nativeLanguageName();
+            }
         }
     }
 }
@@ -259,8 +276,10 @@ QStringList AppSettings::languagesList() const
 
 void AppSettings::setStyleName(const QString& styleName)
 {
-    QApplication::setStyle(QStyleFactory::create(styleName));
-    settings()->setValue("style"_L1, styleName);
+    if (QStyle* style = QStyleFactory::create(styleName)) {
+        QApplication::setStyle(style);
+        settings()->setValue("style"_L1, styleName);
+    }
 }
 
 QString AppSettings::styleName()
@@ -270,7 +289,9 @@ QString AppSettings::styleName()
 
 void AppSettings::applyCurrentStyle()
 {
-    QApplication::setStyle(QStyleFactory::create(styleName()));
+    if (QStyle* style = QStyleFactory::create(styleName())) {
+        QApplication::setStyle(style);
+    }
 }
 
 const QIcon& AppSettings::defaultThemeIcon()

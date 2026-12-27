@@ -44,25 +44,35 @@ void PrefixListWidget::onContextMenuRequested(const QPoint& pos)
     }
 
     Prefix* prefix = PREFIX_MODEL->prefixAtRow(index.row());
+    if (prefix == nullptr) {
+        return;
+    }
     const QString prefixPath = prefix->path();
+    const QString prefixName = prefix->name();
+    const QPersistentModelIndex persistentIndex(index);
 
     QMenu menu(this);
 
     QAction* renameAction = menu.addAction(QIcon::fromTheme("edit"), tr("Rename"));
-    connect(renameAction, &QAction::triggered, this, [this, prefix, index] {
+    connect(renameAction, &QAction::triggered, this, [this, persistentIndex, prefixName] {
+        const QModelIndex currentIndex(persistentIndex);
+        if (!currentIndex.isValid()) {
+            return;
+        }
         bool ok = false;
         QString newName = QInputDialog::getText(this,
             tr("Rename prefix"), tr("New name:"),
             QLineEdit::Normal,
-            prefix->name(), &ok);
+            prefixName, &ok);
         if (ok) {
-            PREFIX_MODEL->renamePrefix(index, newName);
+            PREFIX_MODEL->renamePrefix(currentIndex, newName);
         }
     });
 
     QAction* settingsAction = menu.addAction(QIcon::fromTheme("configure"), tr("Configure"));
-    connect(settingsAction, &QAction::triggered, this, [this, prefix] {
-        auto* prefixSettingsDialog = new PrefixSettingsDialog(*prefix, this);
+    connect(settingsAction, &QAction::triggered, this, [this, prefixPath] {
+        Prefix configuredPrefix(prefixPath);
+        auto* prefixSettingsDialog = new PrefixSettingsDialog(configuredPrefix, this);
         prefixSettingsDialog->exec();
     });
 
@@ -97,9 +107,13 @@ void PrefixListWidget::onContextMenuRequested(const QPoint& pos)
     menu.addSeparator();
 
     QAction* removeAction = menu.addAction(QIcon::fromTheme("entry-delete"), tr("Delete"));
-    connect(removeAction, &QAction::triggered, this, [this, prefix, index] {
-        if (QMessageBox::question(this, tr("Confirm"), tr("Remove the \"%1\" prefix?").arg(prefix->name())) == QMessageBox::Yes) {
-            PREFIX_MODEL->removeRow(index.row());
+    connect(removeAction, &QAction::triggered, this, [this, persistentIndex, prefixName] {
+        const QModelIndex currentIndex(persistentIndex);
+        if (!currentIndex.isValid()) {
+            return;
+        }
+        if (QMessageBox::question(this, tr("Confirm"), tr("Remove the \"%1\" prefix?").arg(prefixName)) == QMessageBox::Yes) {
+            PREFIX_MODEL->removeRow(currentIndex.row());
         }
     });
 

@@ -17,7 +17,7 @@ private slots:
     void onCustomRunCommandEdit(QString text);
     void onContextMenuRequested(const QPoint& pos);
     void addEditRow();
-    void onCloseEditor(QWidget* editor, QAbstractItemDelegate::EndEditHint hint);
+    void onEnvEditFinished(const QPersistentModelIndex& index);
 
 private:
     void setCustomRunCommandEditError(const QString& message);
@@ -42,6 +42,6 @@ public:
     void setModelData(QWidget* editor, QAbstractItemModel* model, const QModelIndex& index) const override;
 
 signals:
-    void editFinished(const QPersistentModelIndex& index);
+    void editFinished(const QPersistentModelIndex& index) const;
 };
 }

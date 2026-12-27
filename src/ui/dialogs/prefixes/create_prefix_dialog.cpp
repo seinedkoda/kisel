@@ -11,6 +11,7 @@ using namespace kisel;
 
 CreatePrefixDialog::CreatePrefixDialog(QWidget* parent)
     : QDialog(parent)
+    , m_createdPrefix(nullptr)
     , m_nameInput(new QLineEdit(this))
     , m_saveButton(new QPushButton(QIcon::fromTheme("document-save"), tr("Save"), this))
 {
@@ -40,8 +41,10 @@ CreatePrefixDialog::CreatePrefixDialog(QWidget* parent)
     });
 
     connect(m_saveButton, &QPushButton::clicked, this, [this] {
-        m_createdPrefix = PREFIX_MODEL->createFromName(m_nameInput->text());
-        accept();
+        m_createdPrefix = PREFIX_MODEL->createFromName(m_nameInput->text().trimmed());
+        if (m_createdPrefix != nullptr) {
+            accept();
+        }
     });
 
     adjustSize();

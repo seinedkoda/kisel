@@ -1,5 +1,6 @@
 #include "proton_installation_model.hpp"
 
+#include <QDateTime>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -127,16 +128,31 @@ void ProtonInstallationModel::fetchReleases(const QString& sourceName)
         return;
     }
 
+    if (m_releasesReply) {
+        m_releasesReply->disconnect(this);
+        m_releasesReply->abort();
+        m_releasesReply->deleteLater();
+        m_releasesReply = nullptr;
+    }
+    m_releasesList.clear();
+
     const QUrl sourceUrl(protonSourceMap().value(sourceName));
     QNetworkRequest request(sourceUrl);
     request.setHeader(QNetworkRequest::UserAgentHeader, "kisel");
     request.setRawHeader("Accept", "application/vnd.github+json");
     QNetworkReply* reply = m_networkManager.get(request);
+    m_releasesReply = reply;
 
     connect(reply, &QNetworkReply::finished, this, [this, reply] {
+        if (m_releasesReply != reply) {
+            reply->deleteLater();
+            return;
+        }
+        m_releasesReply = nullptr;
         reply->deleteLater();
 
         if (reply->error() != QNetworkReply::NoError) {
+            m_releasesList.clear();
             emit releasesUpdated(false, reply->errorString());
             return;
         }
@@ -144,6 +160,7 @@ void ProtonInstallationModel::fetchReleases(const QString& sourceName)
         QJsonDocument jsonDoc = QJsonDocument::fromJson(reply->readAll());
 
         if (!jsonDoc.isArray()) {
+            m_releasesList.clear();
             emit releasesUpdated(false, tr("Invalid response format from Server API"));
             return;
         }
@@ -194,8 +211,23 @@ void ProtonInstallationModel::addToInstallation(const QUrl& url, const QString& 
     });
 
     connect(process, &ProtonInstallationProcess::progressChanged, this, [this, process](int percent) {
-        QModelIndex idx = index(static_cast<int>(m_processes.indexOf(process)), 1);
+        Q_UNUSED(percent)
+        const int row = static_cast<int>(m_processes.indexOf(process));
+        if (row < 0) {
+            return;
+        }
+        QModelIndex idx = index(row, StatusColumn);
         emit dataChanged(idx, idx, { ProgressRole });
+    });
+
+    connect(process, &ProtonInstallationProcess::statusChanged, this, [this, process](ProtonInstallationProcess::Status status) {
+        Q_UNUSED(status)
+        const int row = static_cast<int>(m_processes.indexOf(process));
+        if (row < 0) {
+            return;
+        }
+        QModelIndex idx = index(row, StatusColumn);
+        emit dataChanged(idx, idx, { Qt::DisplayRole, StatusRole, ProgressRole });
     });
 
     connect(process, &ProtonInstallationProcess::finished, this, [this, process](bool success, const QString& errorText) {
@@ -213,10 +245,16 @@ void ProtonInstallationModel::removeIndexes(const QModelIndexList& indexes)
     std::vector<int> rows;
     rows.reserve(indexes.count());
     for (const QModelIndex& idx : indexes) {
-        rows.push_back(idx.row());
+        if (!idx.isValid()) {
+            continue;
+        }
+        if (idx.row() >= 0 && std::cmp_less(idx.row(), m_processes.size())) {
+            rows.push_back(idx.row());
+        }
     }
 
     std::ranges::sort(rows);
+    rows.erase(std::ranges::unique(rows).begin(), rows.end());
 
     for (int row : std::views::reverse(rows)) {
         beginRemoveRows({ }, row, row);
@@ -241,6 +279,7 @@ void ProtonInstallationModel::parseReleasesArray(const QJsonArray& releasesArray
         ProtonRelease release;
         release.tagName = releaseJsonObject.value("tag_name"_L1).toString();
         release.url = findBestAssetUrl(releaseJsonObject.value("assets"_L1).toArray());
+        release.publishedAt = QDateTime::fromString(releaseJsonObject.value("published_at"_L1).toString(), Qt::ISODate);
 
         m_releasesList.append(release);
     }

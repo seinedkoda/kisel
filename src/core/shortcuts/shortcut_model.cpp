@@ -2,6 +2,7 @@
 
 #include <QDir>
 #include <algorithm>
+#include <functional>
 
 #include "core/settings/app_settings.hpp"
 #include "core/shortcuts/shortcut.hpp"
@@ -129,7 +130,10 @@ QModelIndex ShortcutModel::index(int row, int column, const QModelIndex& parent)
         : m_root.get();
 
     ShortcutNode* child = parentNode->childAt(row);
-    return createIndex(row, column, parentNode->childAt(row));
+    if (child == nullptr) {
+        return { };
+    }
+    return createIndex(row, column, child);
 }
 
 QModelIndex ShortcutModel::parent(const QModelIndex& index) const
@@ -308,6 +312,9 @@ bool ShortcutModel::dropMimeData(
     }
 
     auto* destParent = static_cast<ShortcutNode*>(parent.internalPointer());
+    if (destParent == nullptr) {
+        return false;
+    }
     const ShortcutNode::Type destType = destParent->type();
     if (destType == ShortcutNode::Type::Shortcut) {
         return false;
@@ -317,6 +324,9 @@ bool ShortcutModel::dropMimeData(
     const QString destCanonical = destDir.canonicalPath();
 
     const auto* nodeMime = qobject_cast<const NodeMimeData*>(data);
+    if (nodeMime == nullptr) {
+        return false;
+    }
 
     QList<ShortcutNode*> sourceNodes;
     sourceNodes.reserve(nodeMime->indexes.size());
@@ -358,6 +368,7 @@ bool ShortcutModel::dropMimeData(
 
         const QModelIndex sourceParent = indexOf(sourceNode->parent());
         const int sourceRow = sourceNode->row();
+        const bool fromSameParentAbove = (sourceNode->parent() == destParent && sourceRow < destRow);
 
         if (!moveRows(sourceParent, sourceRow, 1, parent, destRow)) {
             continue;
@@ -366,7 +377,6 @@ bool ShortcutModel::dropMimeData(
         anyMoved = true;
 
         // Adjusting destRow for the next iteration
-        bool fromSameParentAbove = (sourceNode->parent() == destParent && sourceRow < destRow);
         if (!fromSameParentAbove) {
             ++destRow;
         }
@@ -378,14 +388,35 @@ bool ShortcutModel::dropMimeData(
 bool ShortcutModel::moveRows(const QModelIndex& sourceParent, int sourceRow, int count,
     const QModelIndex& destParent, int destRow)
 {
+    if (sourceRow < 0 || count <= 0 || destRow < 0) {
+        return false;
+    }
+
     ShortcutNode* sourceParentNode = node(sourceParent);
     ShortcutNode* destParentNode = node(destParent);
+    if (sourceParentNode == nullptr || destParentNode == nullptr
+        || destParentNode->type() == ShortcutNode::Type::Shortcut) {
+        return false;
+    }
+
+    if (sourceRow + count > sourceParentNode->childCount()
+        || destRow > destParentNode->childCount()) {
+        return false;
+    }
+
     ShortcutNode* sourceNode = sourceParentNode->childAt(sourceRow);
+    if (sourceNode == nullptr) {
+        return false;
+    }
 
     const QString sourcePath = sourceNode->path();
     const QString destPath = QDir(destParentNode->path()).filePath(QFileInfo(sourcePath).fileName());
 
     const bool sameParent = (sourceParentNode == destParentNode);
+
+    if (!sameParent && QFileInfo::exists(destPath)) {
+        return false;
+    }
 
     if (!beginMoveRows(sourceParent, sourceRow, sourceRow + count - 1, destParent, destRow)) {
         return false;
@@ -444,6 +475,7 @@ bool ShortcutModel::removeNodes(const QModelIndexList& indexes)
     }
 
     QList<ShortcutNode*> nodes;
+    QSet<ShortcutNode*> seenNodes;
     nodes.reserve(indexes.size());
     for (const QModelIndex& idx : indexes) {
         if (!idx.isValid() || idx.column() != 0) {
@@ -451,6 +483,9 @@ bool ShortcutModel::removeNodes(const QModelIndexList& indexes)
         }
 
         ShortcutNode* n = node(idx);
+        if (n == nullptr) {
+            continue;
+        }
         if (n->type() != ShortcutNode::Type::Shortcut && n->type() != ShortcutNode::Type::Folder) {
             continue;
         }
@@ -462,7 +497,8 @@ bool ShortcutModel::removeNodes(const QModelIndexList& indexes)
                 break;
             }
         }
-        if (!ancestorSelected) {
+        if (!ancestorSelected && !seenNodes.contains(n)) {
+            seenNodes.insert(n);
             nodes.append(n);
         }
     }
@@ -497,7 +533,7 @@ bool ShortcutModel::removeNodes(const QModelIndexList& indexes)
 
     std::ranges::sort(removed, [](const ShortcutNode* a, const ShortcutNode* b) {
         if (a->parent() != b->parent()) {
-            return a->parent() < b->parent();
+            return std::less<const ShortcutNode*> { }(a->parent(), b->parent());
         }
         return a->row() > b->row();
     });
@@ -576,16 +612,21 @@ bool ShortcutModel::renameFolder(const QModelIndex& index, const QString& newNam
         || trimmed.contains('\\'_L1)
         || trimmed == "."_L1
         || trimmed == ".."_L1) {
-        return { };
+        return false;
     }
 
     ShortcutNode* shortcutNode = node(index);
-
-    if (shortcutNode->type() != ShortcutNode::Type::Folder) {
+    if (shortcutNode == nullptr || shortcutNode->type() != ShortcutNode::Type::Folder) {
         return false;
     }
 
     const QString newPath = QFileInfo(shortcutNode->path()).dir().filePath(trimmed);
+    if (newPath == shortcutNode->path()) {
+        return true;
+    }
+    if (QFileInfo::exists(newPath)) {
+        return false;
+    }
     if (!QDir().rename(shortcutNode->path(), newPath)) {
         return false;
     }
@@ -604,9 +645,27 @@ QModelIndex ShortcutModel::saveShortcut(Shortcut shortcut, const QModelIndex& pa
         return { };
     }
 
-    const QString fileName = shortcut.name() % ".kisel.desktop"_L1;
+    const QString name = shortcut.name().trimmed();
+    if (name.isEmpty() || name == "."_L1 || name == ".."_L1
+        || name.contains('/'_L1) || name.contains('\\'_L1)) {
+        return { };
+    }
+    for (const QChar ch : name) {
+        if (ch.unicode() < 0x20 || ch.unicode() == 0x7F) {
+            return { };
+        }
+    }
+    shortcut.setName(name);
+
+    const QString fileName = name % ".kisel.desktop"_L1;
     const QDir destDir(parentNode->path());
     const QString destPath = destDir.filePath(fileName);
+    if (QFileInfo::exists(destPath)) {
+        return { };
+    }
+    if (!destDir.exists() && !destDir.mkpath("."_L1)) {
+        return { };
+    }
     shortcut.setPath(destPath);
 
     if (!shortcut.save()) {
@@ -618,5 +677,8 @@ QModelIndex ShortcutModel::saveShortcut(Shortcut shortcut, const QModelIndex& pa
     ShortcutNode* newNode = parentNode->addShortcut(destPath);
     endInsertRows();
 
-    return index(insertRow, 0, parent);
+    if (newNode == nullptr) {
+        return { };
+    }
+    return index(newNode->row(), 0, parent);
 }

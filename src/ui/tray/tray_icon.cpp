@@ -2,6 +2,7 @@
 
 #include <QAction>
 #include <QCoreApplication>
+#include <QMenu>
 
 using namespace kisel;
 
@@ -45,9 +46,12 @@ void TrayIcon::onProcessStarted(const QUuid& taskId, const QString& taskName, qu
 void TrayIcon::onProcessFinished(const QUuid& taskId)
 {
     if (m_taskActionMap.contains(taskId)) {
-        QAction* taskAction = m_taskActionMap.value(taskId);
+        QAction* taskAction = m_taskActionMap.take(taskId);
         m_menu.removeAction(taskAction);
-        m_taskActionMap.remove(taskId);
+        if (QMenu* taskMenu = taskAction->menu()) {
+            taskMenu->deleteLater();
+        }
+        taskAction->deleteLater();
     }
 
     const qsizetype taskCount = m_taskActionMap.count();

@@ -26,7 +26,7 @@ public:
 
 private:
     void updateId();
-    void loadIcon();
+    bool loadIcon();
     [[nodiscard]] QString findBestIconGroupName() const;
     [[nodiscard]] bool extractIconGroup(const QString& groupName, const QString& outputPath) const;
 

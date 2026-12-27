@@ -1,7 +1,8 @@
 #include "run_manager.hpp"
 
-#include <QTimer>
+#include <QRegularExpression>
 #include <QStandardPaths>
+#include <QTimer>
 
 #include "core/settings/app_settings.hpp"
 #include "core/settings/base_settings.hpp"
@@ -169,7 +170,16 @@ QStringList RunManager::buildSteamProtonCommand(
 
     setupProtonEnv(env, exeFile, prefix, prefixSettings);
 
-    return QStringList() << proton.runFilePath() << "run"_L1 << exeFile.path();
+    QStringList commandParts { proton.runFilePath(), "run"_L1 };
+    if (exeFile.isMsi()) {
+        commandParts << "msiexec"_L1 << "/i"_L1 << exeFile.path();
+    } else if (exeFile.isCmd()) {
+        commandParts << "cmd"_L1 << "/c"_L1 << exeFile.path();
+    } else {
+        commandParts << exeFile.path();
+    }
+
+    return commandParts;
 }
 
 QStringList RunManager::buildWineCommand(
@@ -335,7 +345,7 @@ QStringList RunManager::finalizeRunCommand(const QStringList& runnerCommandParts
     QStringList customRunCommandParts = QProcess::splitCommand(prefixSettings->getCustomRunCommand());
     const qsizetype commandIdx = customRunCommandParts.indexOf("%command%"_L1);
 
-    if (commandIdx > 0) {
+    if (commandIdx >= 0) {
         QStringList leftCustomRunCommand = customRunCommandParts.mid(0, commandIdx);
         QStringList rightCustomRunCommand = customRunCommandParts.mid(commandIdx + 1);
         finalCommandParts << leftCustomRunCommand << baseCommandParts << rightCustomRunCommand;
@@ -365,10 +375,11 @@ QProcess* RunManager::makeProcess(
     process->setWorkingDirectory(workingDirPath);
     process->setArguments(commandParts);
 
+    m_processMap.insert(taskId, process);
+
     connect(process, &QProcess::started, this, [this, taskId, process, taskName] {
         quint64 processId = process->processId();
         qInfo().nospace() << "Start exe process (" << processId << "): " << taskName;
-        m_processMap.insert(taskId, process);
         emit processStarted(taskId, taskName, processId);
     });
 
@@ -376,6 +387,12 @@ QProcess* RunManager::makeProcess(
         RunError error = processErrorToRunError(procError);
         qCritical().nospace() << "Process (" << process->processId() << ") running error: " << error;
         showError(taskId, error, process->errorString());
+
+        if (procError == QProcess::FailedToStart) {
+            m_processMap.remove(taskId);
+            process->deleteLater();
+            emit processFinished(taskId);
+        }
     });
 
     connect(process, &QProcess::finished, this, [this, taskId, process](int exitCode, QProcess::ExitStatus exitStatus) {
@@ -417,9 +434,21 @@ void RunManager::setupExeProcessLogging(QProcess* process, const RunItem& runIte
     qDebug() << "SETTINGS:" << runItem.prefixSettings()->path();
     qDebug() << "COMMAND:" << process->program() % " " % process->arguments().join(u' ');
     qDebug() << "=== KISEL-ENVIRONMENT ===";
+
+    // Hide sensitive user data from the log
+    static const QRegularExpression sensitiveKeyPattern(
+        R"((TOKEN|SECRET|PASSWORD|PASSWD|API_KEY|AUTH))"_L1,
+        QRegularExpression::CaseInsensitiveOption);
+
     const QStringList envList = process->environment();
     for (const auto& e : envList) {
-        qDebug() << e;
+        const qsizetype equalPos = e.indexOf('='_L1);
+        const QString key = equalPos >= 0 ? e.left(equalPos) : e;
+        if (equalPos >= 0 && sensitiveKeyPattern.match(key).hasMatch()) {
+            qDebug().noquote() << key % "=<DELETED>"_L1;
+        } else {
+            qDebug() << e;
+        }
     }
     qDebug() << "===================\n";
 }
@@ -486,13 +515,13 @@ QUuid RunManager::startWinetricks(const QString& prefixPath, const QStringList& 
         const QString umuPath = APP_SETTINGS->umuPath();
         if (umuPath.isEmpty()) {
             showError(taskId, UmuNotFound);
-            return { };
+            return taskId;
         }
 
         runItem.setPreferredProton();
         const Proton& proton = runItem.proton();
         if (!setupProton(taskId, proton, prefixSettings)) {
-            return { };
+            return taskId;
         }
 
         setupUmuEnv(env, prefixSettings, proton, prefixSettings->getGameId());
@@ -521,6 +550,12 @@ QUuid RunManager::startWinetricks(const QString& prefixPath, const QStringList& 
         emit winetricksProcessFinished(taskId, exitCode, exitStatus, output);
     });
 
+    connect(process, &QProcess::errorOccurred, this, [this, process, taskId](QProcess::ProcessError procError) {
+        if (procError == QProcess::FailedToStart) {
+            emit winetricksProcessFinished(taskId, -1, QProcess::CrashExit, process->errorString());
+        }
+    });
+
     qDebug() << "=== START WINETRICKS ===\nCOMMAND:" << fullCommandParts.join(' '_L1) << "\nPREFIX:" << prefixPath << "\n======";
 
     process->start();
@@ -542,44 +577,46 @@ void RunManager::stopAll()
 
     const auto processList = m_processMap.values();
     for (auto* process : processList) {
+        if (process->state() == QProcess::NotRunning) {
+            continue;
+        }
         qInfo() << "Termination of the process:" << process->processId();
         process->terminate();
-        if (!process->waitForFinished()) {
-            qWarning() << "Killing the process after a long wait:" << process->processId();
-            process->kill();
-            process->waitForFinished();
-        }
+        QTimer::singleShot(3000, process, [process] {
+            if (process->state() != QProcess::NotRunning) {
+                qWarning() << "Killing the process after a long wait:" << process->processId();
+                process->kill();
+            }
+        });
     }
 }
 
 void RunManager::stop(const QUuid& id)
 {
-    if (!m_processMap.contains(id)) {
+    QProcess* process = m_processMap.value(id);
+    if (process == nullptr || process->state() == QProcess::NotRunning) {
         return;
     }
 
-    QProcess* process = m_processMap.value(id);
-
     qInfo() << "Manual termination of the process:" << process->processId();
     process->terminate();
-    if (!process->waitForFinished()) {
-        qWarning() << "Killing the process after a long wait:" << process->processId();
-        process->kill();
-        process->waitForFinished();
-    }
+    QTimer::singleShot(3000, process, [process] {
+        if (process->state() != QProcess::NotRunning) {
+            qWarning() << "Killing the process after a long wait:" << process->processId();
+            process->kill();
+        }
+    });
 }
 
 void RunManager::kill(const QUuid& id)
 {
-    if (!m_processMap.contains(id)) {
+    QProcess* process = m_processMap.value(id);
+    if (process == nullptr || process->state() == QProcess::NotRunning) {
         return;
     }
 
-    QProcess* process = m_processMap.value(id);
-
     qInfo() << "Manual killing of the process:" << process->processId();
     process->kill();
-    process->waitForFinished();
 }
 
 kisel::RunManager::RunError RunManager::processErrorToRunError(QProcess::ProcessError error)

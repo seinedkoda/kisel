@@ -86,6 +86,7 @@ void ShortcutsListWidget::onContextMenuRequest(const QPoint& pos)
 
     QMenu* menu = createContextMenu(this, selectedIndexes, index);
     menu->exec(QCursor::pos());
+    menu->deleteLater();
 }
 
 QMenu* ShortcutsListWidget::createContextMenu(QWidget* parent, const QModelIndexList& indexes, const QModelIndex& currentIndex)
@@ -93,13 +94,14 @@ QMenu* ShortcutsListWidget::createContextMenu(QWidget* parent, const QModelIndex
     auto* menu = new QMenu(parent);
 
     const ShortcutNode* node = SHORTCUT_MODEL->node(currentIndex);
-    ShortcutNode::Type type = node->type();
 
     if (indexes.isEmpty() || node == nullptr) {
         QAction* refreshAction = menu->addAction(QIcon::fromTheme("view-refresh"), tr("Refresh"));
         connect(refreshAction, &QAction::triggered, parent, [] { SHORTCUT_MODEL->reload(); });
         return menu;
     }
+
+    const ShortcutNode::Type type = node->type();
 
     addEditAction(menu, currentIndex, node);
     addPrefixSettingsAction(menu, currentIndex, node);
@@ -112,22 +114,29 @@ QMenu* ShortcutsListWidget::createContextMenu(QWidget* parent, const QModelIndex
 
 void ShortcutsListWidget::addEditAction(QMenu* menu, const QModelIndex& index, const ShortcutNode* node)
 {
-    if (!node->isEditable()) {
+    if (node == nullptr || !node->isEditable()) {
         return;
     }
 
     QAction* editAction = menu->addAction(QIcon::fromTheme("edit"), tr("Edit"));
-    connect(editAction, &QAction::triggered, menu, [menu, index, node] {
-        if (node->type() == ShortcutNode::Type::Shortcut) {
-            auto* editShortcutDialog = new EditShortcutDialog(node->shortcut(), menu);
+    const QPersistentModelIndex persistentIndex(index);
+    connect(editAction, &QAction::triggered, menu, [menu, persistentIndex] {
+        const QModelIndex currentIndex(persistentIndex);
+        ShortcutNode* currentNode = SHORTCUT_MODEL->node(currentIndex);
+        if (currentNode == nullptr) {
+            return;
+        }
+
+        if (currentNode->type() == ShortcutNode::Type::Shortcut) {
+            auto* editShortcutDialog = new EditShortcutDialog(currentNode->shortcut(), menu);
             if (editShortcutDialog->exec() == QDialog::Accepted) {
-                emit SHORTCUT_MODEL->dataChanged(index, index, { Qt::DisplayRole, Qt::DecorationRole });
+                emit SHORTCUT_MODEL->dataChanged(currentIndex, currentIndex, { Qt::DisplayRole, Qt::DecorationRole });
             }
         } else {
             bool ok = false;
-            QString newName = QInputDialog::getText(menu, tr("Rename folder"), tr("New name:"), QLineEdit::Normal, node->name(), &ok);
+            QString newName = QInputDialog::getText(menu, tr("Rename folder"), tr("New name:"), QLineEdit::Normal, currentNode->name(), &ok);
             if (ok) {
-                SHORTCUT_MODEL->renameFolder(index, newName);
+                SHORTCUT_MODEL->renameFolder(currentIndex, newName);
             }
         }
     });
@@ -135,11 +144,12 @@ void ShortcutsListWidget::addEditAction(QMenu* menu, const QModelIndex& index, c
 
 void ShortcutsListWidget::addPrefixSettingsAction(QMenu* menu, const QModelIndex& index, const ShortcutNode* node)
 {
-    const Shortcut* shortcut = node->shortcut();
+    const Shortcut* shortcut = node != nullptr ? node->shortcut() : nullptr;
     if (shortcut != nullptr) {
+        const QString prefixPath = shortcut->prefixPath();
         QAction* prefixSettingsAction = menu->addAction(QIcon::fromTheme("configure"), tr("Configure prefix"));
-        connect(prefixSettingsAction, &QAction::triggered, menu, [menu, shortcut] {
-            Prefix prefix(shortcut->prefixPath());
+        connect(prefixSettingsAction, &QAction::triggered, menu, [menu, prefixPath] {
+            Prefix prefix(prefixPath);
             auto* prefixSettingsDialog = new PrefixSettingsDialog(prefix, menu->window());
             prefixSettingsDialog->exec();
         });
@@ -153,21 +163,29 @@ void ShortcutsListWidget::addCreateMenu(QMenu* menu, const QModelIndex& index, S
     }
 
     QMenu* createMenu = menu->addMenu(QIcon::fromTheme("list-add"), tr("Create "));
+    const QPersistentModelIndex persistentIndex(index);
 
     if (type == ShortcutNode::Type::Folder || type == ShortcutNode::Type::Library) {
         QAction* createFolderAction = createMenu->addAction(tr("Folder..."));
-        connect(createFolderAction, &QAction::triggered, menu, [menu, index] {
+        connect(createFolderAction, &QAction::triggered, menu, [menu, persistentIndex] {
+            const QModelIndex currentIndex(persistentIndex);
+            if (!currentIndex.isValid()) {
+                return;
+            }
             bool ok = false;
             QString name = QInputDialog::getText(menu, tr("New folder"), tr("Name:"), QLineEdit::Normal, QString(), &ok);
             if (ok) {
-                SHORTCUT_MODEL->createFolder(index, name);
+                SHORTCUT_MODEL->createFolder(currentIndex, name);
             }
         });
     }
 
     QAction* createShortcutAction = createMenu->addAction(tr("Shortcut..."));
-    connect(createShortcutAction, &QAction::triggered, menu, [menu, index] {
-        showCreateShortcutDialog(menu->window(), index);
+    connect(createShortcutAction, &QAction::triggered, menu, [menu, persistentIndex] {
+        const QModelIndex currentIndex(persistentIndex);
+        if (currentIndex.isValid()) {
+            showCreateShortcutDialog(menu->window(), currentIndex);
+        }
     });
 }
 
@@ -186,28 +204,40 @@ void ShortcutsListWidget::showCreateShortcutDialog(QWidget* parentWidget, const 
 void ShortcutsListWidget::addOpenAction(QMenu* menu, const QModelIndex& index)
 {
     const ShortcutNode* node = SHORTCUT_MODEL->node(index);
+    if (node == nullptr) {
+        return;
+    }
 
     if (node->type() == ShortcutNode::Type::Shortcut) {
+        const Shortcut* shortcut = node->shortcut();
+        if (shortcut == nullptr) {
+            return;
+        }
+        const QString shortcutFolder = QFileInfo(node->path()).path();
+        const QString exeFolder = QFileInfo(shortcut->exeFilePath()).path();
+        const QString prefixPath = shortcut->prefixPath();
+
         QMenu* shortcutOpenMenu = menu->addMenu(QIcon::fromTheme("document-open-folder"), tr("Open "));
 
         QAction* openShortcutAction = shortcutOpenMenu->addAction(tr("Shortcut file"));
-        connect(openShortcutAction, &QAction::triggered, menu, [node] {
-            QDesktopServices::openUrl(QUrl::fromLocalFile(QFileInfo(node->path()).path()));
+        connect(openShortcutAction, &QAction::triggered, menu, [shortcutFolder] {
+            QDesktopServices::openUrl(QUrl::fromLocalFile(shortcutFolder));
         });
 
         QAction* openExeFileAction = shortcutOpenMenu->addAction(tr("Executable file"));
-        connect(openExeFileAction, &QAction::triggered, menu, [node] {
-            QDesktopServices::openUrl(QUrl::fromLocalFile(QFileInfo(node->shortcut()->exeFilePath()).path()));
+        connect(openExeFileAction, &QAction::triggered, menu, [exeFolder] {
+            QDesktopServices::openUrl(QUrl::fromLocalFile(exeFolder));
         });
 
         QAction* openPrefixAction = shortcutOpenMenu->addAction(tr("Prefix folder"));
-        connect(openPrefixAction, &QAction::triggered, menu, [node] {
-            QDesktopServices::openUrl(QUrl::fromLocalFile(node->shortcut()->prefixPath()));
+        connect(openPrefixAction, &QAction::triggered, menu, [prefixPath] {
+            QDesktopServices::openUrl(QUrl::fromLocalFile(prefixPath));
         });
     } else {
+        const QString folderPath = node->path();
         QAction* openFolderAction = menu->addAction(QIcon::fromTheme("document-open-folder"), tr("Open "));
-        connect(openFolderAction, &QAction::triggered, menu, [node] {
-            QDesktopServices::openUrl(QUrl::fromLocalFile(node->path()));
+        connect(openFolderAction, &QAction::triggered, menu, [folderPath] {
+            QDesktopServices::openUrl(QUrl::fromLocalFile(folderPath));
         });
     }
 }
@@ -215,12 +245,26 @@ void ShortcutsListWidget::addOpenAction(QMenu* menu, const QModelIndex& index)
 void ShortcutsListWidget::addDeleteAction(QMenu* menu, const QModelIndexList& indexes, ShortcutNode::Type currentType)
 {
     if (currentType == ShortcutNode::Type::Shortcut || currentType == ShortcutNode::Type::Folder) {
+        QList<QPersistentModelIndex> persistentIndexes;
+        persistentIndexes.reserve(indexes.size());
+        for (const QModelIndex& index : indexes) {
+            if (index.isValid() && index.column() == 0) {
+                persistentIndexes.append(QPersistentModelIndex(index));
+            }
+        }
+
         menu->addSeparator();
 
         QAction* deleteAction = menu->addAction(QIcon::fromTheme("entry-delete"), tr("Delete..."));
-        connect(deleteAction, &QAction::triggered, menu, [menu, indexes] {
+        connect(deleteAction, &QAction::triggered, menu, [menu, persistentIndexes] {
             if (QMessageBox::question(menu->window(), tr("Confirm"), tr("Delete selected items?")) == QMessageBox::Yes) {
-                SHORTCUT_MODEL->removeNodes(indexes);
+                QModelIndexList currentIndexes;
+                for (const QPersistentModelIndex& persistentIndex : persistentIndexes) {
+                    if (persistentIndex.isValid()) {
+                        currentIndexes.append(QModelIndex(persistentIndex));
+                    }
+                }
+                SHORTCUT_MODEL->removeNodes(currentIndexes);
             }
         });
     }

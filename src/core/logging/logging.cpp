@@ -1,6 +1,11 @@
 #include "logging.hpp"
 
+#include <QDateTime>
+#include <QLocale>
+#include <QLoggingCategory>
+#include <QSysInfo>
 #include <cstdio>
+#include <mutex>
 
 #include "core/settings/app_settings.hpp"
 
@@ -8,14 +13,18 @@
 
 static FILE* g_logFile = nullptr;
 static QtMessageHandler originalHandler = nullptr;
+static std::mutex g_logMutex;
 
 void kisel::logToFile(QtMsgType type, const QMessageLogContext& context, const QString& msg)
 {
-    QString message = qFormatLogMessage(type, context, msg);
+    const QString message = qFormatLogMessage(type, context, msg);
 
-    if (g_logFile != nullptr) {
-        fprintf(g_logFile, "%s\n", qPrintable(message));
-        fflush(g_logFile);
+    {
+        const std::lock_guard<std::mutex> lock(g_logMutex);
+        if (g_logFile != nullptr) {
+            fprintf(g_logFile, "%s\n", qPrintable(message));
+            fflush(g_logFile);
+        }
     }
 
     if (originalHandler != nullptr) {
@@ -37,13 +46,21 @@ void kisel::logSystemInfo()
 void kisel::setupLogging()
 {
     const QString& logFilePath = APP_SETTINGS->logFilePath();
-    g_logFile = fopen(qPrintable(logFilePath), "w");
-    if (g_logFile == nullptr) {
-        fprintf(stderr, "Failed to open the log file: %s\n", qPrintable(logFilePath));
-        return;
+    {
+        const std::lock_guard<std::mutex> lock(g_logMutex);
+        if (g_logFile != nullptr) {
+            fclose(g_logFile);
+            g_logFile = nullptr;
+        }
+        g_logFile = fopen(qPrintable(logFilePath), "w");
+        if (g_logFile == nullptr) {
+            fprintf(stderr, "Failed to open the log file: %s\n", qPrintable(logFilePath));
+            return;
+        }
     }
 
     qSetMessagePattern("[%{time hh:mm:ss}|%{type}]: %{message}");
+    QLoggingCategory::setFilterRules(QStringLiteral("default.debug=true"));
 
     originalHandler = qInstallMessageHandler(logToFile);
 
